@@ -36,8 +36,19 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta, tzinfo
 from hashlib import sha1
 from pathlib import Path, PurePosixPath
+from urllib.parse import urlsplit
 
-from blackboard_sync import __version__, ai_launcher, announcements, courses, deadlines, licensing, updater
+from blackboard_sync import (
+    __version__,
+    ai_launcher,
+    announcements,
+    courses,
+    deadlines,
+    demo,
+    licensing,
+    schools,
+    updater,
+)
 from blackboard_sync.i18n import ntr, tr
 from blackboard_sync.licensing import LicenseKind
 from blackboard_sync.menubar.model import (
@@ -248,9 +259,9 @@ def initials(name: str) -> str:
 
 @dataclass(frozen=True)
 class AccountCard:
-    """Who is signed in and how syncing goes, at the bottom of the sidebar.
+    """Who is signed in and how syncing goes: the profile icon at the top right.
 
-    ``message`` shows on Genel bakış, above the list: the sidebar is too narrow for it.
+    ``message`` shows in Home's status card.
     """
 
     initials: str
@@ -261,6 +272,7 @@ class AccountCard:
     message: str = ""  # a note or the last error
     action_title: str = ""  # "Sign in" when nobody is signed in
     action_enabled: bool = False
+    school: str = ""  # the signed-in student's school, when the session says which one
 
 
 @dataclass(frozen=True)
@@ -708,6 +720,15 @@ def sync_problem_line(last: RunOutcome) -> str:
     return " · ".join(parts)
 
 
+def school_name(base_url: str) -> str:
+    """The school as the student knows it; its web address when it is not a known school."""
+    if demo.is_demo_url(base_url):
+        return demo.DEMO_SCHOOL_LABEL
+    host = urlsplit(base_url).hostname or ""
+    school = schools.find(host)
+    return school.name if school else host
+
+
 def account_card(model: AppModel, now: datetime) -> AccountCard:
     name, expired = model.account()
     idle = model.busy is None and model.updates.busy != "download"
@@ -725,7 +746,7 @@ def account_card(model: AppModel, now: datetime) -> AccountCard:
     # Only a running sync gets a badge; signed in and idle needs no word of its own.
     badge = T_SYNC_RUNNING if model.busy in SYNC_RUNNING_JOBS else ""
     return AccountCard(initials(name), name, last_sync_text(model, now), badge=badge, warning=warning,
-                       message=message)
+                       message=message, school=school_name((model.session or {}).get("base_url", "")))
 
 
 def sync_scene(model: AppModel) -> tuple[str, str]:

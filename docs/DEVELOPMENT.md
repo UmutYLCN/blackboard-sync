@@ -204,8 +204,8 @@ opens the main window on **Settings**.
 The window is laid out like Google Drive's desktop window (the names Home, Sync
 activity and Announcements follow Drive's). **Open folder** sits above the sidebar. Three
 round buttons at the top right of every page: **Pause / Resume**, **Settings** (the
-gear) and the account (initials; a small menu with who is signed in, sign out or in, and
-Settings). A sidebar switches between the sections:
+gear) and the account (initials; on macOS they open a popover with who is signed in, the
+school, and sign out or in). A sidebar switches between the sections:
 
 - **Get started** until you first sign in: three steps and a short form (school
   address, folder, **Start when the computer starts**) with **Sign in**, which
@@ -279,9 +279,11 @@ are, in order, Account, Sync, Folder, Updates and a red Danger zone:
   link is reduced to the site address). The field also takes a known school's
   name, abbreviation or web domain (`King Saud University`, `KSU`, `ksu.edu.sa`,
   the Arabic or Turkish name) and offers the known schools while typing; see
-  [Known schools](#known-schools). Below it, who is signed in and
+  [Known schools](#known-schools). Who is signed in, with
   **Sign in** (saves the window and opens the Blackboard sign-in window) or
-  **Sign out** (asks first; removes the session and all login browser data, so the next sign-in asks for the school credentials again; downloaded files, settings and sync state are kept).
+  **Sign out** (asks first; removes the session and all login browser data, so the next sign-in asks for the school credentials again; downloaded files, settings and sync state are kept),
+  is below it on Windows and in the profile icon's popover on macOS
+  (`settings_sections(account_row=False)`).
 - **Folder** — **Folder to save files in**, prefilled with
   `~/Documents/University`; **Choose…** opens a folder picker. The files go into
   the **University** folder inside the chosen one (created when needed), or

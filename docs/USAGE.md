@@ -9,8 +9,9 @@ and the main window opens; if the app is already running, the same window comes 
 window is laid out like Google Drive's desktop app. The **Open folder** button is at the top left,
 with the sections below it: **Get started** until you first sign in, then **Home**, **Sync activity**,
 **Announcements**, **Courses** and **Calendar**. At the top right are round buttons: **Pause / Resume**,
-**Settings** (the gear) and your account (your initials, which only show who is signed in). Sign in
-and **Sign out** are under **Settings → Account**.
+**Settings** (the gear) and your account (your initials). On a Mac, click the initials to see who
+is signed in and at which school, with **Sign out** (or **Sign in**). On Windows the initials only
+show who is signed in; **Sign in** and **Sign out** are under **Settings → Account**.
 
 - **Home** is a summary: the sync state (**Up to date**, **Syncing…**, **Paused**, **Sign-in needed**;
   an animation of files flying into a folder while a sync runs), the latest downloads, the newest

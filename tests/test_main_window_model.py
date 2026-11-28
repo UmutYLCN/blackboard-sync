@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -226,6 +227,24 @@ def test_jobs_that_do_not_download_show_no_illustration():
     model = synced()
     model.begin("login")
     assert sync_scene(model) == ("", "")
+
+
+@pytest.mark.parametrize("base_url, school", [
+    ("https://bb.example.edu", "bb.example.edu"),
+    ("https://demo.blackboard.invalid", "Demo University"),
+    ("", ""),
+])
+def test_the_account_names_the_school_of_the_session(base_url, school):
+    model = synced()
+    model.session["base_url"] = base_url
+    assert main_status(model, NOW).account.school == school
+
+
+def test_a_known_school_is_named_instead_of_its_address():
+    from blackboard_sync import schools
+
+    for known in schools.SCHOOLS[:20]:
+        assert main_window_model.school_name(known.url) == schools.find(urlsplit(known.url).hostname).name
 
 
 def test_the_sidebar_account_waits_for_the_first_sign_in_and_cuts_long_names():

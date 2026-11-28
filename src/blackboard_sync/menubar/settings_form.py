@@ -2,7 +2,8 @@
 
 The settings live in the main window (``main_window_model``). Its Settings page
 is one scrolling page of sections, each a card of rows (``SECTIONS``, in the order of
-``SECTION_ORDER``): Account (school address, who is signed in, sign in or out), Sync
+``SECTION_ORDER``): Account (school address and, where the window has no account popover,
+who is signed in with sign in or out), Sync
 (sync interval, start at login, automatic re-sign-in, language), Folder (destination), Updates (automatic checks, check now, version) and, last, a Danger
 zone (uninstall). Calendar connection actions sit between Sync and Folder, and so does AI assistant (which
 terminal opens and whether the AI tool continues its last session, ``ai_launcher``). Dersler (``courses.py``) picks the courses that sync. The GUI layers (``main_window.py`` on macOS,
@@ -262,13 +263,15 @@ MAS_ONLY_ROWS = ("notebooklm_safari",)
 
 
 def settings_sections(appearance: bool = False, notebooklm: bool = False,
-                      auto_relogin: bool = False, *, mas: bool = False) -> tuple[SettingsSection, ...]:
+                      auto_relogin: bool = False, *, mas: bool = False,
+                      account_row: bool = True) -> tuple[SettingsSection, ...]:
     """The sections the page shows, in order.
 
     Appearance only where the window can change its theme, NotebookLM only where the app
     has it, the "Automatic re-sign-in" row only where the app does that. Mac App Store
     (``mas``) builds omit sections managed by the Store or disallowed in App Sandbox, and only
-    they have the Safari extension row (``MAS_ONLY_ROWS``).
+    they have the Safari extension row (``MAS_ONLY_ROWS``). The macOS window has no
+    ``account_row``: signing in and out is in the popover of its profile icon.
     """
     sections = tuple(SECTIONS[key] for key in SECTION_ORDER
                      if key in SECTIONS and (appearance or key != SECTION_APPEARANCE)
@@ -278,6 +281,8 @@ def settings_sections(appearance: bool = False, notebooklm: bool = False,
     for section in sections:
         rows = section.rows
         footer = section.footer
+        if not account_row:
+            rows = tuple(row for row in rows if row.key != "account")
         if not auto_relogin:
             rows = tuple(row for row in rows if row.key != "auto_relogin")
         if mas and section.key == SECTION_AI:
