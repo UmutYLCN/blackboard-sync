@@ -1569,6 +1569,9 @@ def test_mas_ai_card_click_copies_then_opens_the_folder(menu_app, monkeypatch):
     from blackboard_sync.menubar.main_window_model import AI_COPIED, OVERVIEW
 
     monkeypatch.setenv("BBSYNC_DISTRIBUTION", "mas")
+    # Run Home's MAS detection without reusing the cache from other app instances.
+    monkeypatch.setattr(ai_launcher, "DETECTOR", ai_launcher.Detector())
+    monkeypatch.setattr(ai_launcher, "TERMINAL_DETECTOR", ai_launcher.Detector(dict))
     seen = []
 
     class ImmediateThread:
@@ -1582,7 +1585,6 @@ def test_mas_ai_card_click_copies_then_opens_the_folder(menu_app, monkeypatch):
     monkeypatch.setattr("PyObjCTools.AppHelper.callAfter", lambda fn, *args: fn(*args))
     term = menu_app.model.root
     term.mkdir(parents=True)
-    monkeypatch.setattr(menu_app, "detect_ai_tools", lambda: None)
 
     def launch(key, resume, config, terminal):
         return ai_launcher.launch(key, resume, config, terminal=terminal, copy_fn=copy)
@@ -1598,7 +1600,9 @@ def test_mas_ai_card_click_copies_then_opens_the_folder(menu_app, monkeypatch):
     monkeypatch.setattr(jobs, "run_ai_launch_guarded", launch)
     monkeypatch.setattr(ai_launcher, "open_mas_terminal", open_folder)
     menu_app.show_window(OVERVIEW)
-    menu_app.windows[0].handlers["on_action"]("ai_open:codex")
+    window = menu_app.windows[0]
+    assert "codex" in {button.key for button in window.statuses[-1].ai.tools}
+    window.handlers["on_action"]("ai_open:codex")
 
     command = ai_launcher.copy_command_text(term, ai_launcher.TOOLS["codex"], resume=True)
     assert seen == [("copy", command), ("open", term, menu_app.settings.ai_terminal)]
