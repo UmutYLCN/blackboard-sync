@@ -1563,16 +1563,41 @@ def test_menubar_app_wires_ai_card_actions_and_menu_item(menu_app, monkeypatch, 
     assert not any('Gemini CLI' in str(title) for title in menu_app.menu.keys())
 
 
-def test_mas_ai_card_click_copies_then_opens_the_folder(menu_app, monkeypatch):
-    from blackboard_sync import ai_launcher
-    from blackboard_sync.menubar import app, jobs
-    from blackboard_sync.menubar.main_window_model import AI_COPIED, OVERVIEW
+def test_mas_ai_card_click_sets_up_the_helper_then_starts_the_tool(menu_app, monkeypatch):
+    from dataclasses import replace
+    from pathlib import Path
+
+    from blackboard_sync import ai_launcher, mas_ai_helper
+    from blackboard_sync.menubar import app
+    from blackboard_sync.menubar.main_window_model import AI_COPIED, AI_COPY_ACTION, AI_HELPER_ACTION, AI_SETUP, OVERVIEW
 
     monkeypatch.setenv("BBSYNC_DISTRIBUTION", "mas")
     # Run Home's MAS detection without reusing the cache from other app instances.
     monkeypatch.setattr(ai_launcher, "DETECTOR", ai_launcher.Detector())
-    monkeypatch.setattr(ai_launcher, "TERMINAL_DETECTOR", ai_launcher.Detector(dict))
+    monkeypatch.setattr(ai_launcher, "TERMINAL_DETECTOR",
+                        ai_launcher.Detector(lambda: {"terminal": Path("/T.app"), "iterm2": Path("/I.app")}))
     seen = []
+
+    class FakeHelper:
+        ready = False
+
+        def state(self):
+            return mas_ai_helper.State.READY if self.ready else mas_ai_helper.State.MISSING
+
+        def run(self, *args, timeout=None):
+            seen.append(args[:2])
+            return mas_ai_helper.parse_run("tool codex /bin/codex\nbbsync-ai listed" if args[0] == "tools"
+                                           else "bbsync-ai opened")
+
+    helper = FakeHelper()
+    monkeypatch.setattr(mas_ai_helper, "HELPER", helper)
+
+    def install():
+        seen.append("panel")
+        helper.ready = True
+        return ""
+
+    monkeypatch.setattr(mas_ai_helper, "choose_and_install", install)
 
     class ImmediateThread:
         def __init__(self, target, daemon=None):
@@ -1585,24 +1610,27 @@ def test_mas_ai_card_click_copies_then_opens_the_folder(menu_app, monkeypatch):
     monkeypatch.setattr("PyObjCTools.AppHelper.callAfter", lambda fn, *args: fn(*args))
     term = menu_app.model.root
     term.mkdir(parents=True)
-
-    def launch(key, resume, config, terminal):
-        return ai_launcher.launch(key, resume, config, terminal=terminal, copy_fn=copy)
-
-    def copy(command):
-        seen.append(("copy", command))
-        return True
-
-    def open_folder(folder, terminal):
-        seen.append(("open", folder, terminal))
-        assert menu_app.windows[0].statuses[-1].ai.kind == AI_COPIED
-
-    monkeypatch.setattr(jobs, "run_ai_launch_guarded", launch)
-    monkeypatch.setattr(ai_launcher, "open_mas_terminal", open_folder)
+    menu_app.settings = replace(menu_app.settings, ai_terminal="iterm2")
     menu_app.show_window(OVERVIEW)
     window = menu_app.windows[0]
-    assert "codex" in {button.key for button in window.statuses[-1].ai.tools}
-    window.handlers["on_action"]("ai_open:codex")
+    assert "claude" in {button.key for button in window.statuses[-1].ai.tools}  # offered before the setup
 
-    command = ai_launcher.copy_command_text(term, ai_launcher.TOOLS["codex"], resume=True)
-    assert seen == [("copy", command), ("open", term, menu_app.settings.ai_terminal)]
+    window.handlers["on_action"]("ai_open:claude")
+    card = window.statuses[-1].ai
+    assert card.kind == AI_SETUP and card.action == AI_HELPER_ACTION and seen == []
+
+    window.handlers["on_action"](AI_HELPER_ACTION)
+    assert seen == ["panel", ("open", "iterm2"), ("tools",)]
+    assert menu_app.settings.ai_cli == "claude"
+    assert {button.key for button in window.statuses[-1].ai.tools} == {"codex"}  # what the helper found
+
+    # The last resort: copy the command, then open the folder in the terminal.
+    opened = []
+    monkeypatch.setattr(ai_launcher, "copy_to_clipboard", lambda text: opened.append(("copy", text)) or True)
+    monkeypatch.setattr(ai_launcher, "open_mas_terminal", lambda folder, terminal: opened.append(("open", folder,
+                                                                                               terminal)))
+    menu_app.model.ai_result = ai_launcher.LaunchResult(ai_launcher.Failure.HELPER_MISSING, ai_launcher.TOOLS["codex"])
+    window.handlers["on_action"](AI_COPY_ACTION)
+    command = ai_launcher.copy_command_text(term, ai_launcher.TOOLS["codex"], resume=menu_app.settings.ai_resume)
+    assert opened == [("copy", command), ("open", term, "iterm2")]
+    assert window.statuses[-1].ai.kind == AI_COPIED

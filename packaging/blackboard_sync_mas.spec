@@ -28,7 +28,7 @@ a = Analysis(
         (str(ROOT / "assets" / "fonts"), "assets/fonts"),
         # The main window's sidebar logo.
         (str(ROOT / "assets" / "icon" / "logo.png"), "assets/icon"),
-        # The AI tools' logos on Home's card (copy-command mode in MAS).
+        # The AI tools' logos on Home's card.
         (str(ROOT / "src" / "blackboard_sync" / "ai_logos"), "blackboard_sync/ai_logos"),
         # Marks this frozen bundle as the Mac App Store flavor (licensing.MAS_MARKER_REL).
         (str(ROOT / "packaging" / "mas-distribution"), "assets"),
@@ -39,6 +39,7 @@ a = Analysis(
         "blackboard_sync.inapp_macos",
         "blackboard_sync.licensing",
         "blackboard_sync.macos_bookmarks",
+        "blackboard_sync.mas_ai_helper",  # imported where it is used (the AI card)
         "blackboard_sync.min_version",
         "blackboard_sync.menubar.app",
         "rumps",

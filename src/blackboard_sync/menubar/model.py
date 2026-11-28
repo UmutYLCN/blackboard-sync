@@ -1387,11 +1387,7 @@ class AppModel:
                 else [*top, *status, MenuEntry(), sync, pause])
         ai_tool = ai_launcher.preferred_tool(self.ai_cli, self.ai_installed)
         if ai_tool is not None and (not mas or self.configured):
-            ai_label = (
-                tr("Copy {name} command for {term}").format(name=ai_tool.name, term=self.current_ai_term())
-                if mas
-                else tr("Open {name} in {term}").format(name=ai_tool.name, term=self.current_ai_term())
-            )
+            ai_label = tr("Open {name} in {term}").format(name=ai_tool.name, term=self.current_ai_term())
             ai_entry = [MenuEntry(ai_label, "ai_open", enabled=not self.ai_launching)]
         else:
             ai_entry = []

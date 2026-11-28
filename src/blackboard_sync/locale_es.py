@@ -760,12 +760,30 @@ CATALOG = {
     "Choose a folder…": "Elige una carpeta…",
     "Choose the folder using “Choose…” so macOS grants access to it.":
         "Elige la carpeta con “Elegir…” para que macOS conceda acceso a ella.",
-    "Click a tool to copy the terminal command for {term}.":
-        "Haz clic en una herramienta para copiar el comando de terminal de {term}.",
+    "To start AI tools in your terminal, Blackboard Sync needs its helper in this folder. Click Install without changing the folder.":
+        "Para iniciar las herramientas de IA en tu terminal, Blackboard Sync necesita su asistente en esta carpeta. Haz clic en Instalar sin cambiar de carpeta.",
+    "Install":
+        "Instalar",
+    "The helper did not answer.":
+        "El asistente no respondió.",
+    "The helper must go in the folder the window opened at. Click Set up and then Install without changing the folder.":
+        "El asistente debe ir en la carpeta en la que se abrió la ventana. Haz clic en Configurar y luego en Instalar sin cambiar de carpeta.",
+    "Could not install the helper: {error}":
+        "No se pudo instalar el asistente: {error}",
+    "The helper is not installed.":
+        "El asistente no está instalado.",
+    "Could not find the folder for the helper.":
+        "No se encontró la carpeta del asistente.",
+    "Set up…":
+        "Configurar…",
+    "Copy command instead":
+        "Copiar el comando en su lugar",
+    "To start {name} in your terminal, Blackboard Sync needs its helper, once. Click Set up, then Install in the window that opens.":
+        "Para iniciar {name} en tu terminal, Blackboard Sync necesita su asistente, una sola vez. Haz clic en Configurar y luego en Instalar en la ventana que se abre.",
+    "The first time you click a tool on Home, the app asks you to install its small helper, which opens the terminal for it.":
+        "La primera vez que hagas clic en una herramienta en Inicio, la app te pedirá que instales su pequeño asistente, que abre el terminal para ella.",
     "Command copied. Paste it in your terminal and press Enter.":
         "Comando copiado. Pégalo en la terminal y pulsa Intro.",
-    "Copy command for {name}": "Copiar comando de {name}",
-    "Copy {name} command for {term}": "Copiar comando de {name} para {term}",
     "Could not copy the command.": "No se pudo copiar el comando.",
     # Gemini Notebook through Safari (Mac App Store build)
     "Add new course files whenever you choose.": "Añade los nuevos archivos de tus cursos cuando quieras.",

@@ -168,6 +168,8 @@ T_AI_RESUME = tr("Continue my last session in this folder")
 T_AI_RESUME_DETAIL = tr("When it is off, a new session starts every time.")
 T_AI_FOOTER = tr("The app only opens a terminal in your course folder. The AI tool runs with your own account "
                  "and its own rules.")
+T_AI_MAS_FOOTER = tr("The first time you click a tool on Home, the app asks you to install its small helper, "
+                     "which opens the terminal for it.")
 
 
 def ai_terminal_choices(installed: frozenset[str] | None, chosen: str = "") -> tuple[tuple[str, str], ...]:
@@ -281,8 +283,7 @@ def settings_sections(appearance: bool = False, notebooklm: bool = False,
         if not auto_relogin:
             rows = tuple(row for row in rows if row.key != "auto_relogin")
         if mas and section.key == SECTION_AI:
-            rows = tuple(row for row in rows if row.key == "ai_resume")
-            footer = ""
+            footer = f"{footer} {T_AI_MAS_FOOTER}"
         rows = tuple(row for row in rows if row.key not in (MAS_HIDDEN_ROWS if mas else MAS_ONLY_ROWS))
         if mas and section.key == SECTION_UPDATES:
             rows = tuple(replace(row, button="") if row.key == "update" else row for row in rows)

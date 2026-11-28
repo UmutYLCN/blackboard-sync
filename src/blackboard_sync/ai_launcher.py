@@ -25,6 +25,10 @@ the script is handed to PowerShell as ``-EncodedCommand`` (base64), so neither `
 Warp is not offered: its ``warp://`` links cannot run a command, and the other way in is
 writing a configuration file into Warp's own folder.
 
+Mac App Store (``mas``) builds start the tools through the helper script in
+``mas_ai_helper``, which the student installs once from the card (App Sandbox runs it outside
+the sandbox); until then the card offers that setup, and copying the command as a last resort.
+
 Resuming: each tool is started with its "continue the last session here" arguments
 (``AiTool.resume``). How the tools behave when the folder has no earlier session was not
 verified, so if the resume command fails within ``FALLBACK_SECONDS`` the script says so and
@@ -46,7 +50,7 @@ import uuid
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
-from typing import Callable, Collection, Mapping
+from typing import TYPE_CHECKING, Callable, Collection, Mapping
 
 from blackboard_sync import licensing
 from blackboard_sync.config import Config
@@ -61,6 +65,9 @@ from blackboard_sync.settings import (
     WINDOWS_AI_TERMINALS,
 )
 from blackboard_sync.system import is_windows, make_private_dir
+
+if TYPE_CHECKING:
+    from blackboard_sync import mas_ai_helper
 
 log = logging.getLogger(__name__)
 
@@ -143,6 +150,7 @@ class Failure(enum.Enum):
     CLI_MISSING = "cli_missing"  # the tool is not installed (``LaunchResult.tool`` names it)
     FOLDER_MISSING = "folder_missing"  # the term folder is not on disk yet (``LaunchResult.folder``)
     TERMINAL_FAILED = "terminal_failed"  # the terminal did not start (``LaunchResult.error``)
+    HELPER_MISSING = "helper_missing"  # mas: the helper is not installed (``error``: the last setup's problem)
 
 
 @dataclass(frozen=True)
@@ -313,16 +321,33 @@ def detect(platform: str | None = None, env: Mapping[str, str] | None = None, ho
            dirs: Collection[str] = MACOS_DIRS) -> dict[str, Path | None]:
     """Each tool's program, or None when it is not installed; ``dirs`` are macOS's install folders.
 
-    In Mac App Store (``mas``) builds, App Sandbox blocks inspecting host shell PATHs and
-    launching terminals via ``osascript``; all four tools are offered as Copy-command actions.
+    In Mac App Store (``mas``) builds the sandbox cannot see the student's shell or home folder:
+    the helper looks (``detect_mas``).
     """
     env = os.environ if env is None else env
     if licensing.is_mas(platform=platform, env=env):
-        return {key: Path(key) for key in AI_CLIS}
+        return detect_mas()
     home = Path.home() if home is None else home
     if is_windows(platform):
         return _detect_windows(env, home)
     return _detect_macos(env, home, run, dirs)
+
+
+def detect_mas(helper: "mas_ai_helper.Helper | None" = None) -> dict[str, Path | None]:
+    """What the installed helper finds; all four tools while it is not installed (or cannot
+    tell), so the first click leads to its setup."""
+    from blackboard_sync import mas_ai_helper
+
+    helper = mas_ai_helper.HELPER if helper is None else helper
+    offered: dict[str, Path | None] = {key: Path(key) for key in AI_CLIS}
+    if helper.state() is not mas_ai_helper.State.READY:
+        return offered
+    run = helper.run("tools")
+    if run.status != "listed":
+        log.info("The AI helper could not list the tools: %s", run.error or run.status)
+        return offered
+    found = mas_ai_helper.parse_tools(run)
+    return {key: found.get(key) for key in AI_CLIS}
 
 
 class Detector:
@@ -373,7 +398,9 @@ def detect_terminals(platform: str | None = None, env: Mapping[str, str] | None 
     """Each of the platform's terminals: its application or program, or None when it is not there."""
     env = os.environ if env is None else env
     if licensing.is_mas(platform=platform, env=env):
-        return {}
+        from blackboard_sync import mas_ai_helper
+
+        return mas_ai_helper.detect_terminals()
     home = Path.home() if home is None else home
     if is_windows(platform):
         dirs = _windows_dirs(env, home)
@@ -637,11 +664,12 @@ def copy_to_clipboard(text: str) -> bool:
 def copy_command(
     ai_cli: str,
     config: Config,
-    copy_fn: Callable[[str], bool] = copy_to_clipboard,
+    copy_fn: Callable[[str], bool] | None = None,
     *,
     resume: bool = False,
 ) -> LaunchResult:
-    """Copy the command for Mac App Store builds."""
+    """Copy the command (Mac App Store builds' last resort, when the helper cannot be set up)."""
+    copy_fn = copy_to_clipboard if copy_fn is None else copy_fn
     tool = TOOLS.get(ai_cli)
     if tool is None:
         return LaunchResult(Failure.NO_AI)
@@ -655,7 +683,7 @@ def copy_command(
 
 
 def open_mas_terminal(folder: Path, terminal: str = "") -> None:
-    """Ask Launch Services to open a folder in a terminal, without sending a command."""
+    """Ask Launch Services to open a folder in a terminal, without sending a command (after a copy)."""
     def completed(_app, error):
         if error is not None:
             log.warning("Could not open a terminal for the copied AI command: %s", error)
@@ -680,12 +708,38 @@ def open_mas_terminal(folder: Path, terminal: str = "") -> None:
         log.exception("Could not open a terminal for the copied AI command")
 
 
+def _launch_mas(tool: AiTool, resume: bool, config: Config, detector: Detector, terminal: str,
+                terminals: Detector, helper: "mas_ai_helper.Helper") -> LaunchResult:
+    """``launch`` in the Mac App Store build: the helper opens the terminal and starts the tool."""
+    from blackboard_sync import mas_ai_helper
+
+    folder = current_term_folder(config)
+    if not folder.is_dir():
+        return LaunchResult(Failure.FOLDER_MISSING, tool, folder)
+    found = {key: path for key, path in terminals.refresh().items() if path and key in mas_ai_helper.TERMINAL_BUNDLES}
+    used = TERMINALS[resolve_terminal(terminal, found)]
+    if helper.state() is not mas_ai_helper.State.READY:
+        return LaunchResult(Failure.HELPER_MISSING, tool, folder, terminal=used)
+    answer = helper.run("open", used.key, str(folder), tool.key, "1" if resume else "0", T_NO_SESSION)
+    if answer.status == "opened":
+        log.info("Opened %s in %s through the helper", tool.name, used.name)
+        return LaunchResult(None, tool, folder, terminal=used)
+    if answer.status == "missing":
+        detector.refresh()  # the card shows what is installed now
+        return LaunchResult(Failure.CLI_MISSING, tool, folder, terminal=used)
+    if answer.status == "no-folder":
+        return LaunchResult(Failure.FOLDER_MISSING, tool, folder)
+    error = answer.error or " ".join(filter(None, (answer.status, answer.detail)))
+    log.warning("The AI helper could not open %s for %s: %s", used.name, tool.name, error)
+    return LaunchResult(Failure.TERMINAL_FAILED, tool, folder, error, used)
+
+
 def launch(ai_cli: str, resume: bool, config: Config, detector: Detector = DETECTOR,
            platform: str | None = None, env: Mapping[str, str] | None = None,
            run: Callable[..., subprocess.CompletedProcess] = subprocess.run,
            spawn: Callable[..., object] = subprocess.Popen, terminal: str = "",
            terminals: Detector = TERMINAL_DETECTOR,
-           copy_fn: Callable[[str], bool] = copy_to_clipboard) -> LaunchResult:
+           helper: "mas_ai_helper.Helper | None" = None) -> LaunchResult:
     """Open the current term's folder in a terminal with ``ai_cli`` running.
 
     ``resume`` is ``Settings.ai_resume`` and ``terminal`` ``Settings.ai_terminal`` ("" or one
@@ -694,16 +748,18 @@ def launch(ai_cli: str, resume: bool, config: Config, detector: Detector = DETEC
     installed or the folder is not there; the result says which. When the terminal fails, the
     caller can open ``LaunchResult.folder`` in Finder or Explorer instead.
 
-    In Mac App Store (``mas``) builds, App Sandbox does not allow launching terminals via
-    ``osascript``. Copy the session command to the clipboard so the student can run it in the
-    terminal. The macOS AI card opens the folder after the copy.
+    In Mac App Store (``mas``) builds the helper (``mas_ai_helper``) does it; without the helper
+    the result is ``HELPER_MISSING`` and the card offers its one-time setup.
     """
     env = os.environ if env is None else env
-    if licensing.is_mas(platform=platform, env=env):
-        return copy_command(ai_cli, config, copy_fn=copy_fn, resume=resume)
     tool = TOOLS.get(ai_cli)
     if tool is None:
         return LaunchResult(Failure.NO_AI)
+    if licensing.is_mas(platform=platform, env=env):
+        from blackboard_sync import mas_ai_helper
+
+        return _launch_mas(tool, resume, config, detector, terminal, terminals,
+                           mas_ai_helper.HELPER if helper is None else helper)
     program = detector.refresh().get(tool.key)
     if program is None:
         return LaunchResult(Failure.CLI_MISSING, tool)
