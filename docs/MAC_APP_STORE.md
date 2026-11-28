@@ -82,7 +82,10 @@ by `scripts/build-safari-extension.sh`, bundle ID `<app bundle ID>.SafariExtensi
   `menubar/safari_setup_window.py`):
   1. **Turn on the Safari extension**: asked of Safari every second
      (`SFSafariExtensionManager.getStateOfSafariExtension`); **Open Safari Settings** shows it
-     (`SFSafariApplication.showPreferencesForExtension`).
+     (`SFSafariApplication.showPreferencesForExtension`). That query is never the only evidence:
+     in an ad-hoc build it fails over XPC (`NSCocoaErrorDomain` 4097), which counts as "cannot
+     say", not "not listed". Then the notebook page opens at once and the extension reaching the
+     bridge from it ticks the step, or the student presses **Continue**.
   2. **Allow it on notebook.google.com**: the app opens the page by itself once the extension is
      on. Safari tells no app which sites an extension may use, so this is seen indirectly: the
      extension's script, once allowed, reaches the app's bridge as the page loads. The extension
@@ -103,6 +106,10 @@ by `scripts/build-safari-extension.sh`, bundle ID `<app bundle ID>.SafariExtensi
   (`runner.run` returns at once and records nothing), and a `safari.json` mark from a build
   before the guided setup does not count. The warning style is kept for a setup that worked and
   has since broken; its message wraps on the card instead of being cut off.
+- **Two copies of the extension** (test builds side by side) can both run on the page. Each
+  request goes to exactly one page, so nothing is added twice, and the bridge serves only its
+  own extension's protocol version (`safari.PROTOCOL`, sent as `X-BBSync-Version`): an older
+  copy is turned away and cannot count as proof that the extension is on.
 - **A run** starts only from the card's button. Safari comes to the front on the notebook page
   and shows a banner as each file goes in. The tab closes by itself when the run ends.
 

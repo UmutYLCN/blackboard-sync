@@ -789,6 +789,12 @@ CATALOG = {
         "Ders dosyalarınızı Gemini Notebook'a ekleyin ve onlar hakkında soru sorun.",
     "Open Safari to allow unsigned extensions":
         "İmzasız uzantılara izin vermek için Safari'yi aç",
+    "In Safari Settings > Extensions, tick “Blackboard Sync for Gemini Notebook” (if it is listed twice, tick one), then click Continue.":
+        "Safari Ayarlar > Uzantılar'da “Blackboard Sync for Gemini Notebook” kutusunu işaretleyin (iki kez listeleniyorsa birini), sonra Devam'a tıklayın.",
+    "Not in the list? This test build's extension is not signed: in Safari Settings > Advanced, tick “Show features for web developers”, then in Settings > Developer, tick “Allow unsigned extensions”.":
+        "Listede yok mu? Bu test sürümünün uzantısı imzalı değil: Safari Ayarlar > Gelişmiş'te “Web geliştiricileri için özellikleri göster” kutusunu, sonra Ayarlar > Geliştirici'de “İmzalanmamış uzantılara izin ver” kutusunu işaretleyin.",
+    "Continue":
+        "Devam",
     "Open Safari Settings": "Safari Ayarlarını Aç",
     "Turn on the Blackboard Sync extension in Safari, then try again.":
         "Safari'de Blackboard Sync uzantısını açın, sonra yeniden deneyin.",

@@ -1,8 +1,10 @@
 """The Mac App Store build's Gemini Notebook setup: four steps in order, each one checked by itself.
 
-1. ``STEP_EXTENSION``: Safari has the extension turned on (``safari.extension_state``, asked every
-   second). A test build's unsigned extension is not even listed until Safari allows unsigned
-   extensions, which Safari reports as ``MISSING``.
+1. ``STEP_EXTENSION``: Safari has the extension turned on. ``safari.extension_state`` is asked
+   every second, but it is never the only evidence: an ad-hoc build's query fails over XPC
+   (``UNKNOWN``). Then the notebook page opens at once, and the extension reaching the bridge from
+   it proves step 1 (and 2); the student can also say it is on with Continue. A test build's
+   unsigned extension is not listed until Safari allows unsigned extensions (``MISSING``).
 2. ``STEP_ACCESS``: Safari lets the extension run on notebook.google.com. Safari tells no app
    which sites an extension may use, so this is seen indirectly: once allowed, the extension's
    script starts with the page and its first word reaches the bridge (``Bridge.reached``).
@@ -42,7 +44,7 @@ HEARD_SECONDS = 25.0  # a page asks for work every 20 s: quieter than this, it i
 CONNECT_SECONDS = 60.0
 
 # The window's buttons (``SafariSetup.act``).
-ACT_SETTINGS, ACT_SAFARI, ACT_PAGE, ACT_RETRY = "settings", "safari", "page", "retry"
+ACT_SETTINGS, ACT_SAFARI, ACT_CONTINUE, ACT_PAGE, ACT_RETRY = "settings", "safari", "continue", "page", "retry"
 
 T_CONNECT_FAILED = tr("Gemini Notebook did not open with your Google account. Try again.")
 T_NO_SAFARI = tr("Could not open Safari.")
@@ -54,6 +56,7 @@ class SetupState:
     extension: str = safari.UNKNOWN  # what Safari last said about the extension
     page_opened: bool = False  # notebook.google.com was opened for this setup
     stuck: bool = False  # the step waited past ``STUCK_SECONDS``: say what is missing
+    confirmed: bool = False  # the extension is on by evidence (the page reached the bridge) or by Continue
     failed: str = ""  # why the step stopped; its button tries again
     test_build: bool = False  # no App Store receipt: Safari hides the unsigned extension by default
 
@@ -95,7 +98,7 @@ class SafariSetup:
         self._thread.start()
 
     def act(self, action: str) -> None:
-        """A button: ``ACT_SETTINGS``, ``ACT_SAFARI``, ``ACT_PAGE`` or ``ACT_RETRY``; carried out on the setup's thread."""
+        """A button: one of the ``ACT_*`` values; carried out on the setup's thread."""
         self._actions.append(action)
         self._wake.set()
 
@@ -124,14 +127,26 @@ class SafariSetup:
         while self._actions:
             self._do(self._actions.popleft())
         extension = self._extension_state()
-        if extension != safari.ENABLED:
+        bridge = self.bridge
+        if bridge is not None and bridge.reached.is_set():
+            heard = time.monotonic() - bridge.last_seen <= HEARD_SECONDS
+            if heard and not self.state.confirmed:
+                self._set(confirmed=True)  # its script runs on the page: the extension is on, whatever the API says
+        else:
+            heard = False
+        if extension in (safari.DISABLED, safari.MISSING) and not heard:
+            self._set(step=STEP_EXTENSION, extension=extension, confirmed=False)
+            return
+        if extension != safari.ENABLED and not self.state.confirmed:
+            # Safari cannot say (UNKNOWN): open the page now, so the extension can show it is on.
             self._set(step=STEP_EXTENSION, extension=extension)
+            if not self.state.page_opened:
+                self._open_page()
             return
         if not self.state.page_opened:
             self._set(step=STEP_ACCESS, extension=extension)
             self._open_page()  # the next step starts by itself: Safari opens on the notebook page
             return
-        bridge = self.bridge
         if bridge is None or not bridge.reached.is_set():
             self._set(step=STEP_ACCESS, extension=extension)
             return
@@ -177,6 +192,8 @@ class SafariSetup:
                 self._opener("", background=False)
         elif action == ACT_SAFARI:
             self._opener("", background=False)
+        elif action == ACT_CONTINUE:  # the student says the extension is ticked
+            self._set(confirmed=True)
         elif action == ACT_PAGE:
             self._open_page()
         elif action == ACT_RETRY:

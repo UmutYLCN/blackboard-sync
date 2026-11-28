@@ -789,6 +789,12 @@ CATALOG = {
         "أضف ملفات مقرراتك إلى Gemini Notebook واسأله عنها.",
     "Open Safari to allow unsigned extensions":
         "فتح Safari للسماح بالامتدادات غير الموقعة",
+    "In Safari Settings > Extensions, tick “Blackboard Sync for Gemini Notebook” (if it is listed twice, tick one), then click Continue.":
+        "في إعدادات Safari > الامتدادات، حدّد “Blackboard Sync for Gemini Notebook” (إذا ظهر مرتين فحدّد واحدًا)، ثم انقر «متابعة».",
+    "Not in the list? This test build's extension is not signed: in Safari Settings > Advanced, tick “Show features for web developers”, then in Settings > Developer, tick “Allow unsigned extensions”.":
+        "ليس في القائمة؟ امتداد هذا الإصدار التجريبي غير موقّع: في إعدادات Safari > متقدم، حدّد “إظهار ميزات مطوري الويب”، ثم في الإعدادات > المطور، حدّد “السماح بالامتدادات غير الموقعة”.",
+    "Continue":
+        "متابعة",
     "Open Safari Settings": "فتح إعدادات Safari",
     "Turn on the Blackboard Sync extension in Safari, then try again.":
         "شغّل امتداد Blackboard Sync في Safari، ثم حاول مرة أخرى.",

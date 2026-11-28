@@ -812,6 +812,14 @@ T_SETUP_EXTENSION_TEST_BUILD = tr(
     "This test build's extension is not signed, so Safari hides it. In Safari, choose Settings > Advanced and "
     "tick \u201cShow features for web developers\u201d. Then, in Settings > Developer, tick \u201cAllow unsigned "
     "extensions\u201d. Safari forgets this every time it quits.")
+# Safari could not say (an ad-hoc build's query is refused): the page proves it, or Continue.
+T_SETUP_EXTENSION_UNKNOWN = tr("In Safari Settings > Extensions, tick \u201cBlackboard Sync for Gemini Notebook\u201d "
+                               "(if it is listed twice, tick one), then click Continue.")
+T_SETUP_EXTENSION_UNSIGNED_TIP = tr(
+    "Not in the list? This test build's extension is not signed: in Safari Settings > Advanced, tick "
+    "\u201cShow features for web developers\u201d, then in Settings > Developer, tick \u201cAllow unsigned "
+    "extensions\u201d.")
+T_SETUP_CONTINUE = tr("Continue")
 T_SETUP_EXTENSION_MISSING = tr("Safari has not found the extension yet. Quit Safari, open it again, then look in "
                                "Safari Settings > Extensions.")
 T_SETUP_ACCESS_HOW = tr("Safari opens notebook.google.com. Click the Blackboard Sync icon in Safari's toolbar, "
@@ -840,6 +848,8 @@ class SetupStepView:
     warning: bool = False
     button: str = ""
     action: str = ""  # a ``safari_setup.ACT_*`` value
+    button2: str = ""  # a second, lesser button beside it
+    action2: str = ""
 
 
 @dataclass(frozen=True)
@@ -873,10 +883,17 @@ def safari_setup_view(state) -> SetupView:
         if number - 1 > current:
             steps.append(SetupStepView(key, number, title, SETUP_PENDING))
             continue
-        detail, note, button, action = "", T_SETUP_WAITING, "", ""
+        detail, note, button, action, button2, action2 = "", T_SETUP_WAITING, "", "", "", ""
         if key == safari_setup.STEP_EXTENSION:
             detail, button, action = T_SETUP_EXTENSION_HOW, T_SETUP_OPEN_SETTINGS, safari_setup.ACT_SETTINGS
-            if state.extension == safari.MISSING and state.test_build:
+            if state.extension not in (safari.ENABLED, safari.DISABLED, safari.MISSING):
+                # Safari cannot say: no claim either way, the page tells as soon as it can.
+                detail = T_SETUP_EXTENSION_UNKNOWN
+                if state.test_build:
+                    detail = f"{detail}\n{T_SETUP_EXTENSION_UNSIGNED_TIP}"
+                button, action = T_SETUP_CONTINUE, safari_setup.ACT_CONTINUE
+                button2, action2 = T_SETUP_OPEN_SETTINGS, safari_setup.ACT_SETTINGS
+            elif state.extension == safari.MISSING and state.test_build:
                 # Safari's Extensions pane is empty until unsigned extensions are allowed, and no app
                 # can open its Developer pane: Safari only, and the button says what to do there.
                 detail, button, action = T_SETUP_EXTENSION_TEST_BUILD, T_SETUP_OPEN_SAFARI, safari_setup.ACT_SAFARI
@@ -896,8 +913,10 @@ def safari_setup_view(state) -> SetupView:
         if state.failed:
             note, button, action = state.failed, T_SETUP_TRY_AGAIN, safari_setup.ACT_RETRY
         warning = bool(state.failed) or (state.stuck and note != T_SETUP_WAITING)
+        if state.failed:
+            button2 = action2 = ""
         steps.append(SetupStepView(key, number, title, SETUP_ATTENTION if warning else SETUP_CURRENT,
-                                   detail, note, warning, button, action))
+                                   detail, note, warning, button, action, button2, action2))
     return SetupView(T_SETUP_TITLE, T_SETUP_INTRO, tuple(steps), T_SETUP_FOOTER, T_SETUP_CANCEL)
 
 

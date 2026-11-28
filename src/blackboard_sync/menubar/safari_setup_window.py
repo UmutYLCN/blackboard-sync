@@ -211,9 +211,18 @@ class SafariSetupWindow:
             root.addSubview_(note)
             y += height + 6
         if step.button:
-            button = _pill_view(step.button, self.target, "step:", TEXT_X, y + 2, filled=True)
-            button.setTag_(len(self._actions))
-            self._actions.append(step.action)
-            root.addSubview_(button)
+            x = TEXT_X
+            for title, action, filled in ((step.button, step.action, True), (step.button2, step.action2, False)):
+                if not title:
+                    continue
+                button = _pill_view(title, self.target, "step:", x, y + 2, filled=filled)
+                if x > TEXT_X and x + button.frame().size.width > TEXT_X + TEXT_W:  # no room beside: below
+                    y += button.frame().size.height + 6
+                    x = TEXT_X
+                    button.setFrameOrigin_((x, y + 2))
+                button.setTag_(len(self._actions))
+                self._actions.append(action)
+                root.addSubview_(button)
+                x += button.frame().size.width + 8
             y += button.frame().size.height + 6
         return y

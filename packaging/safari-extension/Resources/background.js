@@ -20,6 +20,7 @@ async function relay(message) {
   if (url.protocol !== "http:" || url.hostname !== "127.0.0.1") return { error: "refused" };
   const headers = { "X-BBSync-Token": message.token };
   if (typeof message.page === "string") headers["X-BBSync-Page"] = message.page;
+  if (typeof message.version === "string") headers["X-BBSync-Version"] = message.version;
   if (message.body != null) headers["Content-Type"] = "application/json";
   const init = {
     method: message.method || "GET",

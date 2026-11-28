@@ -38,10 +38,12 @@ ROOT = Path(__file__).resolve().parents[1]
 class Page(threading.Thread):
     """The extension's page: serves the bridge until it says bye, with ``handlers[op](args)``."""
 
-    def __init__(self, bridge: safari.Bridge, handlers: dict, token: str | None = None, page: str = ""):
+    def __init__(self, bridge: safari.Bridge, handlers: dict, token: str | None = None, page: str = "",
+                 version: str = safari.PROTOCOL):
         super().__init__(daemon=True)
         self.bridge, self.handlers = bridge, handlers
         self.token = token or bridge.token
+        self.version = version
         self.page = page  # which copy of the page this is, as content.js sends it
         self.seen: list[str] = []
         self.goodbye: dict | None = None
@@ -49,7 +51,8 @@ class Page(threading.Thread):
     def request(self, path: str, body: dict | None = None) -> bytes:
         data = None if body is None else json.dumps(body).encode()
         req = urllib.request.Request(f"http://127.0.0.1:{self.bridge.port}{path}", data=data,
-                                     headers={safari.HEADER: self.token, safari.PAGE_HEADER: self.page},
+                                     headers={safari.HEADER: self.token, safari.PAGE_HEADER: self.page,
+                                              safari.VERSION_HEADER: self.version},
                                      method="GET" if data is None else "POST")
         with urllib.request.urlopen(req, timeout=5) as response:
             return response.read()
@@ -362,6 +365,8 @@ def test_extension_package_matches_the_app_side():
                "rename_source"):
         assert f'case "{op}"' in content
     assert safari.HEADER in (resources / "background.js").read_text(encoding="utf-8")
+    assert safari.VERSION_HEADER in (resources / "background.js").read_text(encoding="utf-8")
+    assert f'const PROTOCOL = "{safari.PROTOCOL}";' in content  # the app serves only its own extension
     keys = set(json.loads((resources / "_locales" / "en" / "messages.json").read_text(encoding="utf-8")))
     for lang in ("tr", "es", "fr", "de", "ar"):
         assert set(json.loads((resources / "_locales" / lang / "messages.json").read_text(encoding="utf-8"))) == keys

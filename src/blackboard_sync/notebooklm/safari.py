@@ -54,6 +54,12 @@ DEFAULT_BUNDLE_ID = "io.github.umutylcn.blackboard-sync.mas"
 EXTENSION_SUFFIX = ".SafariExtension"  # the extension's bundle id, after the app's
 HEADER = "X-BBSync-Token"
 PAGE_HEADER = "X-BBSync-Page"  # which copy of the page asks: a reload makes a new one
+VERSION_HEADER = "X-BBSync-Version"
+# The page protocol this app speaks (content.js PROTOCOL). Safari can hold two copies of the
+# extension (test builds side by side): only this version's is served, so an older copy can
+# neither take work nor count as proof that the extension is on. Each request goes to exactly
+# one page in any case, so two copies of this version cannot add a file twice.
+PROTOCOL = "2"
 
 LONG_POLL_SECONDS = 20.0  # how long the page's ask for work is held open
 HELLO_SECONDS = 60.0  # a run's wait for the page to answer before it gives up
@@ -69,6 +75,8 @@ SIGN_IN_TIMEOUT = 600.0
 
 ENABLED, DISABLED, UNKNOWN = "enabled", "disabled", "unknown"
 MISSING = "missing"  # Safari does not list the extension (a test build's, before unsigned ones are allowed)
+SF_ERROR_DOMAIN, SF_NO_EXTENSION = "SFErrorDomain", 1  # SFErrorNoExtensionFound: the only "not listed"
+_last_state_error = ""  # the state query's last failure, logged once rather than every second
 # What ``connect`` reports while it waits, as ``{"event": "sign_in", "step": ...}``.
 STEP_EXTENSION, STEP_ALLOW, STEP_GOOGLE, STEP_VERIFY = "extension", "allow", "google", "verify"
 
@@ -136,9 +144,20 @@ def _safari_services() -> dict:
     return _services
 
 
+def state_from_error(error) -> str:
+    """Only Safari's own "no such extension" means it is not listed. Any other failure (an ad-hoc
+    build's query is refused over XPC, NSCocoaErrorDomain 4097) says nothing: ``UNKNOWN``."""
+    try:
+        if str(error.domain()) == SF_ERROR_DOMAIN and int(error.code()) == SF_NO_EXTENSION:
+            return MISSING
+    except Exception:  # not an NSError
+        pass
+    return UNKNOWN
+
+
 def extension_state(timeout: float = 5.0) -> str:
     """Whether Safari has the extension turned on; ``MISSING`` when Safari does not know it, ``UNKNOWN``
-    when Safari cannot say."""
+    when Safari cannot say. Never the only evidence: the page reaching the bridge proves it is on."""
     try:
         manager = _safari_services()["SFSafariExtensionManager"]
     except Exception:
@@ -151,8 +170,11 @@ def extension_state(timeout: float = 5.0) -> str:
         if state is not None and error is None:
             result["state"] = ENABLED if state.isEnabled() else DISABLED
         elif error is not None:
-            result["state"] = MISSING
-            log.info("Safari does not list the extension: %s", error)
+            global _last_state_error
+            result["state"] = state_from_error(error)
+            if str(error) != _last_state_error:
+                _last_state_error = str(error)
+                log.info("Safari could not tell the extension's state (%s): %s", result["state"], error)
         answered.set()
 
     manager.getStateOfSafariExtensionWithIdentifier_completionHandler_(extension_id(), handler)
@@ -365,7 +387,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", f"{HEADER}, {PAGE_HEADER}, Content-Type")
+        self.send_header("Access-Control-Allow-Headers", f"{HEADER}, {PAGE_HEADER}, {VERSION_HEADER}, Content-Type")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.end_headers()
         if body:
@@ -379,10 +401,13 @@ class _Handler(BaseHTTPRequestHandler):
         return (self.headers.get(PAGE_HEADER) or "")[:64]
 
     def _allowed(self) -> bool:
-        if hmac.compare_digest(self.headers.get(HEADER, ""), self.bridge.token):
-            return True
-        self._json({"error": "forbidden"}, 403)
-        return False
+        if not hmac.compare_digest(self.headers.get(HEADER, ""), self.bridge.token):
+            self._json({"error": "forbidden"}, 403)
+            return False
+        if self.headers.get(VERSION_HEADER, "") != PROTOCOL:
+            self._json({"error": "version", "want": PROTOCOL}, 409)
+            return False
+        return True
 
     def do_OPTIONS(self) -> None:  # noqa: N802 - http.server's naming
         self._send(204)

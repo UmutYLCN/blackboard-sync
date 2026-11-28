@@ -32,14 +32,15 @@ def config(tmp_path: Path) -> Config:
 class Page(threading.Thread):
     """The extension's script on notebook.google.com: says it is there, then answers with ``handlers``."""
 
-    def __init__(self, bridge: safari.Bridge, handlers: dict):
+    def __init__(self, bridge: safari.Bridge, handlers: dict, page: str = "p1", version: str = safari.PROTOCOL):
         super().__init__(daemon=True)
-        self.bridge, self.handlers = bridge, handlers
+        self.bridge, self.handlers, self.page, self.version = bridge, handlers, page, version
 
     def request(self, path: str, body: dict | None = None) -> bytes:
         data = None if body is None else json.dumps(body).encode()
         req = urllib.request.Request(f"http://127.0.0.1:{self.bridge.port}{path}", data=data,
-                                     headers={safari.HEADER: self.bridge.token, safari.PAGE_HEADER: "p1"},
+                                     headers={safari.HEADER: self.bridge.token, safari.PAGE_HEADER: self.page,
+                                              safari.VERSION_HEADER: self.version},
                                      method="GET" if data is None else "POST")
         with urllib.request.urlopen(req, timeout=5) as response:
             return response.read()
@@ -309,3 +310,85 @@ def test_a_finished_setup_that_broke_later_warns_with_its_whole_message(tmp_path
     card = main.notebooklm_card(model, NOW)
     assert card.warning and card.detail == safari.T_NO_ANSWER  # the AppKit card wraps it, uncut
     assert (card.action, card.action_title) == ("notebooklm_connect", main.T_NOTEBOOKLM_SAFARI_SETUP)
+
+
+def test_safari_that_cannot_say_never_blocks_step_one_the_page_proves_it(tmp_path):
+    """The captain's ad-hoc build: every state query failed over XPC (NSCocoaErrorDomain 4097)
+    while the extension was ticked, and step 1 never moved."""
+    opened = []
+
+    def opener(url, background):
+        opened.append(url)
+        Page(engine.bridge, {"hello": lambda _a: {}, "list_notebooks": lambda _a: []}).start()
+        return True
+
+    engine, seen = make(tmp_path, state=lambda: safari.UNKNOWN, opener=opener, test_build=True)
+    engine.tick()  # no claim either way: the page opens at once, so the extension can show it is on
+    assert engine.state.step == setup.STEP_EXTENSION and len(opened) == 1
+    step = main.safari_setup_view(engine.state).steps[0]
+    assert step.detail.startswith(main.T_SETUP_EXTENSION_UNKNOWN) and main.T_SETUP_EXTENSION_UNSIGNED_TIP in step.detail
+    assert (step.button, step.action) == (main.T_SETUP_CONTINUE, setup.ACT_CONTINUE)
+    assert (step.button2, step.action2) == (main.T_SETUP_OPEN_SETTINGS, setup.ACT_SETTINGS)
+    assert not step.warning and "not listed" not in step.note
+    tick_until(engine, lambda s: s.done)
+    assert len(opened) == 1 and seen[-1].confirmed
+    assert store.status(engine.config).connected
+
+
+def test_continue_moves_on_when_safari_cannot_say_and_the_page_is_slow(tmp_path):
+    engine, _ = make(tmp_path, state=lambda: safari.UNKNOWN, opener=lambda url, background: True)
+    engine.tick()
+    assert engine.state.step == setup.STEP_EXTENSION
+    engine.act(setup.ACT_CONTINUE)
+    engine.tick()
+    assert engine.state.step == setup.STEP_ACCESS and engine.state.confirmed
+    engine.bridge.stop()
+
+
+def test_only_safaris_own_no_extension_error_means_not_listed():
+    class Error:
+        def __init__(self, domain, code):
+            self._domain, self._code = domain, code
+
+        def domain(self):
+            return self._domain
+
+        def code(self):
+            return self._code
+
+    assert safari.state_from_error(Error("SFErrorDomain", 1)) == safari.MISSING
+    assert safari.state_from_error(Error("NSCocoaErrorDomain", 4097)) == safari.UNKNOWN
+    assert safari.state_from_error("not an NSError") == safari.UNKNOWN
+
+
+def test_two_copies_of_the_extension_never_add_a_file_twice(tmp_path):
+    """Safari listed the extension twice (two test builds side by side): both pages serve the bridge,
+    each request goes to one of them, and an older version is turned away."""
+    import asyncio
+
+    bridge = safari.Bridge(long_poll=0.2)
+    bridge.start()
+    added: list[str] = []
+    lock = threading.Lock()
+
+    def add(page):
+        def handler(args):
+            with lock:
+                added.append(f"{page}:{args['n']}")
+            return args["n"]
+        return handler
+
+    pages = [Page(bridge, {"add_file": add(name)}, page=name) for name in ("a", "b")]
+    old = Page(bridge, {}, page="old", version="")  # an older test build's extension: no version
+    for page in pages:
+        page.start()
+    with pytest.raises(urllib.error.HTTPError) as refused:  # turned away before it can take work
+        old.request("/next")
+    assert refused.value.code == 409
+
+    async def go():
+        return await asyncio.gather(*(bridge.call("add_file", {"n": n}, timeout=10) for n in range(12)))
+
+    assert sorted(asyncio.run(go())) == list(range(12))
+    assert sorted(int(entry.split(":")[1]) for entry in added) == list(range(12))  # each exactly once
+    bridge.stop()
