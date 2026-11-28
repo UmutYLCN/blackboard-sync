@@ -760,14 +760,14 @@ CATALOG = {
     "Choose a folder…": "Ordner auswählen…",
     "Choose the folder using “Choose…” so macOS grants access to it.":
         "Wähle den Ordner über „Auswählen…“, damit macOS den Zugriff darauf erlaubt.",
-    "To start AI tools in your terminal, Blackboard Sync needs its helper in this folder. Click Install without changing the folder.":
-        "Damit KI-Tools in deinem Terminal starten, braucht Blackboard Sync sein Hilfsprogramm in diesem Ordner. Klicke auf „Installieren“, ohne den Ordner zu wechseln.",
-    "Install":
-        "Installieren",
+    "Allow Blackboard Sync to start AI tools in your terminal. You only do this once.":
+        "Erlaube Blackboard Sync, KI-Tools in deinem Terminal zu starten. Das ist nur einmal nötig.",
+    "Allow":
+        "Erlauben",
     "The helper did not answer.":
         "Das Hilfsprogramm hat nicht geantwortet.",
-    "The helper must go in the folder the window opened at. Click Set up and then Install without changing the folder.":
-        "Das Hilfsprogramm muss in den Ordner, in dem sich das Fenster geöffnet hat. Klicke auf „Einrichten“ und dann auf „Installieren“, ohne den Ordner zu wechseln.",
+    "Permission works only for the folder the window opened at. Click Set up, then Allow, without changing the folder.":
+        "Die Erlaubnis gilt nur für den Ordner, in dem sich das Fenster geöffnet hat. Klicke auf „Einrichten“ und dann auf „Erlauben“, ohne den Ordner zu wechseln.",
     "Could not install the helper: {error}":
         "Das Hilfsprogramm konnte nicht installiert werden: {error}",
     "The helper is not installed.":
@@ -778,10 +778,10 @@ CATALOG = {
         "Einrichten …",
     "Copy command instead":
         "Stattdessen Befehl kopieren",
-    "To start {name} in your terminal, Blackboard Sync needs its helper, once. Click Set up, then Install in the window that opens.":
-        "Damit {name} in deinem Terminal startet, braucht Blackboard Sync einmalig sein Hilfsprogramm. Klicke auf „Einrichten“ und dann im geöffneten Fenster auf „Installieren“.",
-    "The first time you click a tool on Home, the app asks you to install its small helper, which opens the terminal for it.":
-        "Wenn du auf der Startseite zum ersten Mal auf ein Tool klickst, bittet dich die App, ihr kleines Hilfsprogramm zu installieren, das das Terminal dafür öffnet.",
+    "To start {name} in your terminal, click Set up, then Allow in the window that opens. You only do this once.":
+        "Damit {name} in deinem Terminal startet, klicke auf „Einrichten“ und dann im geöffneten Fenster auf „Erlauben“. Das ist nur einmal nötig.",
+    "The first time you click a tool on Home, the app asks for your permission, once, to start it in your terminal.":
+        "Wenn du auf der Startseite zum ersten Mal auf ein Tool klickst, bittet dich die App einmalig um die Erlaubnis, es in deinem Terminal zu starten.",
     "Command copied. Paste it in your terminal and press Enter.":
         "Befehl kopiert. Füge ihn im Terminal ein und drücke die Eingabetaste.",
     "Could not copy the command.": "Der Befehl konnte nicht kopiert werden.",

@@ -44,10 +44,10 @@ would do) nor hand Terminal a `.command` file it wrote (Gatekeeper refuses a qua
 So the card uses Apple's route for sandboxed apps, `NSUserUnixTask` (`mas_ai_helper.py`), and needs
 no extra entitlement:
 
-- **One-time setup.** The first click on a tool shows **Set up…** on the card. It opens an
+- **One-time permission.** The first click on a tool shows **Set up…** on the card. It opens an
   `NSOpenPanel` on `~/Library/Application Scripts/<bundle id>` (the app can read that folder but
-  never write it unasked); **Install** writes `Blackboard Sync AI Launcher.sh` there and starts the
-  tool. **Copy command instead** is the last resort.
+  never write it unasked), worded as a permission request and kept on that folder; **Allow** writes
+  `Blackboard Sync AI Launcher.sh` there and starts the tool. **Copy command instead** is the last resort.
 - **The script** is generated from `ai_launcher.TOOLS`. It lists the installed tools (`tools`) and
   starts one (`open`) in Terminal, iTerm2, Ghostty, WezTerm, kitty or Alacritty, in an existing folder,
   with the same `.command` file and resume fallback as the direct build. It refuses any tool or

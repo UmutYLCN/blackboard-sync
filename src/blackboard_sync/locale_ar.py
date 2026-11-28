@@ -719,14 +719,14 @@ CATALOG = {
     "Choose a folder…": "اختر مجلدًا…",
     "Choose the folder using “Choose…” so macOS grants access to it.":
         "اختر المجلد باستخدام “اختيار…” حتى يمنح macOS إذن الوصول إليه.",
-    "To start AI tools in your terminal, Blackboard Sync needs its helper in this folder. Click Install without changing the folder.":
-        "لتشغيل أدوات الذكاء الاصطناعي في الطرفية، يحتاج Blackboard Sync إلى أداته المساعدة في هذا المجلد. انقر على «تثبيت» دون تغيير المجلد.",
-    "Install":
-        "تثبيت",
+    "Allow Blackboard Sync to start AI tools in your terminal. You only do this once.":
+        "اسمح لتطبيق Blackboard Sync بتشغيل أدوات الذكاء الاصطناعي في الطرفية. تفعل ذلك مرة واحدة فقط.",
+    "Allow":
+        "سماح",
     "The helper did not answer.":
         "لم تستجب الأداة المساعدة.",
-    "The helper must go in the folder the window opened at. Click Set up and then Install without changing the folder.":
-        "يجب وضع الأداة المساعدة في المجلد الذي فُتحت عليه النافذة. انقر على «إعداد» ثم على «تثبيت» دون تغيير المجلد.",
+    "Permission works only for the folder the window opened at. Click Set up, then Allow, without changing the folder.":
+        "لا يسري الإذن إلا على المجلد الذي فُتحت عليه النافذة. انقر على «إعداد» ثم على «سماح» دون تغيير المجلد.",
     "Could not install the helper: {error}":
         "تعذّر تثبيت الأداة المساعدة: {error}",
     "The helper is not installed.":
@@ -737,10 +737,10 @@ CATALOG = {
         "إعداد…",
     "Copy command instead":
         "نسخ الأمر بدلًا من ذلك",
-    "To start {name} in your terminal, Blackboard Sync needs its helper, once. Click Set up, then Install in the window that opens.":
-        "لتشغيل {name} في الطرفية، يحتاج Blackboard Sync إلى أداته المساعدة مرة واحدة. انقر على «إعداد» ثم على «تثبيت» في النافذة التي تُفتح.",
-    "The first time you click a tool on Home, the app asks you to install its small helper, which opens the terminal for it.":
-        "في أول مرة تنقر فيها على أداة في الصفحة الرئيسية، يطلب منك التطبيق تثبيت أداته المساعدة الصغيرة التي تفتح الطرفية لها.",
+    "To start {name} in your terminal, click Set up, then Allow in the window that opens. You only do this once.":
+        "لتشغيل {name} في الطرفية، انقر على «إعداد» ثم على «سماح» في النافذة التي تُفتح. تفعل ذلك مرة واحدة فقط.",
+    "The first time you click a tool on Home, the app asks for your permission, once, to start it in your terminal.":
+        "في أول مرة تنقر فيها على أداة في الصفحة الرئيسية، يطلب منك التطبيق إذنك مرة واحدة لتشغيلها في الطرفية.",
     "Command copied. Paste it in your terminal and press Enter.":
         "تم نسخ الأمر. الصقه في تطبيق الطرفية واضغط على Enter.",
     "Could not copy the command.": "تعذّر نسخ الأمر.",

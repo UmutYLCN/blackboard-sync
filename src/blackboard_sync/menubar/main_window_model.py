@@ -1049,8 +1049,8 @@ def ai_card(model: AppModel, sync_title: str | None = None, sync_enabled: bool =
     copy = {"secondary_action": AI_COPY_ACTION, "secondary_title": T_AI_COPY} if mas else {}
     if failure == ai_launcher.Failure.HELPER_MISSING and result.tool is not None:
         detail = result.error or tr(
-            "To start {name} in your terminal, Blackboard Sync needs its helper, once. Click Set up, "
-            "then Install in the window that opens.").format(name=result.tool.name)
+            "To start {name} in your terminal, click Set up, then Allow in the window that opens. "
+            "You only do this once.").format(name=result.tool.name)
         return AiCard(AI_SETUP, detail, action=AI_HELPER_ACTION, action_title=T_AI_SETUP, **copy, **shown)
     if failure == ai_launcher.Failure.TERMINAL_FAILED:
         error = shorten(result.error, 140) if result.error else ""

@@ -9,7 +9,9 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -163,6 +165,18 @@ def test_install_only_into_the_scripts_folder_and_state(tmp_path):
     assert helper.state() is mas_ai_helper.State.MISSING
     assert helper.install(scripts) == "" and helper.state() is mas_ai_helper.State.READY
     assert sorted(path.name for path in scripts.iterdir()) == [mas_ai_helper.HELPER_NAME]
+
+
+def test_the_permission_panel_stays_on_the_scripts_folder(tmp_path, monkeypatch):
+    nsurl = SimpleNamespace(fileURLWithPath_isDirectory_=lambda path, _is_dir: path)
+    monkeypatch.setitem(sys.modules, "Foundation", SimpleNamespace(NSURL=nsurl))
+    shown: list[str] = []
+    panel = SimpleNamespace(setDirectoryURL_=shown.append)
+    for url in (None, SimpleNamespace(path=lambda: str(tmp_path))):
+        mas_ai_helper._keep_in_folder(panel, url, tmp_path)
+    assert shown == []
+    mas_ai_helper._keep_in_folder(panel, SimpleNamespace(path=lambda: str(tmp_path.parent)), tmp_path)
+    assert shown == [str(tmp_path)]
 
 
 def test_parse_run():
