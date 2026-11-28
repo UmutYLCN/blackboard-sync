@@ -44,12 +44,26 @@ def session_file(config: Config) -> Path:
 
 
 def safari_file(config: Config) -> Path:
-    """The Mac App Store build's mark that the Safari extension answered once; holds no secret."""
+    """The Mac App Store build's mark that its Safari setup finished once; holds no secret."""
     return config.notebooklm_dir / "safari.json"
 
 
+# What a finished Safari setup writes into ``safari_file``. A mark without it was left by a test
+# build from before the guided setup: that setup never walked the student through, so it does not
+# count, and the card invites to set up instead of warning about a setup the student never did.
+SAFARI_SETUP = "guided"
+
+
+def safari_set_up(config: Config) -> bool:
+    try:
+        data = json.loads(safari_file(config).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(data, dict) and data.get("setup") == SAFARI_SETUP
+
+
 def is_connected(config: Config) -> bool:
-    return session_file(config).is_file() or safari_file(config).is_file()
+    return session_file(config).is_file() or safari_set_up(config)
 
 
 def state_file(config: Config) -> Path:

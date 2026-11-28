@@ -384,10 +384,13 @@ T_NOTEBOOKLM_VERIFYING = tr("Checking the connection…")
 T_NOTEBOOKLM_READING = tr("Gemini Notebook is reading the new files…")
 # The Mac App Store build reaches Gemini Notebook through Safari and the app's Safari extension,
 # only when the student asks: a run opens Safari.
-T_NOTEBOOKLM_SAFARI_INTRO = tr("Add new course files whenever you choose.")
-T_NOTEBOOKLM_SAFARI_SIGN_IN = tr("Uses your Google sign-in in Safari.")
+# Not set up (or disconnected): a calm invitation, never a warning; the student may not want it.
+T_NOTEBOOKLM_SAFARI_INTRO = tr("Add your course files to Gemini Notebook and ask it about them.")
 T_NOTEBOOKLM_SAFARI_OPENING = tr("Opening Gemini Notebook in Safari…")
 T_NOTEBOOKLM_SAFARI_SETUP = tr("Set up in Safari")
+T_NOTEBOOKLM_SAFARI_SET_UP = tr("Set up")
+T_NOTEBOOKLM_SAFARI_SETTING_UP = tr("Setting up in Safari…")
+T_NOTEBOOKLM_SAFARI_SHOW_SETUP = tr("Show setup")
 # What the Safari setup waits for (``safari.connect``'s steps): a line, and how to do it.
 T_NOTEBOOKLM_SAFARI_STEPS = {
     "extension": (tr("Turn on the Safari extension"), tr("Safari > Settings > Extensions > Blackboard Sync")),
@@ -804,6 +807,144 @@ def notebooklm_progress(event: dict) -> NotebookLMProgress:
     return NotebookLMProgress(T_NOTEBOOKLM_CHECKING)
 
 
+# -- the Mac App Store build's Gemini Notebook setup window (``notebooklm.safari_setup``) -------------
+SETUP_DONE, SETUP_CURRENT, SETUP_PENDING, SETUP_ATTENTION = "done", "current", "pending", "attention"
+T_SETUP_TITLE = tr("Set up Gemini Notebook")
+T_SETUP_INTRO = tr("Blackboard Sync adds your course files to Gemini Notebook through Safari. "
+                   "Do these steps in order; each one ticks itself off when it is done.")
+T_SETUP_FOOTER = tr("Blackboard Sync never sees your Google password. The extension works only on "
+                    "notebook.google.com.")
+T_SETUP_READY = tr("Gemini Notebook is ready")
+T_SETUP_READY_DETAIL = tr("Press Sync now on the Gemini Notebook card whenever you want to add new course files. "
+                          "Safari opens and adds them.")
+T_SETUP_DONE = tr("Done")
+T_SETUP_CANCEL = tr("Cancel")
+T_SETUP_WAITING = tr("Waiting for Safari…")
+T_SETUP_OPEN_SETTINGS = tr("Open Safari Settings")
+T_SETUP_OPEN_SAFARI = tr("Open Safari to allow unsigned extensions")
+T_SETUP_OPEN_PAGE = tr("Open notebook.google.com")
+T_SETUP_TRY_AGAIN = tr("Try again")
+T_SETUP_STEPS = {
+    "extension": tr("Turn on the Safari extension"),
+    "access": tr("Allow it on notebook.google.com"),
+    "google": tr("Sign in to Google in Safari"),
+    "connect": tr("Connect to Gemini Notebook"),
+}
+T_SETUP_EXTENSION_HOW = tr("In Safari Settings > Extensions, tick the box next to "
+                           "\u201cBlackboard Sync for Gemini Notebook\u201d.")
+T_SETUP_EXTENSION_STUCK = tr("The extension is still off. Tick its box in the list, then come back to this window.")
+T_SETUP_EXTENSION_TEST_BUILD = tr(
+    "This test build's extension is not signed, so Safari hides it. In Safari, choose Settings > Advanced and "
+    "tick \u201cShow features for web developers\u201d. Then, in Settings > Developer, tick \u201cAllow unsigned "
+    "extensions\u201d. Safari forgets this every time it quits.")
+# Safari could not say (an ad-hoc build's query is refused): the page proves it, or Continue.
+T_SETUP_EXTENSION_UNKNOWN = tr("In Safari Settings > Extensions, tick \u201cBlackboard Sync for Gemini Notebook\u201d "
+                               "(if it is listed twice, tick one), then click Continue.")
+T_SETUP_EXTENSION_UNSIGNED_TIP = tr(
+    "Not in the list? This test build's extension is not signed: in Safari Settings > Advanced, tick "
+    "\u201cShow features for web developers\u201d, then in Settings > Developer, tick \u201cAllow unsigned "
+    "extensions\u201d.")
+T_SETUP_CONTINUE = tr("Continue")
+T_SETUP_EXTENSION_MISSING = tr("Safari has not found the extension yet. Quit Safari, open it again, then look in "
+                               "Safari Settings > Extensions.")
+T_SETUP_ACCESS_HOW = tr("Safari opens notebook.google.com. Click the Blackboard Sync icon in Safari's toolbar, "
+                        "next to the address bar, and choose \u201cAlways Allow on This Website\u201d.")
+T_SETUP_ACCESS_STUCK = tr(
+    "The page has not answered yet, so Safari is not letting the extension run there. No icon? In Safari "
+    "Settings > Extensions, select Blackboard Sync, click Edit Websites and set notebook.google.com to Allow. "
+    "Then reload the page.")
+T_SETUP_GOOGLE_HOW = tr("Sign in on the notebook.google.com page in Safari with your Google account. "
+                        "This step ticks itself off when you are back on the page.")
+T_SETUP_GOOGLE_STUCK = tr("You are not signed in yet. Finish signing in in Safari; if you closed the page, "
+                          "open it again.")
+T_SETUP_CONNECT_HOW = tr("Checking that your notebooks open…")
+
+
+@dataclass(frozen=True)
+class SetupStepView:
+    """One numbered step of the setup window: what it is, how to do it and its one button."""
+
+    key: str
+    number: int
+    title: str
+    status: str  # one of the SETUP_* values
+    detail: str = ""  # what to do; only the step being worked on has it
+    note: str = ""  # what is still missing (``warning``) or what the app waits for
+    warning: bool = False
+    button: str = ""
+    action: str = ""  # a ``safari_setup.ACT_*`` value
+    button2: str = ""  # a second, lesser button beside it
+    action2: str = ""
+
+
+@dataclass(frozen=True)
+class SetupView:
+    title: str
+    intro: str
+    steps: tuple[SetupStepView, ...]
+    footer: str
+    close: str  # Cancel, or Done once the app is connected
+    done: bool = False
+    sync: str = ""  # once connected: the button that starts the first run
+
+
+def safari_setup_view(state) -> SetupView:
+    """The setup window for a ``safari_setup.SetupState``: done steps ticked, the current one with
+    how to do it and its button, later ones waiting their turn."""
+    from blackboard_sync.notebooklm import safari, safari_setup
+
+    if state.done:
+        steps = tuple(SetupStepView(key, number, T_SETUP_STEPS[key], SETUP_DONE)
+                      for number, key in enumerate(safari_setup.STEPS, 1))
+        return SetupView(T_SETUP_READY, T_SETUP_READY_DETAIL, steps, T_SETUP_FOOTER, T_SETUP_DONE, done=True,
+                         sync=T_NOTEBOOKLM_SYNC)
+    current = safari_setup.STEPS.index(state.step)
+    steps = []
+    for number, key in enumerate(safari_setup.STEPS, 1):
+        title = T_SETUP_STEPS[key]
+        if number - 1 < current:
+            steps.append(SetupStepView(key, number, title, SETUP_DONE))
+            continue
+        if number - 1 > current:
+            steps.append(SetupStepView(key, number, title, SETUP_PENDING))
+            continue
+        detail, note, button, action, button2, action2 = "", T_SETUP_WAITING, "", "", "", ""
+        if key == safari_setup.STEP_EXTENSION:
+            detail, button, action = T_SETUP_EXTENSION_HOW, T_SETUP_OPEN_SETTINGS, safari_setup.ACT_SETTINGS
+            if state.extension not in (safari.ENABLED, safari.DISABLED, safari.MISSING):
+                # Safari cannot say: no claim either way, the page tells as soon as it can.
+                detail = T_SETUP_EXTENSION_UNKNOWN
+                if state.test_build:
+                    detail = f"{detail}\n{T_SETUP_EXTENSION_UNSIGNED_TIP}"
+                button, action = T_SETUP_CONTINUE, safari_setup.ACT_CONTINUE
+                button2, action2 = T_SETUP_OPEN_SETTINGS, safari_setup.ACT_SETTINGS
+            elif state.extension == safari.MISSING and state.test_build:
+                # Safari's Extensions pane is empty until unsigned extensions are allowed, and no app
+                # can open its Developer pane: Safari only, and the button says what to do there.
+                detail, button, action = T_SETUP_EXTENSION_TEST_BUILD, T_SETUP_OPEN_SAFARI, safari_setup.ACT_SAFARI
+            elif state.extension == safari.MISSING:
+                detail = T_SETUP_EXTENSION_MISSING
+            elif state.stuck:
+                note = T_SETUP_EXTENSION_STUCK
+        elif key == safari_setup.STEP_ACCESS:
+            detail, button, action = T_SETUP_ACCESS_HOW, T_SETUP_OPEN_PAGE, safari_setup.ACT_PAGE
+            note = T_SETUP_ACCESS_STUCK if state.stuck else T_SETUP_WAITING
+        elif key == safari_setup.STEP_GOOGLE:
+            detail = T_SETUP_GOOGLE_HOW
+            if state.stuck:
+                note, button, action = T_SETUP_GOOGLE_STUCK, T_SETUP_OPEN_PAGE, safari_setup.ACT_PAGE
+        else:
+            detail, note = T_SETUP_CONNECT_HOW, ""
+        if state.failed:
+            note, button, action = state.failed, T_SETUP_TRY_AGAIN, safari_setup.ACT_RETRY
+        warning = bool(state.failed) or (state.stuck and note != T_SETUP_WAITING)
+        if state.failed:
+            button2 = action2 = ""
+        steps.append(SetupStepView(key, number, title, SETUP_ATTENTION if warning else SETUP_CURRENT,
+                                   detail, note, warning, button, action, button2, action2))
+    return SetupView(T_SETUP_TITLE, T_SETUP_INTRO, tuple(steps), T_SETUP_FOOTER, T_SETUP_CANCEL)
+
+
 def notebooklm_warning_counts(status: NotebookLMStatus) -> str:
     """Summarize the files or courses that need attention.
 
@@ -828,6 +969,9 @@ def notebooklm_card(model: AppModel, now: datetime) -> NotebookLMCard:
     sync = {"action": "notebooklm_sync", "action_title": T_NOTEBOOKLM_SYNC, "enabled": not model.paused,
             "open_action": True}
     progress = model.notebooklm_progress
+    if mas and model.notebooklm_setup:  # the setup window is open: the card brings it back
+        return NotebookLMCard(NOTEBOOKLM_OFF, T_NOTEBOOKLM_SAFARI_SETTING_UP, action="notebooklm_connect",
+                              action_title=T_NOTEBOOKLM_SAFARI_SHOW_SETUP)
     if busy == NOTEBOOKLM_CONNECT:
         waiting = T_NOTEBOOKLM_SAFARI_OPENING if mas else T_NOTEBOOKLM_WAITING
         return NotebookLMCard(NOTEBOOKLM_RUNNING, progress.text if progress else waiting,
@@ -837,10 +981,11 @@ def notebooklm_card(model: AppModel, now: datetime) -> NotebookLMCard:
         return NotebookLMCard(NOTEBOOKLM_RUNNING, progress.text, progress.course, progress=progress.fraction,
                               **{**sync, "enabled": False})
     if not status.connected:
+        if mas:  # one way in: the guided setup, whatever an earlier try said
+            return NotebookLMCard(NOTEBOOKLM_OFF, T_NOTEBOOKLM_SAFARI_INTRO,
+                                  action="notebooklm_connect", action_title=T_NOTEBOOKLM_SAFARI_SET_UP)
         if status.error:
             return NotebookLMCard(NOTEBOOKLM_ATTENTION, status.message, **connect)
-        if mas:
-            return NotebookLMCard(NOTEBOOKLM_OFF, T_NOTEBOOKLM_SAFARI_INTRO, T_NOTEBOOKLM_SAFARI_SIGN_IN, **connect)
         return NotebookLMCard(NOTEBOOKLM_OFF, T_NOTEBOOKLM_INTRO, **connect)
     if status.needs_login:
         return NotebookLMCard(NOTEBOOKLM_ATTENTION, status.message, action="notebooklm_connect",

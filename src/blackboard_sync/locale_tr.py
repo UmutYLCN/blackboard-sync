@@ -745,8 +745,6 @@ CATALOG = {
         "Komut kopyalandı. Terminale yapıştırın ve Enter’a basın.",
     "Could not copy the command.": "Komut kopyalanamadı.",
     # Gemini Notebook through Safari (Mac App Store build)
-    "Add new course files whenever you choose.": "Yeni ders dosyalarını istediğiniz zaman ekleyin.",
-    "Uses your Google sign-in in Safari.": "Safari'deki Google oturumunuzu kullanır.",
     "Opening Gemini Notebook in Safari…": "Gemini Notebook Safari'de açılıyor…",
     "Set up in Safari": "Safari'de kur",
     "Turn on the Safari extension": "Safari uzantısını açın",
@@ -755,9 +753,66 @@ CATALOG = {
     "Click Blackboard Sync in Safari's toolbar: Always Allow":
         "Safari araç çubuğunda Blackboard Sync'e tıklayın: Her Zaman İzin Ver",
     "Sign in to Google in Safari": "Safari'de Google'da oturum açın",
-    "Safari extension": "Safari uzantısı",
-    "Turn on Blackboard Sync in Safari and allow it on notebook.google.com.":
-        "Safari'de Blackboard Sync'i açın ve notebook.google.com'da izin verin.",
+    "Set up":
+        "Kur",
+    "Setting up in Safari…":
+        "Safari'de kuruluyor…",
+    "Show setup":
+        "Kurulumu göster",
+    "Set up Gemini Notebook":
+        "Gemini Notebook'u kur",
+    "Blackboard Sync adds your course files to Gemini Notebook through Safari. Do these steps in order; each one ticks itself off when it is done.":
+        "Blackboard Sync ders dosyalarınızı Safari üzerinden Gemini Notebook'a ekler. Bu adımları sırayla yapın; her biri tamamlanınca kendiliğinden işaretlenir.",
+    "Blackboard Sync never sees your Google password. The extension works only on notebook.google.com.":
+        "Blackboard Sync Google şifrenizi asla görmez. Uzantı yalnızca notebook.google.com'da çalışır.",
+    "Gemini Notebook is ready":
+        "Gemini Notebook hazır",
+    "Press Sync now on the Gemini Notebook card whenever you want to add new course files. Safari opens and adds them.":
+        "Yeni ders dosyalarını eklemek istediğinizde Gemini Notebook kartındaki Şimdi senkronize et'e basın. Safari açılır ve dosyaları ekler.",
+    "Done":
+        "Bitti",
+    "Waiting for Safari…":
+        "Safari bekleniyor…",
+    "Open notebook.google.com":
+        "notebook.google.com'u aç",
+    "In Safari Settings > Extensions, tick the box next to “Blackboard Sync for Gemini Notebook”.":
+        "Safari Ayarlar > Uzantılar'da “Blackboard Sync for Gemini Notebook” kutusunu işaretleyin.",
+    "The extension is still off. Tick its box in the list, then come back to this window.":
+        "Uzantı hâlâ kapalı. Listede kutusunu işaretleyin, sonra bu pencereye dönün.",
+    "This test build's extension is not signed, so Safari hides it. In Safari, choose Settings > Advanced and tick “Show features for web developers”. Then, in Settings > Developer, tick “Allow unsigned extensions”. Safari forgets this every time it quits.":
+        "Bu test sürümünün uzantısı imzalı değil, bu yüzden Safari onu gizler. Safari'de Ayarlar > Gelişmiş'i seçin ve “Web geliştiricileri için özellikleri göster” kutusunu işaretleyin. Sonra Ayarlar > Geliştirici'de “İmzalanmamış uzantılara izin ver” kutusunu işaretleyin. Safari bunu her kapandığında unutur.",
+    "Safari has not found the extension yet. Quit Safari, open it again, then look in Safari Settings > Extensions.":
+        "Safari uzantıyı henüz bulamadı. Safari'den çıkın, yeniden açın, sonra Safari Ayarlar > Uzantılar'a bakın.",
+    "Safari opens notebook.google.com. Click the Blackboard Sync icon in Safari's toolbar, next to the address bar, and choose “Always Allow on This Website”.":
+        "Safari notebook.google.com'u açar. Safari araç çubuğunda, adres çubuğunun yanındaki Blackboard Sync simgesine tıklayın ve “Bu Web Sitesinde Her Zaman İzin Ver”i seçin.",
+    "The page has not answered yet, so Safari is not letting the extension run there. No icon? In Safari Settings > Extensions, select Blackboard Sync, click Edit Websites and set notebook.google.com to Allow. Then reload the page.":
+        "Sayfa henüz yanıt vermedi; Safari uzantının orada çalışmasına izin vermiyor. Simge yok mu? Safari Ayarlar > Uzantılar'da Blackboard Sync'i seçin, Web Sitelerini Düzenle'ye tıklayın ve notebook.google.com'u İzin Ver yapın. Sonra sayfayı yeniden yükleyin.",
+    "Sign in on the notebook.google.com page in Safari with your Google account. This step ticks itself off when you are back on the page.":
+        "Safari'deki notebook.google.com sayfasında Google hesabınızla oturum açın. Sayfaya döndüğünüzde bu adım kendiliğinden işaretlenir.",
+    "You are not signed in yet. Finish signing in in Safari; if you closed the page, open it again.":
+        "Henüz oturum açmadınız. Safari'de oturum açmayı bitirin; sayfayı kapattıysanız yeniden açın.",
+    "Checking that your notebooks open…":
+        "Defterlerinizin açıldığı kontrol ediliyor…",
+    "Connect to Gemini Notebook":
+        "Gemini Notebook'a bağlan",
+    "Connected through Safari":
+        "Safari üzerinden bağlı",
+    "Not set up":
+        "Kurulmadı",
+    "Set up…":
+        "Kur…",
+    "Gemini Notebook did not open with your Google account. Try again.":
+        "Gemini Notebook Google hesabınızla açılmadı. Yeniden deneyin.",
+    "Add your course files to Gemini Notebook and ask it about them.":
+        "Ders dosyalarınızı Gemini Notebook'a ekleyin ve onlar hakkında soru sorun.",
+    "Open Safari to allow unsigned extensions":
+        "İmzasız uzantılara izin vermek için Safari'yi aç",
+    "In Safari Settings > Extensions, tick “Blackboard Sync for Gemini Notebook” (if it is listed twice, tick one), then click Continue.":
+        "Safari Ayarlar > Uzantılar'da “Blackboard Sync for Gemini Notebook” kutusunu işaretleyin (iki kez listeleniyorsa birini), sonra Devam'a tıklayın.",
+    "Not in the list? This test build's extension is not signed: in Safari Settings > Advanced, tick “Show features for web developers”, then in Settings > Developer, tick “Allow unsigned extensions”.":
+        "Listede yok mu? Bu test sürümünün uzantısı imzalı değil: Safari Ayarlar > Gelişmiş'te “Web geliştiricileri için özellikleri göster” kutusunu, sonra Ayarlar > Geliştirici'de “İmzalanmamış uzantılara izin ver” kutusunu işaretleyin.",
+    "Continue":
+        "Devam",
     "Open Safari Settings": "Safari Ayarlarını Aç",
     "Turn on the Blackboard Sync extension in Safari, then try again.":
         "Safari'de Blackboard Sync uzantısını açın, sonra yeniden deneyin.",

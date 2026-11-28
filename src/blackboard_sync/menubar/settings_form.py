@@ -152,10 +152,12 @@ T_UNINSTALL_LABEL = tr("Uninstall Blackboard Sync")
 T_SECTION_APPEARANCE = tr("Appearance")
 T_NOTEBOOKLM_AUTO = tr("Add new files to Gemini Notebook after each sync")
 T_NOTEBOOKLM_DISCONNECT = tr("Disconnect Gemini Notebook")
-# Mac App Store build only: Gemini Notebook goes through the app's Safari extension.
-T_NOTEBOOKLM_SAFARI = tr("Safari extension")
-T_NOTEBOOKLM_SAFARI_DETAIL = tr("Turn on Blackboard Sync in Safari and allow it on notebook.google.com.")
-T_NOTEBOOKLM_SAFARI_BUTTON = tr("Open Safari Settings")
+# Mac App Store build only: one row says whether Gemini Notebook is set up (through the app's Safari
+# extension) and carries the one button that applies: Set up (the guided setup) or Disconnect.
+T_NOTEBOOKLM_CONNECTED = tr("Connected through Safari")
+T_NOTEBOOKLM_NOT_SET_UP = tr("Not set up")
+T_NOTEBOOKLM_SET_UP = tr("Set up…")
+T_NOTEBOOKLM_DISCONNECT_BUTTON = tr("Disconnect")
 T_THEME_LABEL = tr("Theme")
 T_THEME_DETAIL = tr("System follows the light or dark mode chosen in Windows.")
 # (value, menu text); applies at once, outside the Save/Cancel form.
@@ -236,10 +238,9 @@ SECTIONS = {section.key: section for section in (
     ), footer=tr("Sends deadlines to a dedicated Blackboard Deadlines calendar. Your other calendars stay private.")),
     SettingsSection(SECTION_NOTEBOOKLM, "Gemini Notebook", (
         SettingRow("notebooklm_auto", T_NOTEBOOKLM_AUTO, control=CONTROL_SWITCH, field="notebooklm_auto"),
-        SettingRow("notebooklm_safari", T_NOTEBOOKLM_SAFARI, T_NOTEBOOKLM_SAFARI_DETAIL, CONTROL_BUTTON,
-                   button=T_NOTEBOOKLM_SAFARI_BUTTON),
+        SettingRow("notebooklm_status", "", control=CONTROL_BUTTON, button=T_NOTEBOOKLM_SET_UP),
         SettingRow("notebooklm_disconnect", T_NOTEBOOKLM_DISCONNECT, tr("Files in Gemini Notebook stay there."),
-                   CONTROL_BUTTON, button=tr("Disconnect")),
+                   CONTROL_BUTTON, button=T_NOTEBOOKLM_DISCONNECT_BUTTON),
     ), footer=tr("Unofficial connection: it may stop working if Google changes Gemini Notebook.")),
     SettingsSection(SECTION_AI, T_SECTION_AI, (
         SettingRow("ai_terminal", T_AI_TERMINAL, T_AI_TERMINAL_DETAIL, CONTROL_POPUP, field="ai_terminal"),
@@ -260,8 +261,9 @@ SECTIONS = {section.key: section for section in (
 
 
 MAS_HIDDEN_SECTIONS = (SECTION_DANGER,)
-MAS_HIDDEN_ROWS = ("check_updates", "notebooklm_auto")  # a Safari run is only ever the student's
-MAS_ONLY_ROWS = ("notebooklm_safari",)
+# A Safari run is only ever the student's (no "after each sync"); the status row carries Disconnect.
+MAS_HIDDEN_ROWS = ("check_updates", "notebooklm_auto", "notebooklm_disconnect")
+MAS_ONLY_ROWS = ("notebooklm_status",)
 
 
 def settings_sections(appearance: bool = False, notebooklm: bool = False,
@@ -272,7 +274,7 @@ def settings_sections(appearance: bool = False, notebooklm: bool = False,
     Appearance only where the window can change its theme, NotebookLM only where the app
     has it, the "Automatic re-sign-in" row only where the app does that. Mac App Store
     (``mas``) builds omit sections managed by the Store or disallowed in App Sandbox, and only
-    they have the Safari extension row (``MAS_ONLY_ROWS``). The macOS window has no
+    they show Gemini Notebook as one status row (``MAS_ONLY_ROWS``). The macOS window has no
     ``account_row``: signing in and out is in the popover of its profile icon.
     """
     sections = tuple(SECTIONS[key] for key in SECTION_ORDER
@@ -334,6 +336,19 @@ def row_states(status: "WindowStatus") -> dict[str, RowState]:
 def notebooklm_disconnect_state(status: "WindowStatus") -> RowState:
     """Kept apart from ``row_states``, for the windows that have these rows."""
     return RowState(enabled=status.notebooklm_connected and not status.notebooklm_busy)
+
+
+def notebooklm_status_state(status: "WindowStatus") -> RowState:
+    """The Mac App Store build's one Gemini Notebook row: connected or not, and the button that applies."""
+    if status.notebooklm_connected:
+        return RowState(title=T_NOTEBOOKLM_CONNECTED, button=T_NOTEBOOKLM_DISCONNECT_BUTTON,
+                        enabled=not status.notebooklm_busy)
+    return RowState(title=T_NOTEBOOKLM_NOT_SET_UP, button=T_NOTEBOOKLM_SET_UP, enabled=not status.notebooklm_busy)
+
+
+def notebooklm_status_action(status: "WindowStatus") -> str:
+    """The window action of the status row's button."""
+    return "notebooklm_disconnect" if status.notebooklm_connected else "notebooklm_connect"
 
 
 @dataclass(frozen=True)

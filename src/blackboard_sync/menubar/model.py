@@ -744,6 +744,7 @@ class AppModel:
         self.notebooklm_busy: str | None = None  # NOTEBOOKLM_CONNECT | NOTEBOOKLM_SYNC
         self.notebooklm_progress = None  # main_window_model.NotebookLMProgress of the running job
         self.notebooklm_again = False  # a sync finished during a run: look again once it ends
+        self.notebooklm_setup = False  # the Mac App Store build's setup window is open
         # The AI tools found on this computer (``ai_launcher.Detector.installed``); None: not looked for yet.
         self.ai_installed: frozenset[str] | None = None
         self.ai_terminals: frozenset[str] | None = None  # the same for ``ai_launcher.TERMINAL_DETECTOR``

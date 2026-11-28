@@ -799,8 +799,6 @@ CATALOG = {
         "Commande copiée. Collez-la dans votre terminal et appuyez sur Entrée.",
     "Could not copy the command.": "Impossible de copier la commande.",
     # Gemini Notebook through Safari (Mac App Store build)
-    "Add new course files whenever you choose.": "Ajoutez les nouveaux fichiers de vos cours quand vous le voulez.",
-    "Uses your Google sign-in in Safari.": "Utilise votre connexion Google dans Safari.",
     "Opening Gemini Notebook in Safari…": "Ouverture de Gemini Notebook dans Safari…",
     "Set up in Safari": "Configurer dans Safari",
     "Turn on the Safari extension": "Activez l’extension Safari",
@@ -809,9 +807,66 @@ CATALOG = {
     "Click Blackboard Sync in Safari's toolbar: Always Allow":
         "Cliquez sur Blackboard Sync dans la barre de Safari : Toujours autoriser",
     "Sign in to Google in Safari": "Connectez-vous à Google dans Safari",
-    "Safari extension": "Extension Safari",
-    "Turn on Blackboard Sync in Safari and allow it on notebook.google.com.":
-        "Activez Blackboard Sync dans Safari et autorisez-le sur notebook.google.com.",
+    "Set up":
+        "Configurer",
+    "Setting up in Safari…":
+        "Configuration dans Safari…",
+    "Show setup":
+        "Afficher la configuration",
+    "Set up Gemini Notebook":
+        "Configurer Gemini Notebook",
+    "Blackboard Sync adds your course files to Gemini Notebook through Safari. Do these steps in order; each one ticks itself off when it is done.":
+        "Blackboard Sync ajoute vos fichiers de cours à Gemini Notebook via Safari. Suivez ces étapes dans l'ordre ; chacune se coche toute seule une fois faite.",
+    "Blackboard Sync never sees your Google password. The extension works only on notebook.google.com.":
+        "Blackboard Sync ne voit jamais votre mot de passe Google. L'extension ne fonctionne que sur notebook.google.com.",
+    "Gemini Notebook is ready":
+        "Gemini Notebook est prêt",
+    "Press Sync now on the Gemini Notebook card whenever you want to add new course files. Safari opens and adds them.":
+        "Appuyez sur Synchroniser sur la carte Gemini Notebook quand vous voulez ajouter de nouveaux fichiers de cours. Safari s'ouvre et les ajoute.",
+    "Done":
+        "Terminé",
+    "Waiting for Safari…":
+        "En attente de Safari…",
+    "Open notebook.google.com":
+        "Ouvrir notebook.google.com",
+    "In Safari Settings > Extensions, tick the box next to “Blackboard Sync for Gemini Notebook”.":
+        "Dans Réglages de Safari > Extensions, cochez la case à côté de “Blackboard Sync for Gemini Notebook”.",
+    "The extension is still off. Tick its box in the list, then come back to this window.":
+        "L'extension est toujours désactivée. Cochez sa case dans la liste, puis revenez à cette fenêtre.",
+    "This test build's extension is not signed, so Safari hides it. In Safari, choose Settings > Advanced and tick “Show features for web developers”. Then, in Settings > Developer, tick “Allow unsigned extensions”. Safari forgets this every time it quits.":
+        "L'extension de cette version de test n'est pas signée, Safari la masque donc. Dans Safari, choisissez Réglages > Avancées et cochez “Afficher les fonctionnalités pour les développeurs web”. Puis, dans Réglages > Développement, cochez “Autoriser les extensions non signées”. Safari l'oublie chaque fois qu'il quitte.",
+    "Safari has not found the extension yet. Quit Safari, open it again, then look in Safari Settings > Extensions.":
+        "Safari n'a pas encore trouvé l'extension. Quittez Safari, rouvrez-le, puis regardez dans Réglages de Safari > Extensions.",
+    "Safari opens notebook.google.com. Click the Blackboard Sync icon in Safari's toolbar, next to the address bar, and choose “Always Allow on This Website”.":
+        "Safari ouvre notebook.google.com. Cliquez sur l'icône Blackboard Sync dans la barre d'outils de Safari, à côté de la barre d'adresse, et choisissez “Toujours autoriser sur ce site web”.",
+    "The page has not answered yet, so Safari is not letting the extension run there. No icon? In Safari Settings > Extensions, select Blackboard Sync, click Edit Websites and set notebook.google.com to Allow. Then reload the page.":
+        "La page n'a pas encore répondu : Safari ne laisse pas l'extension y fonctionner. Pas d'icône ? Dans Réglages de Safari > Extensions, sélectionnez Blackboard Sync, cliquez sur Modifier les sites web et réglez notebook.google.com sur Autoriser. Puis rechargez la page.",
+    "Sign in on the notebook.google.com page in Safari with your Google account. This step ticks itself off when you are back on the page.":
+        "Connectez-vous avec votre compte Google sur la page notebook.google.com dans Safari. Cette étape se coche toute seule quand vous revenez sur la page.",
+    "You are not signed in yet. Finish signing in in Safari; if you closed the page, open it again.":
+        "Vous n'êtes pas encore connecté. Terminez la connexion dans Safari ; si vous avez fermé la page, rouvrez-la.",
+    "Checking that your notebooks open…":
+        "Vérification de l'ouverture de vos notebooks…",
+    "Connect to Gemini Notebook":
+        "Se connecter à Gemini Notebook",
+    "Connected through Safari":
+        "Connecté via Safari",
+    "Not set up":
+        "Non configuré",
+    "Set up…":
+        "Configurer…",
+    "Gemini Notebook did not open with your Google account. Try again.":
+        "Gemini Notebook ne s'est pas ouvert avec votre compte Google. Réessayez.",
+    "Add your course files to Gemini Notebook and ask it about them.":
+        "Ajoutez vos fichiers de cours à Gemini Notebook et posez-lui des questions dessus.",
+    "Open Safari to allow unsigned extensions":
+        "Ouvrir Safari pour autoriser les extensions non signées",
+    "In Safari Settings > Extensions, tick “Blackboard Sync for Gemini Notebook” (if it is listed twice, tick one), then click Continue.":
+        "Dans Réglages de Safari > Extensions, cochez “Blackboard Sync for Gemini Notebook” (s'il apparaît deux fois, cochez-en un), puis cliquez sur Continuer.",
+    "Not in the list? This test build's extension is not signed: in Safari Settings > Advanced, tick “Show features for web developers”, then in Settings > Developer, tick “Allow unsigned extensions”.":
+        "Absente de la liste ? L'extension de cette version de test n'est pas signée : dans Réglages de Safari > Avancées, cochez “Afficher les fonctionnalités pour les développeurs web”, puis dans Réglages > Développement, cochez “Autoriser les extensions non signées”.",
+    "Continue":
+        "Continuer",
     "Open Safari Settings": "Ouvrir les réglages de Safari",
     "Turn on the Blackboard Sync extension in Safari, then try again.":
         "Activez l’extension Blackboard Sync dans Safari, puis réessayez.",

@@ -54,6 +54,12 @@ DEFAULT_BUNDLE_ID = "io.github.umutylcn.blackboard-sync.mas"
 EXTENSION_SUFFIX = ".SafariExtension"  # the extension's bundle id, after the app's
 HEADER = "X-BBSync-Token"
 PAGE_HEADER = "X-BBSync-Page"  # which copy of the page asks: a reload makes a new one
+VERSION_HEADER = "X-BBSync-Version"
+# The page protocol this app speaks (content.js PROTOCOL). Safari can hold two copies of the
+# extension (test builds side by side): only this version's is served, so an older copy can
+# neither take work nor count as proof that the extension is on. Each request goes to exactly
+# one page in any case, so two copies of this version cannot add a file twice.
+PROTOCOL = "2"
 
 LONG_POLL_SECONDS = 20.0  # how long the page's ask for work is held open
 HELLO_SECONDS = 60.0  # a run's wait for the page to answer before it gives up
@@ -68,6 +74,9 @@ ALLOW_HINT_SECONDS = 8.0  # connect: no word from the page this long, so Safari 
 SIGN_IN_TIMEOUT = 600.0
 
 ENABLED, DISABLED, UNKNOWN = "enabled", "disabled", "unknown"
+MISSING = "missing"  # Safari does not list the extension (a test build's, before unsigned ones are allowed)
+SF_ERROR_DOMAIN, SF_NO_EXTENSION = "SFErrorDomain", 1  # SFErrorNoExtensionFound: the only "not listed"
+_last_state_error = ""  # the state query's last failure, logged once rather than every second
 # What ``connect`` reports while it waits, as ``{"event": "sign_in", "step": ...}``.
 STEP_EXTENSION, STEP_ALLOW, STEP_GOOGLE, STEP_VERIFY = "extension", "allow", "google", "verify"
 
@@ -135,8 +144,20 @@ def _safari_services() -> dict:
     return _services
 
 
+def state_from_error(error) -> str:
+    """Only Safari's own "no such extension" means it is not listed. Any other failure (an ad-hoc
+    build's query is refused over XPC, NSCocoaErrorDomain 4097) says nothing: ``UNKNOWN``."""
+    try:
+        if str(error.domain()) == SF_ERROR_DOMAIN and int(error.code()) == SF_NO_EXTENSION:
+            return MISSING
+    except Exception:  # not an NSError
+        pass
+    return UNKNOWN
+
+
 def extension_state(timeout: float = 5.0) -> str:
-    """Whether Safari has the extension turned on; ``UNKNOWN`` when Safari cannot say."""
+    """Whether Safari has the extension turned on; ``MISSING`` when Safari does not know it, ``UNKNOWN``
+    when Safari cannot say. Never the only evidence: the page reaching the bridge proves it is on."""
     try:
         manager = _safari_services()["SFSafariExtensionManager"]
     except Exception:
@@ -148,8 +169,12 @@ def extension_state(timeout: float = 5.0) -> str:
     def handler(state, error):
         if state is not None and error is None:
             result["state"] = ENABLED if state.isEnabled() else DISABLED
-        else:
-            log.warning("Safari did not report the extension's state: %s", error)
+        elif error is not None:
+            global _last_state_error
+            result["state"] = state_from_error(error)
+            if str(error) != _last_state_error:
+                _last_state_error = str(error)
+                log.info("Safari could not tell the extension's state (%s): %s", result["state"], error)
         answered.set()
 
     manager.getStateOfSafariExtensionWithIdentifier_completionHandler_(extension_id(), handler)
@@ -178,9 +203,22 @@ def open_extension_settings() -> bool:
     return outcome["ok"]
 
 
+def is_test_build() -> bool:
+    """Not from the App Store (no receipt): a local or ad-hoc build, whose unsigned extension Safari
+    lists only with Settings > Developer > Allow unsigned extensions."""
+    try:
+        from Foundation import NSBundle
+
+        receipt = NSBundle.mainBundle().appStoreReceiptURL()
+        return receipt is None or not Path(str(receipt.path())).is_file()
+    except Exception:  # pragma: no cover - only without PyObjC
+        return True
+
+
 def open_page(url: str, background: bool = False, run=subprocess.run) -> bool:
-    """Open ``url`` in Safari, whatever the default browser; ``background`` leaves Safari behind."""
-    command = ["open", *(["-g"] if background else []), "-b", SAFARI, url]
+    """Open ``url`` in Safari, whatever the default browser (``""``: only Safari); ``background``
+    leaves Safari behind."""
+    command = ["open", *(["-g"] if background else []), "-b", SAFARI, *([url] if url else [])]
     try:
         return run(command, stdin=subprocess.DEVNULL, capture_output=True, timeout=30).returncode == 0
     except (OSError, subprocess.TimeoutExpired) as exc:
@@ -349,7 +387,7 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Headers", f"{HEADER}, {PAGE_HEADER}, Content-Type")
+        self.send_header("Access-Control-Allow-Headers", f"{HEADER}, {PAGE_HEADER}, {VERSION_HEADER}, Content-Type")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.end_headers()
         if body:
@@ -363,10 +401,13 @@ class _Handler(BaseHTTPRequestHandler):
         return (self.headers.get(PAGE_HEADER) or "")[:64]
 
     def _allowed(self) -> bool:
-        if hmac.compare_digest(self.headers.get(HEADER, ""), self.bridge.token):
-            return True
-        self._json({"error": "forbidden"}, 403)
-        return False
+        if not hmac.compare_digest(self.headers.get(HEADER, ""), self.bridge.token):
+            self._json({"error": "forbidden"}, 403)
+            return False
+        if self.headers.get(VERSION_HEADER, "") != PROTOCOL:
+            self._json({"error": "version", "want": PROTOCOL}, 409)
+            return False
+        return True
 
     def do_OPTIONS(self) -> None:  # noqa: N802 - http.server's naming
         self._send(204)
@@ -476,7 +517,7 @@ class SafariGateway:
 
     async def open(self) -> "SafariGateway":
         """Open a Safari tab on the notebook page and wait for it to answer; listing proves the session."""
-        if self._state() == DISABLED:
+        if self._state() in (DISABLED, MISSING):
             raise NotebookLMLoginRequired(T_EXTENSION_OFF)
         self.bridge.start()
         self._open = True
@@ -579,7 +620,7 @@ def check_runtime() -> str:
 
 def mark_connected(config) -> None:
     """What says this app was set up with Safari: no cookie, no token, no account, only when."""
-    write_private_json(store.safari_file(config), {"connected_at": store.utcnow_text()})
+    write_private_json(store.safari_file(config), {"connected_at": store.utcnow_text(), "setup": store.SAFARI_SETUP})
 
 
 def connect(config, timeout: float = SIGN_IN_TIMEOUT, on_event: Callable[[dict], None] = lambda event: None,
@@ -603,7 +644,7 @@ def connect(config, timeout: float = SIGN_IN_TIMEOUT, on_event: Callable[[dict],
     def step(name: str) -> None:
         on_event({"event": "sign_in", "step": name})
 
-    if state() == DISABLED:
+    if state() in (DISABLED, MISSING):
         step(STEP_EXTENSION)
         show_settings()
         while state() != ENABLED:

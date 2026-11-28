@@ -20,6 +20,7 @@ async function relay(message) {
   if (url.protocol !== "http:" || url.hostname !== "127.0.0.1") return { error: "refused" };
   const headers = { "X-BBSync-Token": message.token };
   if (typeof message.page === "string") headers["X-BBSync-Page"] = message.page;
+  if (typeof message.version === "string") headers["X-BBSync-Version"] = message.version;
   if (message.body != null) headers["Content-Type"] = "application/json";
   const init = {
     method: message.method || "GET",
@@ -70,5 +71,16 @@ if (api.action && api.action.onClicked) {
     if (tab && tab.id != null && /^https:\/\/(notebook|notebooklm)\.google\.com\//.test(tab.url || "")) {
       api.tabs.reload(tab.id);
     }
+  });
+}
+
+// Once Safari lets the extension on the notebook site (from the toolbar button or Settings > Websites),
+// reload the open notebook tabs, so setup goes on without the student reloading the page.
+if (api.permissions && api.permissions.onAdded) {
+  api.permissions.onAdded.addListener(async () => {
+    try {
+      const tabs = await api.tabs.query({ url: ["https://notebook.google.com/*", "https://notebooklm.google.com/*"] });
+      for (const tab of tabs) if (tab.id != null) api.tabs.reload(tab.id);
+    } catch (_) { /* best effort: the setup window tells the student to reload */ }
   });
 }

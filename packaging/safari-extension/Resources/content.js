@@ -13,6 +13,9 @@
   const say = (key, ...subs) => (api.i18n && api.i18n.getMessage(key, subs)) || key;
   // This copy of the page: after a reload the app knows the work it gave the old one is lost.
   const PAGE = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+  // The bridge serves only its own version: another copy of the extension (an older test build
+  // installed beside this one) is turned away instead of taking work. safari.PROTOCOL.
+  const PROTOCOL = "2";
   let bridge = null;
   let banner = null;
   let finished = false;
@@ -44,14 +47,14 @@
   async function call(path, { method = "GET", body = null, as = "json" } = {}) {
     const reply = await api.runtime.sendMessage({
       type: "bridge", url: `http://127.0.0.1:${bridge.port}${path}`, token: bridge.token, page: PAGE,
-      method, body: body == null ? null : JSON.stringify(body), as,
+      version: PROTOCOL, method, body: body == null ? null : JSON.stringify(body), as,
     });
+    if (reply && reply.status === 409) { // another version of the app's extension: leave the page to it
+      finished = true;
+      throw new Error("version");
+    }
     if (!reply || reply.error) throw new Error(reply ? reply.error : "no reply from the background page");
     return as === "bytes" ? Uint8Array.from(atob(reply.base64), (c) => c.charCodeAt(0)) : reply.json;
-  }
-
-  async function note(event, detail) {
-    try { await call("/log", { method: "POST", body: { event, detail } }); } catch (_) { /* best effort */ }
   }
 
   async function readFile(fileId, size, mime) {
@@ -100,7 +103,7 @@
       try {
         request = await call("/next");
       } catch (error) {
-        if (!finished) show(say("lost"), true);
+        if (!finished) show(say("lost"), true); // not for another version's page: call() set finished
         finished = true; // the app went away
         return;
       }
@@ -145,8 +148,12 @@
       bridge = reply && reply.bridge;
     }
     if (!bridge) return;
+    try {
+      await call("/log", { method: "POST", body: { event: "page", detail: `started on ${location.host}` } });
+    } catch (_) {
+      if (finished) return; // another version of the extension serves this app: stay quiet
+    }
     show(say("connected"));
-    await note("page", `started on ${location.host}`);
     keepAlive();
     await Promise.all(Array.from({ length: LOOPS }, serve));
   }

@@ -38,10 +38,12 @@ ROOT = Path(__file__).resolve().parents[1]
 class Page(threading.Thread):
     """The extension's page: serves the bridge until it says bye, with ``handlers[op](args)``."""
 
-    def __init__(self, bridge: safari.Bridge, handlers: dict, token: str | None = None, page: str = ""):
+    def __init__(self, bridge: safari.Bridge, handlers: dict, token: str | None = None, page: str = "",
+                 version: str = safari.PROTOCOL):
         super().__init__(daemon=True)
         self.bridge, self.handlers = bridge, handlers
         self.token = token or bridge.token
+        self.version = version
         self.page = page  # which copy of the page this is, as content.js sends it
         self.seen: list[str] = []
         self.goodbye: dict | None = None
@@ -49,7 +51,8 @@ class Page(threading.Thread):
     def request(self, path: str, body: dict | None = None) -> bytes:
         data = None if body is None else json.dumps(body).encode()
         req = urllib.request.Request(f"http://127.0.0.1:{self.bridge.port}{path}", data=data,
-                                     headers={safari.HEADER: self.token, safari.PAGE_HEADER: self.page},
+                                     headers={safari.HEADER: self.token, safari.PAGE_HEADER: self.page,
+                                              safari.VERSION_HEADER: self.version},
                                      method="GET" if data is None else "POST")
         with urllib.request.urlopen(req, timeout=5) as response:
             return response.read()
@@ -269,7 +272,7 @@ def test_connect_walks_through_the_extension_the_site_and_google_then_marks_the_
     assert shown == [True]
     assert [e["step"] for e in events] == [safari.STEP_EXTENSION, safari.STEP_GOOGLE, safari.STEP_VERIFY]
     marker = json.loads(store.safari_file(cfg).read_text(encoding="utf-8"))
-    assert set(marker) == {"connected_at"}  # no cookie, token or account
+    assert marker.keys() == {"connected_at", "setup"} and marker["setup"] == store.SAFARI_SETUP  # no secret
     assert store.status(cfg).connected
     assert not store.session_file(cfg).exists()
     store.disconnect(cfg)
@@ -339,10 +342,11 @@ def test_mas_runs_through_safari_and_only_when_the_student_asks(tmp_path, monkey
     assert not model.wants_notebooklm(RunOutcome("ok", 0, ""), True)  # never after a (scheduled) sync
 
     rows = [r.key for s in settings_form.settings_sections(notebooklm=True, mas=True) for r in s.rows]
-    assert "notebooklm_safari" in rows and "notebooklm_auto" not in rows
+    assert "notebooklm_status" in rows and "notebooklm_auto" not in rows and "notebooklm_disconnect" not in rows
 
     card = main.notebooklm_card(AppModel(dest=tmp_path / "Docs", now=NOW, configured=True), NOW)
-    assert (card.detail, card.secondary) == (main.T_NOTEBOOKLM_SAFARI_INTRO, main.T_NOTEBOOKLM_SAFARI_SIGN_IN)
+    assert (card.detail, card.secondary) == (main.T_NOTEBOOKLM_SAFARI_INTRO, "")
+    assert (card.action, card.action_title) == ("notebooklm_connect", main.T_NOTEBOOKLM_SAFARI_SET_UP)
     step = main.notebooklm_progress({"event": "sign_in", "step": safari.STEP_ALLOW})
     assert (step.text, step.hint) == main.T_NOTEBOOKLM_SAFARI_STEPS[safari.STEP_ALLOW]
     assert set(main.T_NOTEBOOKLM_SAFARI_STEPS) == {safari.STEP_EXTENSION, safari.STEP_ALLOW, safari.STEP_GOOGLE}
@@ -361,6 +365,8 @@ def test_extension_package_matches_the_app_side():
                "rename_source"):
         assert f'case "{op}"' in content
     assert safari.HEADER in (resources / "background.js").read_text(encoding="utf-8")
+    assert safari.VERSION_HEADER in (resources / "background.js").read_text(encoding="utf-8")
+    assert f'const PROTOCOL = "{safari.PROTOCOL}";' in content  # the app serves only its own extension
     keys = set(json.loads((resources / "_locales" / "en" / "messages.json").read_text(encoding="utf-8")))
     for lang in ("tr", "es", "fr", "de", "ar"):
         assert set(json.loads((resources / "_locales" / lang / "messages.json").read_text(encoding="utf-8"))) == keys
