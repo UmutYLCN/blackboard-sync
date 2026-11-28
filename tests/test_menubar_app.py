@@ -1574,8 +1574,10 @@ def test_mas_ai_card_click_sets_up_the_helper_then_starts_the_tool(menu_app, mon
     monkeypatch.setenv("BBSYNC_DISTRIBUTION", "mas")
     # Run Home's MAS detection without reusing the cache from other app instances.
     monkeypatch.setattr(ai_launcher, "DETECTOR", ai_launcher.Detector())
-    monkeypatch.setattr(ai_launcher, "TERMINAL_DETECTOR",
-                        ai_launcher.Detector(lambda: {"terminal": Path("/T.app"), "iterm2": Path("/I.app")}))
+    # The terminals Launch Services knows: faked under the detector, which ``launch`` binds as a default.
+    monkeypatch.setattr(mas_ai_helper, "detect_terminals",
+                        lambda: {"terminal": Path("/T.app"), "iterm2": Path("/I.app"), "kitty": None})
+    monkeypatch.setattr(ai_launcher, "TERMINAL_DETECTOR", ai_launcher.Detector(ai_launcher.detect_terminals))
     seen = []
 
     class FakeHelper:
