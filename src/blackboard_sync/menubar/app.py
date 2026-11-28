@@ -452,6 +452,9 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
             if self._safari_setup is not None:  # the setup's page holds Safari: finish that first
                 self.open_safari_setup()
                 return
+            if licensing.is_mas() and action == NOTEBOOKLM_SYNC and not notebooklm_store.is_connected(self.config):
+                self.open_safari_setup()  # never set up: no run may try it, it could only fail
+                return
             if not self.model.begin_notebooklm(action):
                 return
             log.info("NotebookLM %s started", action)

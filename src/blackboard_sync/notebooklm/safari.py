@@ -595,7 +595,7 @@ def check_runtime() -> str:
 
 def mark_connected(config) -> None:
     """What says this app was set up with Safari: no cookie, no token, no account, only when."""
-    write_private_json(store.safari_file(config), {"connected_at": store.utcnow_text()})
+    write_private_json(store.safari_file(config), {"connected_at": store.utcnow_text(), "setup": store.SAFARI_SETUP})
 
 
 def connect(config, timeout: float = SIGN_IN_TIMEOUT, on_event: Callable[[dict], None] = lambda event: None,

@@ -42,7 +42,7 @@ HEARD_SECONDS = 25.0  # a page asks for work every 20 s: quieter than this, it i
 CONNECT_SECONDS = 60.0
 
 # The window's buttons (``SafariSetup.act``).
-ACT_SETTINGS, ACT_PAGE, ACT_RETRY = "settings", "page", "retry"
+ACT_SETTINGS, ACT_SAFARI, ACT_PAGE, ACT_RETRY = "settings", "safari", "page", "retry"
 
 T_CONNECT_FAILED = tr("Gemini Notebook did not open with your Google account. Try again.")
 T_NO_SAFARI = tr("Could not open Safari.")
@@ -95,7 +95,7 @@ class SafariSetup:
         self._thread.start()
 
     def act(self, action: str) -> None:
-        """A button: ``ACT_SETTINGS``, ``ACT_PAGE`` or ``ACT_RETRY``; carried out on the setup's thread."""
+        """A button: ``ACT_SETTINGS``, ``ACT_SAFARI``, ``ACT_PAGE`` or ``ACT_RETRY``; carried out on the setup's thread."""
         self._actions.append(action)
         self._wake.set()
 
@@ -175,6 +175,8 @@ class SafariSetup:
         if action == ACT_SETTINGS:
             if not self._show_settings():  # Safari could not show its Settings: at least bring Safari up
                 self._opener("", background=False)
+        elif action == ACT_SAFARI:
+            self._opener("", background=False)
         elif action == ACT_PAGE:
             self._open_page()
         elif action == ACT_RETRY:

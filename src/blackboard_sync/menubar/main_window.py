@@ -47,6 +47,7 @@ from AppKit import (
     NSImageSymbolConfiguration,
     NSImageView,
     NSLineBreakByTruncatingTail,
+    NSLineBreakByWordWrapping,
     NSMenu,
     NSMenuItem,
     NSModalResponseOK,
@@ -223,6 +224,7 @@ SCENE_SMALL = (72, 44)  # the illustration in place of the state symbol while a 
 NOTEBOOKLM_TEXT_X = 64  # the NotebookLM card's text lines up with the status card's
 NOTEBOOKLM_BASE = 88  # its height before the first layout
 NOTEBOOKLM_LINE = 20  # height of each visible text or progress line
+NOTEBOOKLM_WARNING_LINES = 3  # a warning's text wraps instead of being cut off
 NOTEBOOKLM_FADE = 0.3  # seconds the card takes from one state to the next
 ICON_SIZE = 28  # the state symbol beside "Up to date", like Drive's cloud
 PILL_H = 36  # Drive's rounded "View all" buttons
@@ -1361,9 +1363,24 @@ class MainWindow:
             label.setStringValue_(value)
             label.setToolTip_(value or None)
             label.setHidden_(not value)
-            if value:
-                label.setFrame_(NSMakeRect(x, y, text, 17))
-                y += NOTEBOOKLM_LINE
+            if not value:
+                continue
+            if label is self.notebooklm_detail and card.warning:
+                # What broke and what to do: in full, on up to three lines, never cut off.
+                label.setLineBreakMode_(NSLineBreakByWordWrapping)
+                label.setUsesSingleLineMode_(False)
+                label.setMaximumNumberOfLines_(NOTEBOOKLM_WARNING_LINES)
+                label.setPreferredMaxLayoutWidth_(text)
+                height = ceil(label.cell().cellSizeForBounds_(NSMakeRect(0, 0, text, 1000)).height)
+                label.setFrame_(NSMakeRect(x, y, text, height))
+                y += height + NOTEBOOKLM_LINE - 17
+                continue
+            if label is self.notebooklm_detail:
+                label.setLineBreakMode_(NSLineBreakByTruncatingTail)
+                label.setUsesSingleLineMode_(True)
+                label.setMaximumNumberOfLines_(1)
+            label.setFrame_(NSMakeRect(x, y, text, 17))
+            y += NOTEBOOKLM_LINE
         self._show_notebooklm_bar(card)
         if card.running:
             self.notebooklm_bar.setFrame_(NSMakeRect(x, y + 2, text, 12))

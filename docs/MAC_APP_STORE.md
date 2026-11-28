@@ -93,10 +93,16 @@ by `scripts/build-safari-extension.sh`, bundle ID `<app bundle ID>.SafariExtensi
   No step waits in silence: after a short wait (20 s to 2 min) the step says what is still
   missing in orange and offers its button again. A test build without an App Store receipt also
   explains Safari > Settings > Developer > **Allow unsigned extensions** when Safari does not list
-  the extension; the store build never shows that. Settings > Gemini Notebook is one row:
+  the extension, with a button that opens Safari itself (no app can open Safari's Developer pane,
+  and its Extensions pane is empty until then); the store build never shows that. Settings > Gemini Notebook is one row:
   **Connected through Safari** with **Disconnect**, or **Not set up** with **Set up…**. A run
   that finds the extension off, or a page that does not answer, stops with a message naming the
   missing step, and the card offers the setup again.
+- **Until that setup has finished once**, the card is a calm invitation (normal colours, one line,
+  **Set up**), never a warning: the student may simply not want Gemini Notebook. No run tries it
+  (`runner.run` returns at once and records nothing), and a `safari.json` mark from a build
+  before the guided setup does not count. The warning style is kept for a setup that worked and
+  has since broken; its message wraps on the card instead of being cut off.
 - **A run** starts only from the card's button. Safari comes to the front on the notebook page
   and shows a banner as each file goes in. The tab closes by itself when the run ends.
 

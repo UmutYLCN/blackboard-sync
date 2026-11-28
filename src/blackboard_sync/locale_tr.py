@@ -727,8 +727,6 @@ CATALOG = {
     "Copy {name} command for {term}": "{term} için {name} komutunu kopyala",
     "Could not copy the command.": "Komut kopyalanamadı.",
     # Gemini Notebook through Safari (Mac App Store build)
-    "Add new course files whenever you choose.": "Yeni ders dosyalarını istediğiniz zaman ekleyin.",
-    "Uses your Google sign-in in Safari.": "Safari'deki Google oturumunuzu kullanır.",
     "Opening Gemini Notebook in Safari…": "Gemini Notebook Safari'de açılıyor…",
     "Set up in Safari": "Safari'de kur",
     "Turn on the Safari extension": "Safari uzantısını açın",
@@ -757,8 +755,6 @@ CATALOG = {
         "Bitti",
     "Waiting for Safari…":
         "Safari bekleniyor…",
-    "Open Safari":
-        "Safari'yi aç",
     "Open notebook.google.com":
         "notebook.google.com'u aç",
     "In Safari Settings > Extensions, tick the box next to “Blackboard Sync for Gemini Notebook”.":
@@ -789,6 +785,10 @@ CATALOG = {
         "Kur…",
     "Gemini Notebook did not open with your Google account. Try again.":
         "Gemini Notebook Google hesabınızla açılmadı. Yeniden deneyin.",
+    "Add your course files to Gemini Notebook and ask it about them.":
+        "Ders dosyalarınızı Gemini Notebook'a ekleyin ve onlar hakkında soru sorun.",
+    "Open Safari to allow unsigned extensions":
+        "İmzasız uzantılara izin vermek için Safari'yi aç",
     "Open Safari Settings": "Safari Ayarlarını Aç",
     "Turn on the Blackboard Sync extension in Safari, then try again.":
         "Safari'de Blackboard Sync uzantısını açın, sonra yeniden deneyin.",

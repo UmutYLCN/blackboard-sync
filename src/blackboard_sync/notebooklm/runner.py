@@ -393,6 +393,8 @@ def run(config: Config, *, auto: bool = False, events: Events = lambda event: No
     """
     config.ensure_data_dir()
     make_private_dir(config.notebooklm_dir)
+    if not store.is_connected(config):  # never set up: nothing to try, and nothing to report as broken
+        return RunResult(status="login_required", worked=False)
     try:
         with run_lock(store.lock_file(config)):
             if not store.is_connected(config):

@@ -12,10 +12,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from blackboard_sync.config import Config
 from blackboard_sync.menubar import main_window_model as main, settings_form
 from blackboard_sync.menubar.model import AppModel
-from blackboard_sync.notebooklm import safari, safari_setup as setup, store
+from blackboard_sync.notebooklm import runner, safari, safari_setup as setup, store
 
 NOW = datetime(2026, 11, 28, 12, 0, tzinfo=timezone.utc)
 
@@ -117,7 +119,8 @@ def test_setup_goes_through_the_four_steps_in_order_and_ticks_each_off_by_itself
     assert [step for i, step in enumerate(steps) if i == 0 or steps[i - 1] != step] == [
         setup.STEP_EXTENSION, setup.STEP_ACCESS, setup.STEP_GOOGLE, setup.STEP_CONNECT, setup.DONE]
     assert store.status(engine.config).connected
-    assert set(json.loads(store.safari_file(engine.config).read_text(encoding="utf-8"))) == {"connected_at"}
+    marker = json.loads(store.safari_file(engine.config).read_text(encoding="utf-8"))
+    assert marker.keys() == {"connected_at", "setup"}  # when, and that the guided setup finished: no secret
 
 
 def test_each_step_says_what_is_missing_after_a_short_wait_instead_of_spinning(tmp_path):
@@ -160,6 +163,8 @@ def test_the_unsigned_extension_hint_is_only_for_test_builds(tmp_path):
     test_build.tick()
     step = main.safari_setup_view(test_build.state).steps[0]
     assert step.detail == main.T_SETUP_EXTENSION_TEST_BUILD and step.button == main.T_SETUP_OPEN_SAFARI
+    # Safari's Extensions pane is empty until unsigned extensions are allowed: the button opens Safari only.
+    assert step.action == setup.ACT_SAFARI
     store_build, _ = make(tmp_path / "b", state=lambda: safari.MISSING, test_build=False)
     store_build.tick()
     shown = main.safari_setup_view(store_build.state)
@@ -260,3 +265,47 @@ def test_card_and_settings_lead_to_the_one_setup(tmp_path, monkeypatch):
     rows = next(s for s in settings_form.settings_sections(notebooklm=True, mas=True)
                 if s.key == settings_form.SECTION_NOTEBOOKLM).rows
     assert [(r.key, r.detail) for r in rows] == [("notebooklm_status", "")]  # one line, no filler
+
+
+def test_the_test_build_button_opens_only_safari(tmp_path):
+    opened = []
+    engine, _ = make(tmp_path, state=lambda: safari.MISSING, test_build=True,
+                     show_settings=lambda: pytest.fail("the Extensions pane is empty here"),
+                     opener=lambda url, background: opened.append(url) or True)
+    engine.act(setup.ACT_SAFARI)
+    engine.tick()
+    assert opened == [""]
+
+
+def test_never_set_up_is_a_calm_invitation_and_no_run_tries_it(tmp_path, monkeypatch):
+    """The captain's test: a mark from an earlier test build and a failed run's last-run.json made
+    the card warn "Safari did not answer" before this setup was ever done."""
+    monkeypatch.setenv("BBSYNC_DISTRIBUTION", "mas")
+    cfg = config(tmp_path)
+    store.safari_file(cfg).write_text(json.dumps({"connected_at": "2026-11-28T10:46:47+00:00"}), encoding="utf-8")
+    store.save_last_run(cfg, {"status": "login_required", "message": safari.T_NO_ANSWER,
+                              "finished_at": "2026-11-28T19:06:42+00:00", "added": 0, "failed": 0})
+    assert not store.is_connected(cfg)
+    model = AppModel(dest=tmp_path / "Docs", now=NOW, configured=True)
+    model.notebooklm = store.status(cfg)
+    card = main.notebooklm_card(model, NOW)
+    assert card.kind == main.NOTEBOOKLM_OFF and not card.warning
+    assert (card.detail, card.secondary, card.notice) == (main.T_NOTEBOOKLM_SAFARI_INTRO, "", "")
+    assert card.action_title == main.T_NOTEBOOKLM_SAFARI_SET_UP
+
+    before = store.last_run_file(cfg).read_bytes()
+    result = runner.run(cfg, opener=lambda *_a, **_k: pytest.fail("a run must not try a setup never done"))
+    assert result.status == "login_required" and not result.worked
+    assert store.last_run_file(cfg).read_bytes() == before  # nothing new to warn about
+
+
+def test_a_finished_setup_that_broke_later_warns_with_its_whole_message(tmp_path, monkeypatch):
+    monkeypatch.setenv("BBSYNC_DISTRIBUTION", "mas")
+    cfg = config(tmp_path)
+    safari.mark_connected(cfg)
+    store.save_last_run(cfg, {"status": "login_required", "message": safari.T_NO_ANSWER})
+    model = AppModel(dest=tmp_path / "Docs", now=NOW, configured=True)
+    model.notebooklm = store.status(cfg)
+    card = main.notebooklm_card(model, NOW)
+    assert card.warning and card.detail == safari.T_NO_ANSWER  # the AppKit card wraps it, uncut
+    assert (card.action, card.action_title) == ("notebooklm_connect", main.T_NOTEBOOKLM_SAFARI_SETUP)

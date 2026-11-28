@@ -269,7 +269,7 @@ def test_connect_walks_through_the_extension_the_site_and_google_then_marks_the_
     assert shown == [True]
     assert [e["step"] for e in events] == [safari.STEP_EXTENSION, safari.STEP_GOOGLE, safari.STEP_VERIFY]
     marker = json.loads(store.safari_file(cfg).read_text(encoding="utf-8"))
-    assert set(marker) == {"connected_at"}  # no cookie, token or account
+    assert marker.keys() == {"connected_at", "setup"} and marker["setup"] == store.SAFARI_SETUP  # no secret
     assert store.status(cfg).connected
     assert not store.session_file(cfg).exists()
     store.disconnect(cfg)
@@ -342,7 +342,7 @@ def test_mas_runs_through_safari_and_only_when_the_student_asks(tmp_path, monkey
     assert "notebooklm_status" in rows and "notebooklm_auto" not in rows and "notebooklm_disconnect" not in rows
 
     card = main.notebooklm_card(AppModel(dest=tmp_path / "Docs", now=NOW, configured=True), NOW)
-    assert (card.detail, card.secondary) == (main.T_NOTEBOOKLM_SAFARI_INTRO, main.T_NOTEBOOKLM_SAFARI_SIGN_IN)
+    assert (card.detail, card.secondary) == (main.T_NOTEBOOKLM_SAFARI_INTRO, "")
     assert (card.action, card.action_title) == ("notebooklm_connect", main.T_NOTEBOOKLM_SAFARI_SET_UP)
     step = main.notebooklm_progress({"event": "sign_in", "step": safari.STEP_ALLOW})
     assert (step.text, step.hint) == main.T_NOTEBOOKLM_SAFARI_STEPS[safari.STEP_ALLOW]

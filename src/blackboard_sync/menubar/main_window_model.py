@@ -372,8 +372,8 @@ T_NOTEBOOKLM_VERIFYING = tr("Checking the connection…")
 T_NOTEBOOKLM_READING = tr("Gemini Notebook is reading the new files…")
 # The Mac App Store build reaches Gemini Notebook through Safari and the app's Safari extension,
 # only when the student asks: a run opens Safari.
-T_NOTEBOOKLM_SAFARI_INTRO = tr("Add new course files whenever you choose.")
-T_NOTEBOOKLM_SAFARI_SIGN_IN = tr("Uses your Google sign-in in Safari.")
+# Not set up (or disconnected): a calm invitation, never a warning; the student may not want it.
+T_NOTEBOOKLM_SAFARI_INTRO = tr("Add your course files to Gemini Notebook and ask it about them.")
 T_NOTEBOOKLM_SAFARI_OPENING = tr("Opening Gemini Notebook in Safari…")
 T_NOTEBOOKLM_SAFARI_SETUP = tr("Set up in Safari")
 T_NOTEBOOKLM_SAFARI_SET_UP = tr("Set up")
@@ -796,7 +796,7 @@ T_SETUP_DONE = tr("Done")
 T_SETUP_CANCEL = tr("Cancel")
 T_SETUP_WAITING = tr("Waiting for Safari…")
 T_SETUP_OPEN_SETTINGS = tr("Open Safari Settings")
-T_SETUP_OPEN_SAFARI = tr("Open Safari")
+T_SETUP_OPEN_SAFARI = tr("Open Safari to allow unsigned extensions")
 T_SETUP_OPEN_PAGE = tr("Open notebook.google.com")
 T_SETUP_TRY_AGAIN = tr("Try again")
 T_SETUP_STEPS = {
@@ -876,9 +876,12 @@ def safari_setup_view(state) -> SetupView:
         detail, note, button, action = "", T_SETUP_WAITING, "", ""
         if key == safari_setup.STEP_EXTENSION:
             detail, button, action = T_SETUP_EXTENSION_HOW, T_SETUP_OPEN_SETTINGS, safari_setup.ACT_SETTINGS
-            if state.extension == safari.MISSING:
-                detail = T_SETUP_EXTENSION_TEST_BUILD if state.test_build else T_SETUP_EXTENSION_MISSING
-                button = T_SETUP_OPEN_SAFARI
+            if state.extension == safari.MISSING and state.test_build:
+                # Safari's Extensions pane is empty until unsigned extensions are allowed, and no app
+                # can open its Developer pane: Safari only, and the button says what to do there.
+                detail, button, action = T_SETUP_EXTENSION_TEST_BUILD, T_SETUP_OPEN_SAFARI, safari_setup.ACT_SAFARI
+            elif state.extension == safari.MISSING:
+                detail = T_SETUP_EXTENSION_MISSING
             elif state.stuck:
                 note = T_SETUP_EXTENSION_STUCK
         elif key == safari_setup.STEP_ACCESS:
@@ -935,7 +938,7 @@ def notebooklm_card(model: AppModel, now: datetime) -> NotebookLMCard:
                               **{**sync, "enabled": False})
     if not status.connected:
         if mas:  # one way in: the guided setup, whatever an earlier try said
-            return NotebookLMCard(NOTEBOOKLM_OFF, T_NOTEBOOKLM_SAFARI_INTRO, T_NOTEBOOKLM_SAFARI_SIGN_IN,
+            return NotebookLMCard(NOTEBOOKLM_OFF, T_NOTEBOOKLM_SAFARI_INTRO,
                                   action="notebooklm_connect", action_title=T_NOTEBOOKLM_SAFARI_SET_UP)
         if status.error:
             return NotebookLMCard(NOTEBOOKLM_ATTENTION, status.message, **connect)
