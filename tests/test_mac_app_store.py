@@ -27,6 +27,7 @@ from blackboard_sync import (
     licensing,
     login as login_mod,
     macos_bookmarks,
+    mas_ai_helper,
     session_refresh,
     settings as settings_mod,
     system,
@@ -267,7 +268,8 @@ def test_mas_onboarding_starts_empty_and_hides_non_sandbox_sections(tmp_path, mo
     direct = settings_form.settings_sections(notebooklm=True, auto_relogin=True, mas=False)
     assert "notebooklm_safari" not in [r.key for s in direct for r in s.rows]
     ai_sec = next(s for s in sections if s.key == settings_form.SECTION_AI)
-    assert [r.key for r in ai_sec.rows] == ["ai_resume"]
+    assert [r.key for r in ai_sec.rows] == ["ai_terminal", "ai_resume"]  # the helper drives every terminal
+    assert settings_form.T_AI_MAS_FOOTER in ai_sec.footer
     assert settings_form.SECTION_DANGER not in keys
     updates_sec = next(s for s in sections if s.key == settings_form.SECTION_UPDATES)
     assert [r.key for r in updates_sec.rows] == ["update"]
@@ -428,61 +430,110 @@ def test_mas_disables_self_updater_exposes_app_store_url_and_guards_uninstall(tm
 # -- 7. AI study card copy-command in MAS ------------------------------------------------
 
 
-def test_mas_ai_launcher_copies_command_without_spawning_shells_or_osascript(tmp_path, monkeypatch):
-    monkeypatch.setenv("BBSYNC_DISTRIBUTION", "mas")
-    detected = ai_launcher.detect(
-        platform="darwin",
-        run=lambda *a, **kw: pytest.fail("login shell must not run in MAS"),
-    )
-    assert set(detected) == set(ai_launcher.AI_CLIS) and all(detected.values())
-    assert ai_launcher.detect_terminals(platform="darwin") == {}
+class FakeHelper:
+    """``mas_ai_helper.Helper`` without ``NSUserUnixTask``: records each run, answers ``answers``."""
 
+    def __init__(self, ready=True, answers=None):
+        self.ready, self.answers, self.runs = ready, answers or {}, []
+
+    def state(self):
+        return mas_ai_helper.State.READY if self.ready else mas_ai_helper.State.MISSING
+
+    def run(self, *args, timeout=None):
+        self.runs.append(args)
+        return mas_ai_helper.parse_run(self.answers.get(args[0], "bbsync-ai opened"))
+
+
+def _mas_term(tmp_path):
     dest = tmp_path / "Docs"
     term_dir = dest / "University" / "2026-2027 Fall"
     term_dir.mkdir(parents=True)
     data_dir = tmp_path / "data"
     data_dir.mkdir()
-    (data_dir / "state.json").write_text(
-        json.dumps(
-            {
-                "version": 1,
-                "courses": {"c1": {"code": "CS204", "folder": "2026-2027 Fall/CS204"}},
-                "items": {},
-                "outputs": {},
-            }
-        ),
-        encoding="utf-8",
-    )
-    cfg = Config(dest=dest, data_dir=data_dir)
-    copied: list[str] = []
-    res = ai_launcher.launch(
-        "claude",
-        resume=True,
-        config=cfg,
-        run=lambda *a, **kw: pytest.fail("osascript/open must not run in MAS"),
-        copy_fn=lambda text: (copied.append(text), True)[1],
-    )
-    assert res.ok
-    assert res.folder == term_dir
-    assert copied == [ai_launcher.copy_command_text(term_dir, ai_launcher.TOOLS["claude"], resume=True)]
-    assert "claude --continue" in copied[0]
+    (data_dir / "state.json").write_text(json.dumps({
+        "version": 1, "courses": {"c1": {"code": "CS204", "folder": "2026-2027 Fall/CS204"}},
+        "items": {}, "outputs": {}}), encoding="utf-8")
+    return Config(dest=dest, data_dir=data_dir), term_dir
 
-    model = AppModel(dest=dest, now=NOW, configured=True, ai_cli="claude")
+
+def test_mas_ai_launch_starts_the_tool_through_the_helper(tmp_path, monkeypatch):
+    monkeypatch.setenv("BBSYNC_DISTRIBUTION", "mas")
+    cfg, term_dir = _mas_term(tmp_path)
+    helper = FakeHelper()
+    terminals = ai_launcher.Detector(lambda: {"terminal": Path("/T.app"), "iterm2": Path("/I.app"), "kitty": None})
+    for resume, flag in ((True, "1"), (False, "0")):
+        res = ai_launcher.launch("claude", resume, cfg, terminal="iterm2", terminals=terminals, helper=helper,
+                                 run=lambda *a, **kw: pytest.fail("no osascript or open from inside the sandbox"))
+        assert res.ok and res.folder == term_dir and res.terminal.key == "iterm2" and not res.copied_command
+        assert helper.runs[-1] == ("open", "iterm2", str(term_dir), "claude", flag, ai_launcher.T_NO_SESSION)
+    # A terminal that is gone: the system's own.
+    ai_launcher.launch("codex", True, cfg, terminal="kitty", terminals=terminals, helper=helper)
+    assert helper.runs[-1][1] == "terminal"
+
+    model = AppModel(dest=cfg.dest, now=NOW, configured=True, ai_cli="claude")
     model.ai_term = "2026-2027 Fall"
-    card_before = main.ai_card(model)
-    assert card_before.kind == main.AI_READY
-    assert card_before.tools[0].label == "Copy command for Claude Code"
-    assert "copy the terminal command" in card_before.detail
+    card = main.ai_card(model)
+    assert card.kind == main.AI_READY and card.tools[0].label == "Open in Claude Code"
+    assert card.detail == "Click a tool to open 2026-2027 Fall, continuing your last session there."
+    ai_entry = next(e for e in model.menu(NOW).entries if e.action == "ai_open")
+    assert ai_entry.title == "Open Claude Code in 2026-2027 Fall"
 
+
+def test_mas_ai_launch_without_the_helper_offers_its_setup_then_copy(tmp_path, monkeypatch):
+    monkeypatch.setenv("BBSYNC_DISTRIBUTION", "mas")
+    cfg, term_dir = _mas_term(tmp_path)
+    helper = FakeHelper(ready=False)
+    # Until the helper can look, all four tools are offered, so the first click leads to the setup.
+    detected = ai_launcher.detect_mas(helper)
+    assert set(detected) == set(ai_launcher.AI_CLIS) and all(detected.values())
+    res = ai_launcher.launch("claude", True, cfg, terminals=ai_launcher.Detector(dict), helper=helper)
+    assert res.failure == ai_launcher.Failure.HELPER_MISSING and res.folder == term_dir and helper.runs == []
+
+    model = AppModel(dest=cfg.dest, now=NOW, configured=True, ai_cli="claude")
+    model.finish_ai_launch(res)
+    card = main.ai_card(model)
+    assert card.kind == main.AI_SETUP and not card.warning
+    assert card.action == main.AI_HELPER_ACTION and card.action_title == main.T_AI_SETUP
+    assert card.secondary_action == main.AI_COPY_ACTION and "Claude Code" in card.detail
+    model.ai_result = ai_launcher.LaunchResult(ai_launcher.Failure.HELPER_MISSING, res.tool, error="Wrong folder.")
+    assert main.ai_card(model).detail == "Wrong folder."
+
+    # The last resort: the command, copied.
+    copied: list[str] = []
+    res = ai_launcher.copy_command("claude", cfg, lambda text: (copied.append(text), True)[1], resume=True)
+    assert res.ok and copied == [ai_launcher.copy_command_text(term_dir, ai_launcher.TOOLS["claude"], resume=True)]
     model.finish_ai_launch(res)
     card_after = main.ai_card(model)
     assert card_after.kind == main.AI_COPIED
     assert card_after.detail == "Command copied. Paste it in your terminal and press Enter."
-    assert card_after.tools_enabled
 
-    menu = model.menu(NOW)
-    ai_entry = next(e for e in menu.entries if e.action == "ai_open")
-    assert ai_entry.title == "Copy Claude Code command for 2026-2027 Fall"
+
+def test_mas_ai_helper_answers_map_to_the_cards_failures(tmp_path, monkeypatch):
+    monkeypatch.setenv("BBSYNC_DISTRIBUTION", "mas")
+    cfg, _term = _mas_term(tmp_path)
+    refreshed = []
+    detector = ai_launcher.Detector(lambda: refreshed.append(1) or {})
+    for answer, failure in (("bbsync-ai missing gemini", ai_launcher.Failure.CLI_MISSING),
+                            ("bbsync-ai no-folder", ai_launcher.Failure.FOLDER_MISSING),
+                            ("bbsync-ai failed LSOpen -10814", ai_launcher.Failure.TERMINAL_FAILED),
+                            ("", ai_launcher.Failure.TERMINAL_FAILED)):
+        res = ai_launcher.launch("gemini", False, cfg, detector=detector, terminals=ai_launcher.Detector(dict),
+                                 helper=FakeHelper(answers={"open": answer}))
+        assert res.failure == failure, answer
+    assert refreshed == [1]  # after "missing", so the card shows what is installed
+    assert "LSOpen -10814" in ai_launcher.launch(
+        "gemini", False, cfg, terminals=ai_launcher.Detector(dict),
+        helper=FakeHelper(answers={"open": "bbsync-ai failed LSOpen -10814"})).error
+    model = AppModel(dest=cfg.dest, now=NOW, configured=True)
+    model.finish_ai_launch(ai_launcher.LaunchResult(ai_launcher.Failure.TERMINAL_FAILED, ai_launcher.TOOLS["codex"],
+                                                    error="boom"))
+    assert main.ai_card(model).secondary_action == main.AI_COPY_ACTION
+    # What the helper lists is what the card offers.
+    listed = FakeHelper(answers={"tools": "tool claude /Users/s/.local/bin/claude\ntool agy /a b/agy\n"
+                                          "tool evil /x\nbbsync-ai listed"})
+    assert ai_launcher.detect_mas(listed) == {"claude": Path("/Users/s/.local/bin/claude"), "gemini": None,
+                                              "codex": None, "agy": Path("/a b/agy")}
+    assert all(ai_launcher.detect_mas(FakeHelper(answers={"tools": "garbage"})).values())
 
 
 @pytest.mark.parametrize("language, expected", [

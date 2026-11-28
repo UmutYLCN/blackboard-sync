@@ -434,6 +434,10 @@ class NotebookLMProgress:
 # The AI study session card's states (under NotebookLM on Home).
 AI_OFF, AI_READY, AI_LAUNCHING, AI_ATTENTION = "off", "ready", "launching", "attention"
 AI_COPIED = "copied"
+AI_SETUP = "setup"  # mas: the helper that starts the tools needs installing (``mas_ai_helper``)
+AI_HELPER_ACTION, AI_COPY_ACTION = "ai_helper", "ai_copy"
+T_AI_SETUP = tr("Set up…")
+T_AI_COPY = tr("Copy command instead")
 T_AI_TITLE = tr("AI study session")
 T_AI_LOOKING = tr("Looking for AI tools…")
 # What the card's tool buttons ask for: the prefix, then the key.
@@ -459,10 +463,10 @@ class AiCard:
 
     kind: str  # one of the AI_* values
     detail: str
-    action: str = ""  # "ai_install" | "sync"
+    action: str = ""  # "ai_install" | "sync" | AI_HELPER_ACTION
     action_title: str = ""
     enabled: bool = True
-    secondary_action: str = ""  # "ai_detect"
+    secondary_action: str = ""  # "ai_detect" | AI_COPY_ACTION
     secondary_title: str = ""
     secondary_enabled: bool = True
     title: str = T_AI_TITLE
@@ -870,14 +874,8 @@ def ai_card(model: AppModel, sync_title: str | None = None, sync_enabled: bool =
         installed = frozenset(ai_launcher.AI_CLIS)
     install = {"action": "ai_install", "action_title": tr("How to install"),
                "secondary_action": "ai_detect", "secondary_title": tr("Try again")}
-    tools = tuple(
-        AiButton(
-            key,
-            (tr("Copy command for {name}") if mas else tr("Open in {name}")).format(name=tool.name),
-            key == model.ai_cli,
-        )
-        for key, tool in ai_launcher.TOOLS.items() if key in installed
-    )
+    tools = tuple(AiButton(key, tr("Open in {name}").format(name=tool.name), key == model.ai_cli)
+                  for key, tool in ai_launcher.TOOLS.items() if key in installed)
     if not tools:
         return AiCard(AI_ATTENTION,
                       tr("No AI tool is installed. Install Claude Code, Gemini CLI, Codex or Antigravity, then try again."),
@@ -902,16 +900,20 @@ def ai_card(model: AppModel, sync_title: str | None = None, sync_enabled: bool =
             enabled=sync_enabled,
             **shown,
         )
+    # The last resort in the Mac App Store build, when its helper cannot start the tool.
+    copy = {"secondary_action": AI_COPY_ACTION, "secondary_title": T_AI_COPY} if mas else {}
+    if failure == ai_launcher.Failure.HELPER_MISSING and result.tool is not None:
+        detail = result.error or tr(
+            "To start {name} in your terminal, Blackboard Sync needs its helper, once. Click Set up, "
+            "then Install in the window that opens.").format(name=result.tool.name)
+        return AiCard(AI_SETUP, detail, action=AI_HELPER_ACTION, action_title=T_AI_SETUP, **copy, **shown)
     if failure == ai_launcher.Failure.TERMINAL_FAILED:
         error = shorten(result.error, 140) if result.error else ""
         detail = (tr("Could not open a terminal: {error}").format(error=error) if error
                   else tr("Could not open a terminal."))
-        return AiCard(AI_ATTENTION, detail, **shown)
-    if mas:
-        if result is not None and result.copied_command:
-            return AiCard(AI_COPIED, tr("Command copied. Paste it in your terminal and press Enter."), **shown)
-        return AiCard(AI_READY, tr("Click a tool to copy the terminal command for {term}.").format(term=term),
-                      **shown)
+        return AiCard(AI_ATTENTION, detail, **copy, **shown)
+    if mas and result is not None and result.copied_command:
+        return AiCard(AI_COPIED, tr("Command copied. Paste it in your terminal and press Enter."), **shown)
     if model.ai_resume:
         detail = tr("Click a tool to open {term}, continuing your last session there.").format(term=term)
     else:

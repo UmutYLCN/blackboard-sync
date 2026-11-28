@@ -88,6 +88,7 @@ from blackboard_sync.menubar.main_window_model import (
     ACTIVITY,
     AI_ATTENTION,
     AI_COPIED,
+    AI_SETUP,
     AI_LAUNCHING,
     AI_OFF,
     AI_OPEN_PREFIX,
@@ -257,6 +258,7 @@ AI_SYMBOLS = {
     AI_LAUNCHING: ("terminal.fill", "controlAccentColor"),
     AI_ATTENTION: ("exclamationmark.triangle", "systemOrangeColor"),
     AI_COPIED: ("checkmark.circle.fill", "systemGreenColor"),
+    AI_SETUP: ("wrench.and.screwdriver", "controlAccentColor"),
 }
 
 # Text fields get Cmd+V and friends from the main menu; while it is not there

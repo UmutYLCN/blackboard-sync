@@ -57,7 +57,7 @@ def _check_mas_sandbox() -> int:
     from datetime import datetime, timezone
     from pathlib import Path
 
-    from blackboard_sync import ai_launcher, demo, licensing, login, macos_bookmarks, system, updater
+    from blackboard_sync import ai_launcher, demo, licensing, login, macos_bookmarks, mas_ai_helper, system, updater
     from blackboard_sync.config import Config
     from blackboard_sync.menubar import jobs, launchagent, main_window_model as main_model, settings_form
     from blackboard_sync.menubar.model import AppModel
@@ -181,6 +181,10 @@ def _check_mas_sandbox() -> int:
         "updater_enabled": updater.enabled(),
         "store_update_url": updater.store_update_url(),
         "ai_copy_command_sample": ai_launcher.copy_command_text(Path("/tmp/2026-2027 Fall"), ai_launcher.TOOLS["claude"]),
+        # The AI card's helper: where it goes (Application Scripts), whether it is installed, the terminals.
+        "ai_helper_dir": str(mas_ai_helper.scripts_dir()),
+        "ai_helper_state": mas_ai_helper.HELPER.state().value,
+        "ai_helper_terminals": sorted(key for key, path in mas_ai_helper.detect_terminals().items() if path),
         "demo_base_url": demo.DEMO_BASE_URL,
         "notification_status": notification_status,
     }

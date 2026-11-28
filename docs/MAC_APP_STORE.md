@@ -22,7 +22,7 @@ the environment.
 | Sign-in & silent SSO refresh | External Chromium via CDP + Playwright fallback to `WKWebView` | In-app `WKWebView` (`inapp_macos.py`) with persistent `WKWebsiteDataStore` only; Playwright and Node.js are excluded from the bundle |
 | Start at login | `~/Library/LaunchAgents/*.plist` | `SMAppService.mainApp` (opt-in, off by default per Guideline 2.4.5(iii)) |
 | App updates & removal | GitHub Releases self-updater + Trash uninstaller | Self-updater and GitHub checks disabled; App Store delivers updates (`updater.store_update_url()` opens the App Store page for minimum-version prompts) |
-| AI study session card | Launches Terminal / iTerm2 (`osascript`) | Opens the term folder in Terminal and copies the command for the selected tool. Paste it and press Enter to start or resume the session. |
+| AI study session card | Launches Terminal / iTerm2 (`osascript`) | Starts the tool in the chosen terminal through a helper script the student installs once (see [AI study session helper](#ai-study-session-helper)); copying the command is the last resort |
 | Gemini Notebook | External Chromium Google sign-in; the `notebooklm-py` library adds files, after each sync if the student wants | Through **Safari** and the app's own Safari Web Extension (see [Gemini Notebook through Safari](#gemini-notebook-through-safari)); the library is excluded. Runs only when the student taps the card's button, never after a scheduled sync |
 | App Review Demo Mode | Not shown by default | **Try the demo** button on the Get started screen runs the real sync engine offline against built-in sample courses, PDFs, announcements, and deadlines (`demo.py`) |
 
@@ -35,6 +35,24 @@ the environment.
 | `packaging/entitlements/mas-safari-extension.plist` | `Contents/PlugIns/Blackboard Sync Extension.appex` | `com.apple.security.app-sandbox` |
 
 Neither `com.apple.security.automation.apple-events` nor `com.apple.security.cs.allow-jit` is requested.
+
+## AI study session helper
+
+App Sandbox lets the app neither send a terminal AppleScript (Terminal and iTerm2 declare no
+`com.apple.security.scripting-targets` access groups, so only a temporary Apple Events exception
+would do) nor hand Terminal a `.command` file it wrote (Gatekeeper refuses a quarantined script).
+So the card uses Apple's route for sandboxed apps, `NSUserUnixTask` (`mas_ai_helper.py`), and needs
+no extra entitlement:
+
+- **One-time setup.** The first click on a tool shows **Set up…** on the card. It opens an
+  `NSOpenPanel` on `~/Library/Application Scripts/<bundle id>` (the app can read that folder but
+  never write it unasked); **Install** writes `Blackboard Sync AI Launcher.sh` there and starts the
+  tool. **Copy command instead** is the last resort.
+- **The script** is generated from `ai_launcher.TOOLS`. It lists the installed tools (`tools`) and
+  starts one (`open`) in Terminal, iTerm2, Ghostty, WezTerm, kitty or Alacritty, in an existing folder,
+  with the same `.command` file and resume fallback as the direct build. It refuses any tool or
+  terminal not on its list. An installed copy that differs from the current text counts as missing,
+  so a new version asks for the setup again.
 
 ## Local sandboxed build (no Apple certificates required)
 
