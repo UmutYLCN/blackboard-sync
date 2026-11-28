@@ -302,6 +302,8 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
             self._ai_timer = rumps.Timer(self._first_ai_detection, 1)
             self._ai_timer.start()
             self._login_after_job = False  # asked for while another job was running
+            self._safari_setup = None  # the Mac App Store build's Gemini Notebook setup, while its window is open
+            self._safari_setup_window = None
             self._timer = rumps.Timer(self.tick, TICK_SECONDS)
             self._timer.start()
             # Notifications need the running app: say how the update it quit for went.
@@ -447,6 +449,9 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
 
         def start_notebooklm(self, action: str = NOTEBOOKLM_SYNC, auto: bool = False) -> None:
             """Run beside the Blackboard jobs; whatever happens shows only on Home's card."""
+            if self._safari_setup is not None:  # the setup's page holds Safari: finish that first
+                self.open_safari_setup()
+                return
             if not self.model.begin_notebooklm(action):
                 return
             log.info("NotebookLM %s started", action)
@@ -974,10 +979,9 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
                 "check_updates": self.start_update_check, "update": self.start_update,
                 REQUIRED_UPDATE_ACTION: self.start_required_update,
                 "uninstall": self.start_uninstall, "pause": self.toggle_pause,
-                "notebooklm_connect": lambda: self.start_notebooklm(NOTEBOOKLM_CONNECT),
+                "notebooklm_connect": self.connect_notebooklm,
                 "notebooklm_sync": self.start_notebooklm, "notebooklm_disconnect": self.disconnect_notebooklm,
                 "notebooklm_open": self.open_notebooklm,
-                "notebooklm_safari": self.open_safari_extension_settings,
                 "ai_detect": self.detect_ai_tools,
                 "ai_install": self.open_ai_install,
                 DEMO_ACTION: self.start_demo,
@@ -992,11 +996,62 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
             else:
                 open_url(notebooklm_store.APP_URL)
 
-        def open_safari_extension_settings(self) -> None:
-            """Safari's Settings on the app's extension (Mac App Store build); Safari answers later."""
-            from blackboard_sync.notebooklm import safari
+        def connect_notebooklm(self) -> None:
+            """The card's or Settings' Connect: the browser sign-in, or the Mac App Store build's guided setup."""
+            if licensing.is_mas():
+                self.open_safari_setup()
+            else:
+                self.start_notebooklm(NOTEBOOKLM_CONNECT)
 
-            threading.Thread(target=safari.open_extension_settings, daemon=True).start()
+        def open_safari_setup(self) -> None:
+            """The guided Safari setup's window; brought to the front if it is already open."""
+            from blackboard_sync.menubar.main_window_model import safari_setup_view
+            from blackboard_sync.menubar.safari_setup_window import SafariSetupWindow
+            from blackboard_sync.notebooklm.safari_setup import SafariSetup
+
+            if self.model.notebooklm_busy is not None:
+                return
+            if self._safari_setup is None:
+                setup = SafariSetup(self.config,
+                                    on_change=lambda state: AppHelper.callAfter(self._safari_setup_changed, setup, state))
+                self._safari_setup = setup
+                self._safari_setup_window = SafariSetupWindow(self._safari_setup_action, self._safari_setup_closed)
+                self.model.notebooklm_setup = True
+                log.info("Gemini Notebook setup opened")
+                setup.start()
+            self._safari_setup_window.show(safari_setup_view(self._safari_setup.state))
+            self.refresh()
+
+        def _safari_setup_changed(self, setup, state) -> None:
+            from blackboard_sync.menubar.main_window_model import safari_setup_view
+
+            if setup is not self._safari_setup:
+                return  # its window was closed in the meantime
+            log.info("Gemini Notebook setup: %s%s%s", state.step, " (stuck)" if state.stuck else "",
+                     f" extension {state.extension}" if state.step == "extension" else "")
+            self._safari_setup_window.update(safari_setup_view(state))
+            if state.done:
+                self.model.notebooklm = notebooklm_store.status(self.config)
+                self._safari_setup_window.show(safari_setup_view(state))  # back in front: it is finished
+                self.refresh()
+
+        def _safari_setup_action(self, action: str) -> None:
+            if self._safari_setup is None:
+                return
+            if action == "sync":
+                self._safari_setup_window.close()
+                self.start_notebooklm()
+                return
+            self._safari_setup.act(action)
+
+        def _safari_setup_closed(self) -> None:
+            setup, self._safari_setup = self._safari_setup, None
+            self._safari_setup_window = None
+            self.model.notebooklm_setup = False
+            if setup is not None:
+                log.info("Gemini Notebook setup closed at %s", setup.state.step)
+                setup.cancel()
+            self.refresh()
 
         def start_demo(self) -> None:
             """Enter built-in offline Demo Mode after an explicit folder selection."""

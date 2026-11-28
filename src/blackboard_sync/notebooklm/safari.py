@@ -68,6 +68,7 @@ ALLOW_HINT_SECONDS = 8.0  # connect: no word from the page this long, so Safari 
 SIGN_IN_TIMEOUT = 600.0
 
 ENABLED, DISABLED, UNKNOWN = "enabled", "disabled", "unknown"
+MISSING = "missing"  # Safari does not list the extension (a test build's, before unsigned ones are allowed)
 # What ``connect`` reports while it waits, as ``{"event": "sign_in", "step": ...}``.
 STEP_EXTENSION, STEP_ALLOW, STEP_GOOGLE, STEP_VERIFY = "extension", "allow", "google", "verify"
 
@@ -136,7 +137,8 @@ def _safari_services() -> dict:
 
 
 def extension_state(timeout: float = 5.0) -> str:
-    """Whether Safari has the extension turned on; ``UNKNOWN`` when Safari cannot say."""
+    """Whether Safari has the extension turned on; ``MISSING`` when Safari does not know it, ``UNKNOWN``
+    when Safari cannot say."""
     try:
         manager = _safari_services()["SFSafariExtensionManager"]
     except Exception:
@@ -148,8 +150,9 @@ def extension_state(timeout: float = 5.0) -> str:
     def handler(state, error):
         if state is not None and error is None:
             result["state"] = ENABLED if state.isEnabled() else DISABLED
-        else:
-            log.warning("Safari did not report the extension's state: %s", error)
+        elif error is not None:
+            result["state"] = MISSING
+            log.info("Safari does not list the extension: %s", error)
         answered.set()
 
     manager.getStateOfSafariExtensionWithIdentifier_completionHandler_(extension_id(), handler)
@@ -178,9 +181,22 @@ def open_extension_settings() -> bool:
     return outcome["ok"]
 
 
+def is_test_build() -> bool:
+    """Not from the App Store (no receipt): a local or ad-hoc build, whose unsigned extension Safari
+    lists only with Settings > Developer > Allow unsigned extensions."""
+    try:
+        from Foundation import NSBundle
+
+        receipt = NSBundle.mainBundle().appStoreReceiptURL()
+        return receipt is None or not Path(str(receipt.path())).is_file()
+    except Exception:  # pragma: no cover - only without PyObjC
+        return True
+
+
 def open_page(url: str, background: bool = False, run=subprocess.run) -> bool:
-    """Open ``url`` in Safari, whatever the default browser; ``background`` leaves Safari behind."""
-    command = ["open", *(["-g"] if background else []), "-b", SAFARI, url]
+    """Open ``url`` in Safari, whatever the default browser (``""``: only Safari); ``background``
+    leaves Safari behind."""
+    command = ["open", *(["-g"] if background else []), "-b", SAFARI, *([url] if url else [])]
     try:
         return run(command, stdin=subprocess.DEVNULL, capture_output=True, timeout=30).returncode == 0
     except (OSError, subprocess.TimeoutExpired) as exc:
@@ -476,7 +492,7 @@ class SafariGateway:
 
     async def open(self) -> "SafariGateway":
         """Open a Safari tab on the notebook page and wait for it to answer; listing proves the session."""
-        if self._state() == DISABLED:
+        if self._state() in (DISABLED, MISSING):
             raise NotebookLMLoginRequired(T_EXTENSION_OFF)
         self.bridge.start()
         self._open = True
@@ -603,7 +619,7 @@ def connect(config, timeout: float = SIGN_IN_TIMEOUT, on_event: Callable[[dict],
     def step(name: str) -> None:
         on_event({"event": "sign_in", "step": name})
 
-    if state() == DISABLED:
+    if state() in (DISABLED, MISSING):
         step(STEP_EXTENSION)
         show_settings()
         while state() != ENABLED:

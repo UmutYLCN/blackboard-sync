@@ -72,3 +72,14 @@ if (api.action && api.action.onClicked) {
     }
   });
 }
+
+// Once Safari lets the extension on the notebook site (from the toolbar button or Settings > Websites),
+// reload the open notebook tabs, so setup goes on without the student reloading the page.
+if (api.permissions && api.permissions.onAdded) {
+  api.permissions.onAdded.addListener(async () => {
+    try {
+      const tabs = await api.tabs.query({ url: ["https://notebook.google.com/*", "https://notebooklm.google.com/*"] });
+      for (const tab of tabs) if (tab.id != null) api.tabs.reload(tab.id);
+    } catch (_) { /* best effort: the setup window tells the student to reload */ }
+  });
+}

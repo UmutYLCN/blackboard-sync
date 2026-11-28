@@ -259,13 +259,15 @@ def test_mas_onboarding_starts_empty_and_hides_non_sandbox_sections(tmp_path, mo
     assert not unconfigured_model.menu(NOW).sync_enabled
 
     # Settings sections omit the AI terminal picker, Danger zone, and check_updates switch; Gemini
-    # Notebook stays, with the Safari extension's settings button.
+    # Notebook stays, as one status row whose one button sets it up or disconnects it.
     sections = settings_form.settings_sections(notebooklm=True, auto_relogin=True, mas=True)
     keys = [s.key for s in sections]
     notebooklm_rows = [r.key for r in next(s for s in sections if s.key == settings_form.SECTION_NOTEBOOKLM).rows]
-    assert notebooklm_rows == ["notebooklm_safari", "notebooklm_disconnect"]
+    assert notebooklm_rows == ["notebooklm_status"]
     direct = settings_form.settings_sections(notebooklm=True, auto_relogin=True, mas=False)
-    assert "notebooklm_safari" not in [r.key for s in direct for r in s.rows]
+    direct_rows = [r.key for s in direct for r in s.rows]
+    assert "notebooklm_status" not in direct_rows  # the .dmg keeps its switch and Disconnect row
+    assert {"notebooklm_auto", "notebooklm_disconnect"} <= set(direct_rows)
     ai_sec = next(s for s in sections if s.key == settings_form.SECTION_AI)
     assert [r.key for r in ai_sec.rows] == ["ai_resume"]
     assert settings_form.SECTION_DANGER not in keys

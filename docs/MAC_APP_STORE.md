@@ -75,12 +75,28 @@ by `scripts/build-safari-extension.sh`, bundle ID `<app bundle ID>.SafariExtensi
   port and a one-time token in the address fragment, which never leaves the browser. The
   extension's background page relays every request, because Safari does not let a page
   reach `127.0.0.1`.
-- **One-time setup** (the card's **Connect** button): the app opens Safari's Settings on the
-  extension until it is turned on, opens the notebook page in Safari, and asks the student to
-  click the extension's toolbar button and choose **Always Allow on This Website**, and to sign
-  in to Google if needed. Settings > Gemini Notebook > **Open Safari Settings** opens the same
-  page later. A run that finds the extension off, or a page that does not answer (the site
-  is not allowed), stops with a message naming the missing step.
+- **One-time setup** (the card's **Set up** button, or Settings > Gemini Notebook > **Set up…**)
+  opens a small setup window that floats beside Safari with four numbered steps, done in order.
+  Each step says exactly what to do, has a button that does it where the app can, and ticks
+  itself off when it is done (`notebooklm/safari_setup.py`, drawn by
+  `menubar/safari_setup_window.py`):
+  1. **Turn on the Safari extension**: asked of Safari every second
+     (`SFSafariExtensionManager.getStateOfSafariExtension`); **Open Safari Settings** shows it
+     (`SFSafariApplication.showPreferencesForExtension`).
+  2. **Allow it on notebook.google.com**: the app opens the page by itself once the extension is
+     on. Safari tells no app which sites an extension may use, so this is seen indirectly: the
+     extension's script, once allowed, reaches the app's bridge as the page loads. The extension
+     also reloads the notebook tab when the permission is granted.
+  3. **Sign in to Google in Safari**: the page's first call fails with "login" until someone is.
+  4. **Connect**: the page lists the student's notebooks, and the app is marked connected.
+
+  No step waits in silence: after a short wait (20 s to 2 min) the step says what is still
+  missing in orange and offers its button again. A test build without an App Store receipt also
+  explains Safari > Settings > Developer > **Allow unsigned extensions** when Safari does not list
+  the extension; the store build never shows that. Settings > Gemini Notebook is one row:
+  **Connected through Safari** with **Disconnect**, or **Not set up** with **Set up…**. A run
+  that finds the extension off, or a page that does not answer, stops with a message naming the
+  missing step, and the card offers the setup again.
 - **A run** starts only from the card's button. Safari comes to the front on the notebook page
   and shows a banner as each file goes in. The tab closes by itself when the run ends.
 

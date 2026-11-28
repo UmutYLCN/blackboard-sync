@@ -737,9 +737,58 @@ CATALOG = {
     "Click Blackboard Sync in Safari's toolbar: Always Allow":
         "انقر Blackboard Sync في شريط أدوات Safari: السماح دائمًا",
     "Sign in to Google in Safari": "سجّل الدخول إلى Google في Safari",
-    "Safari extension": "امتداد Safari",
-    "Turn on Blackboard Sync in Safari and allow it on notebook.google.com.":
-        "شغّل Blackboard Sync في Safari واسمح له على notebook.google.com.",
+    "Set up":
+        "إعداد",
+    "Setting up in Safari…":
+        "جارٍ الإعداد في Safari…",
+    "Show setup":
+        "إظهار الإعداد",
+    "Set up Gemini Notebook":
+        "إعداد Gemini Notebook",
+    "Blackboard Sync adds your course files to Gemini Notebook through Safari. Do these steps in order; each one ticks itself off when it is done.":
+        "يضيف Blackboard Sync ملفات مقرراتك إلى Gemini Notebook عبر Safari. نفّذ هذه الخطوات بالترتيب؛ تُعلَّم كل خطوة تلقائيًا عند إتمامها.",
+    "Blackboard Sync never sees your Google password. The extension works only on notebook.google.com.":
+        "لا يرى Blackboard Sync كلمة مرور Google الخاصة بك أبدًا. يعمل الامتداد على notebook.google.com فقط.",
+    "Gemini Notebook is ready":
+        "Gemini Notebook جاهز",
+    "Press Sync now on the Gemini Notebook card whenever you want to add new course files. Safari opens and adds them.":
+        "اضغط «زامِن الآن» في بطاقة Gemini Notebook متى أردت إضافة ملفات مقررات جديدة. يفتح Safari ويضيفها.",
+    "Done":
+        "تم",
+    "Waiting for Safari…":
+        "في انتظار Safari…",
+    "Open Safari":
+        "فتح Safari",
+    "Open notebook.google.com":
+        "فتح notebook.google.com",
+    "In Safari Settings > Extensions, tick the box next to “Blackboard Sync for Gemini Notebook”.":
+        "في إعدادات Safari > الامتدادات، حدّد المربع بجوار “Blackboard Sync for Gemini Notebook”.",
+    "The extension is still off. Tick its box in the list, then come back to this window.":
+        "لا يزال الامتداد متوقفًا. حدّد مربعه في القائمة، ثم عُد إلى هذه النافذة.",
+    "This test build's extension is not signed, so Safari hides it. In Safari, choose Settings > Advanced and tick “Show features for web developers”. Then, in Settings > Developer, tick “Allow unsigned extensions”. Safari forgets this every time it quits.":
+        "امتداد هذا الإصدار التجريبي غير موقّع، لذلك يخفيه Safari. في Safari، اختر الإعدادات > متقدم وحدّد “إظهار ميزات مطوري الويب”. ثم في الإعدادات > المطور، حدّد “السماح بالامتدادات غير الموقعة”. ينسى Safari ذلك في كل مرة يُغلق فيها.",
+    "Safari has not found the extension yet. Quit Safari, open it again, then look in Safari Settings > Extensions.":
+        "لم يعثر Safari على الامتداد بعد. أنهِ Safari وافتحه مرة أخرى، ثم انظر في إعدادات Safari > الامتدادات.",
+    "Safari opens notebook.google.com. Click the Blackboard Sync icon in Safari's toolbar, next to the address bar, and choose “Always Allow on This Website”.":
+        "يفتح Safari الموقع notebook.google.com. انقر أيقونة Blackboard Sync في شريط أدوات Safari بجوار شريط العنوان، واختر “السماح دائمًا على موقع الويب هذا”.",
+    "The page has not answered yet, so Safari is not letting the extension run there. No icon? In Safari Settings > Extensions, select Blackboard Sync, click Edit Websites and set notebook.google.com to Allow. Then reload the page.":
+        "لم تستجب الصفحة بعد، لذا لا يسمح Safari للامتداد بالعمل عليها. لا توجد أيقونة؟ في إعدادات Safari > الامتدادات، اختر Blackboard Sync، وانقر «تحرير مواقع الويب» واضبط notebook.google.com على «سماح». ثم أعد تحميل الصفحة.",
+    "Sign in on the notebook.google.com page in Safari with your Google account. This step ticks itself off when you are back on the page.":
+        "سجّل الدخول بحساب Google في صفحة notebook.google.com في Safari. تُعلَّم هذه الخطوة تلقائيًا عند عودتك إلى الصفحة.",
+    "You are not signed in yet. Finish signing in in Safari; if you closed the page, open it again.":
+        "لم تسجّل الدخول بعد. أكمل تسجيل الدخول في Safari؛ وإذا أغلقت الصفحة فافتحها مرة أخرى.",
+    "Checking that your notebooks open…":
+        "جارٍ التحقق من فتح دفاترك…",
+    "Connect to Gemini Notebook":
+        "الاتصال بـ Gemini Notebook",
+    "Connected through Safari":
+        "متصل عبر Safari",
+    "Not set up":
+        "غير مُعَد",
+    "Set up…":
+        "إعداد…",
+    "Gemini Notebook did not open with your Google account. Try again.":
+        "لم يُفتح Gemini Notebook بحساب Google الخاص بك. حاول مرة أخرى.",
     "Open Safari Settings": "فتح إعدادات Safari",
     "Turn on the Blackboard Sync extension in Safari, then try again.":
         "شغّل امتداد Blackboard Sync في Safari، ثم حاول مرة أخرى.",

@@ -175,6 +175,8 @@ from blackboard_sync.menubar.settings_form import (
     language_code,
     language_title,
     notebooklm_disconnect_state,
+    notebooklm_status_action,
+    notebooklm_status_state,
     row_states,
     calendar_presentation,
     settings_sections,
@@ -427,8 +429,8 @@ class _Target(NSObject):
     def notebooklmDisconnect_(self, _sender):
         self.owner.on_action("notebooklm_disconnect")
 
-    def notebooklmSafari_(self, _sender):
-        self.owner.on_action("notebooklm_safari")
+    def notebooklmStatus_(self, _sender):
+        self.owner.on_action(notebooklm_status_action(self.owner.status.form))
 
     def aiTool_(self, sender):
         self.owner.on_action(AI_OPEN_PREFIX + AI_CLIS[int(sender.tag())])
@@ -705,7 +707,7 @@ ROW_ATTRIBUTES = {
     "dest": ("dest_field", None, None),
     "notebooklm_auto": ("notebooklm_switch", None, None),
     "notebooklm_disconnect": (None, None, None),
-    "notebooklm_safari": (None, None, None),
+    "notebooklm_status": (None, None, None),
     "ai_terminal": ("terminal_popup", None, None),
     "ai_resume": ("ai_resume_switch", None, None),
     "check_updates": ("check_updates", None, None),
@@ -715,8 +717,9 @@ ROW_ATTRIBUTES = {
 # A button of a row that acts at once, and the buttons whose title changes keep one width.
 ROW_ACTIONS = {"google_calendar": "googleCalendar:", "google_calendar_sync": "googleCalendarSync:",
                "google_calendar_disconnect": "googleCalendarDisconnect:", "account": "account:", "update": "update:", "uninstall": "uninstall:",
-               "notebooklm_disconnect": "notebooklmDisconnect:", "notebooklm_safari": "notebooklmSafari:"}
-ROW_BUTTON_WIDTH = {"google_calendar": 210, "account": ACTION_WIDTH, "update": ACTION_WIDTH}
+               "notebooklm_disconnect": "notebooklmDisconnect:", "notebooklm_status": "notebooklmStatus:"}
+ROW_BUTTON_WIDTH = {"google_calendar": 210, "account": ACTION_WIDTH, "update": ACTION_WIDTH,
+                    "notebooklm_status": ACTION_WIDTH}
 # Rows whose description changes while the app runs keep room for two lines.
 LIVE_DETAIL_LINES = {"google_calendar": 3, "ai_terminal": 2}
 
@@ -2365,6 +2368,8 @@ class MainWindow:
         self._update_google_calendar(form)
         if "notebooklm_disconnect" in self.settings_rows:
             self._apply_row_state("notebooklm_disconnect", notebooklm_disconnect_state(form))
+        if "notebooklm_status" in self.settings_rows:
+            self._apply_row_state("notebooklm_status", notebooklm_status_state(form))
         self._animate()
         self.refresh_announcements()
 
