@@ -171,8 +171,8 @@ T_AI_RESUME = tr("Continue my last session in this folder")
 T_AI_RESUME_DETAIL = tr("When it is off, a new session starts every time.")
 T_AI_FOOTER = tr("The app only opens a terminal in your course folder. The AI tool runs with your own account "
                  "and its own rules.")
-T_AI_MAS_FOOTER = tr("The first time you click a tool on Home, the app asks you to install its small helper, "
-                     "which opens the terminal for it.")
+T_AI_MAS_FOOTER = tr("The first time you click a tool on Home, the app asks for your permission, once, "
+                     "to start it in your terminal.")
 
 
 def ai_terminal_choices(installed: frozenset[str] | None, chosen: str = "") -> tuple[tuple[str, str], ...]:

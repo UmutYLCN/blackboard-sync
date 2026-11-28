@@ -4,9 +4,9 @@ App Sandbox lets the app neither run a terminal's AppleScript nor hand Terminal 
 wrote (Gatekeeper refuses a ``.command`` file a sandboxed app made: it is quarantined). The
 way Apple gives sandboxed apps is ``NSUserUnixTask``: it runs a script the student put in the
 app's ``~/Library/Application Scripts/<bundle id>`` folder, outside the sandbox. The app can
-read that folder but never write it; the student installs the script once, in an
-``NSOpenPanel`` the app opens on that folder (``choose_and_install``), which grants the app
-write access to it for that moment.
+read that folder but never write it; the student allows it once, in an ``NSOpenPanel`` the app
+opens on that folder (``choose_and_install``) as a permission request: **Allow** grants write
+access to the folder for that moment, and the app writes the script.
 
 The script (``script_text``) is the app's own, generated from ``ai_launcher.TOOLS``, and does
 only this: ``tools`` lists where the four AI tools are (the student's login shell, then the
@@ -23,6 +23,7 @@ card asks for the same one-time setup again.
 from __future__ import annotations
 
 import enum
+import functools
 import hashlib
 import logging
 import os
@@ -51,9 +52,8 @@ TERMINAL_BUNDLES = {
     "alacritty": "org.alacritty",
 }
 
-T_INSTALL_PROMPT = tr("Install")
-T_INSTALL_MESSAGE = tr("To start AI tools in your terminal, Blackboard Sync needs its helper in this folder. "
-                       "Click Install without changing the folder.")
+T_ALLOW_PROMPT = tr("Allow")
+T_ALLOW_MESSAGE = tr("Allow Blackboard Sync to start AI tools in your terminal. You only do this once.")
 
 
 class State(enum.Enum):
@@ -274,7 +274,7 @@ class Helper:
         """Write the script into ``folder`` (the one the student picked); "" or the error."""
         expected = self.folder()
         if expected is None or os.path.realpath(folder) != os.path.realpath(expected):
-            return tr("The helper must go in the folder the window opened at. Click Set up and then Install "
+            return tr("Permission works only for the folder the window opened at. Click Set up, then Allow, "
                       "without changing the folder.")
         target = folder / HELPER_NAME
         try:
@@ -343,8 +343,28 @@ def detect_terminals() -> dict[str, Path | None]:
     return found
 
 
+def _keep_in_folder(panel, url, folder: Path) -> None:
+    """Bring the permission panel back to ``folder`` when it shows another one."""
+    if url is None or os.path.realpath(str(url.path())) == os.path.realpath(folder):
+        return
+    from Foundation import NSURL
+
+    panel.setDirectoryURL_(NSURL.fileURLWithPath_isDirectory_(str(folder), True))
+
+
+@functools.cache  # an Objective-C class can be defined only once
+def _panel_delegate_class():
+    from Foundation import NSObject
+
+    class BlackboardSyncHelperPanelDelegate(NSObject):
+        def panel_didChangeToDirectoryURL_(self, panel, url):
+            _keep_in_folder(panel, url, self.folder)
+
+    return BlackboardSyncHelperPanelDelegate
+
+
 def choose_and_install(helper: Helper = HELPER) -> str | None:
-    """The one-time setup: an ``NSOpenPanel`` on the Application Scripts folder, then the install.
+    """The one-time permission: an ``NSOpenPanel`` on the Application Scripts folder, then the install.
 
     Main thread only. None when the student cancelled, "" when installed, else what went wrong.
     """
@@ -360,8 +380,11 @@ def choose_and_install(helper: Helper = HELPER) -> str | None:
     panel.setCanCreateDirectories_(False)
     panel.setAllowsMultipleSelection_(False)
     panel.setDirectoryURL_(NSURL.fileURLWithPath_isDirectory_(str(folder), True))
-    panel.setPrompt_(T_INSTALL_PROMPT)
-    panel.setMessage_(T_INSTALL_MESSAGE)
+    panel.setPrompt_(T_ALLOW_PROMPT)
+    panel.setMessage_(T_ALLOW_MESSAGE)
+    delegate = _panel_delegate_class().alloc().init()  # the panel does not retain it
+    delegate.folder = folder
+    panel.setDelegate_(delegate)
     NSApplication.sharedApplication().activateIgnoringOtherApps_(True)
     if panel.runModal() != NSModalResponseOK or panel.URL() is None:
         return None

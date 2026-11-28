@@ -760,14 +760,14 @@ CATALOG = {
     "Choose a folder…": "Elige una carpeta…",
     "Choose the folder using “Choose…” so macOS grants access to it.":
         "Elige la carpeta con “Elegir…” para que macOS conceda acceso a ella.",
-    "To start AI tools in your terminal, Blackboard Sync needs its helper in this folder. Click Install without changing the folder.":
-        "Para iniciar las herramientas de IA en tu terminal, Blackboard Sync necesita su asistente en esta carpeta. Haz clic en Instalar sin cambiar de carpeta.",
-    "Install":
-        "Instalar",
+    "Allow Blackboard Sync to start AI tools in your terminal. You only do this once.":
+        "Permite que Blackboard Sync inicie las herramientas de IA en tu terminal. Solo tienes que hacerlo una vez.",
+    "Allow":
+        "Permitir",
     "The helper did not answer.":
         "El asistente no respondió.",
-    "The helper must go in the folder the window opened at. Click Set up and then Install without changing the folder.":
-        "El asistente debe ir en la carpeta en la que se abrió la ventana. Haz clic en Configurar y luego en Instalar sin cambiar de carpeta.",
+    "Permission works only for the folder the window opened at. Click Set up, then Allow, without changing the folder.":
+        "El permiso solo vale para la carpeta en la que se abrió la ventana. Haz clic en Configurar y luego en Permitir sin cambiar de carpeta.",
     "Could not install the helper: {error}":
         "No se pudo instalar el asistente: {error}",
     "The helper is not installed.":
@@ -778,10 +778,10 @@ CATALOG = {
         "Configurar…",
     "Copy command instead":
         "Copiar el comando en su lugar",
-    "To start {name} in your terminal, Blackboard Sync needs its helper, once. Click Set up, then Install in the window that opens.":
-        "Para iniciar {name} en tu terminal, Blackboard Sync necesita su asistente, una sola vez. Haz clic en Configurar y luego en Instalar en la ventana que se abre.",
-    "The first time you click a tool on Home, the app asks you to install its small helper, which opens the terminal for it.":
-        "La primera vez que hagas clic en una herramienta en Inicio, la app te pedirá que instales su pequeño asistente, que abre el terminal para ella.",
+    "To start {name} in your terminal, click Set up, then Allow in the window that opens. You only do this once.":
+        "Para iniciar {name} en tu terminal, haz clic en Configurar y luego en Permitir en la ventana que se abre. Solo tienes que hacerlo una vez.",
+    "The first time you click a tool on Home, the app asks for your permission, once, to start it in your terminal.":
+        "La primera vez que hagas clic en una herramienta en Inicio, la app te pedirá permiso, una sola vez, para iniciarla en tu terminal.",
     "Command copied. Paste it in your terminal and press Enter.":
         "Comando copiado. Pégalo en la terminal y pulsa Intro.",
     "Could not copy the command.": "No se pudo copiar el comando.",

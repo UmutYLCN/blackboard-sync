@@ -719,14 +719,14 @@ CATALOG = {
     "Choose a folder…": "Bir klasör seçin…",
     "Choose the folder using “Choose…” so macOS grants access to it.":
         "macOS'un erişim izni verebilmesi için klasörü “Seç…” düğmesiyle seçin.",
-    "To start AI tools in your terminal, Blackboard Sync needs its helper in this folder. Click Install without changing the folder.":
-        "AI araçlarını terminalinizde başlatmak için Blackboard Sync'in yardımcısının bu klasörde olması gerekir. Klasörü değiştirmeden Yükle'ye tıklayın.",
-    "Install":
-        "Yükle",
+    "Allow Blackboard Sync to start AI tools in your terminal. You only do this once.":
+        "Blackboard Sync'in AI araçlarını terminalinizde başlatmasına izin verin. Bunu yalnızca bir kez yaparsınız.",
+    "Allow":
+        "İzin Ver",
     "The helper did not answer.":
         "Yardımcı yanıt vermedi.",
-    "The helper must go in the folder the window opened at. Click Set up and then Install without changing the folder.":
-        "Yardımcı, pencerenin açıldığı klasöre yüklenmelidir. Kur'a tıklayın, ardından klasörü değiştirmeden Yükle'ye tıklayın.",
+    "Permission works only for the folder the window opened at. Click Set up, then Allow, without changing the folder.":
+        "İzin yalnızca pencerenin açıldığı klasör için geçerlidir. Klasörü değiştirmeden Kur'a, ardından İzin Ver'e tıklayın.",
     "Could not install the helper: {error}":
         "Yardımcı yüklenemedi: {error}",
     "The helper is not installed.":
@@ -737,10 +737,10 @@ CATALOG = {
         "Kur…",
     "Copy command instead":
         "Bunun yerine komutu kopyala",
-    "To start {name} in your terminal, Blackboard Sync needs its helper, once. Click Set up, then Install in the window that opens.":
-        "{name} aracını terminalinizde başlatmak için Blackboard Sync'in yardımcısı bir kez kurulmalıdır. Kur'a, ardından açılan pencerede Yükle'ye tıklayın.",
-    "The first time you click a tool on Home, the app asks you to install its small helper, which opens the terminal for it.":
-        "Ana sayfada bir araca ilk tıkladığınızda uygulama, terminali sizin için açan küçük yardımcısını yüklemenizi ister.",
+    "To start {name} in your terminal, click Set up, then Allow in the window that opens. You only do this once.":
+        "{name} aracını terminalinizde başlatmak için Kur'a, ardından açılan pencerede İzin Ver'e tıklayın. Bunu yalnızca bir kez yaparsınız.",
+    "The first time you click a tool on Home, the app asks for your permission, once, to start it in your terminal.":
+        "Ana sayfada bir araca ilk tıkladığınızda uygulama, onu terminalinizde başlatmak için bir kez izninizi ister.",
     "Command copied. Paste it in your terminal and press Enter.":
         "Komut kopyalandı. Terminale yapıştırın ve Enter’a basın.",
     "Could not copy the command.": "Komut kopyalanamadı.",

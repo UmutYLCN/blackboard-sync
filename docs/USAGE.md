@@ -320,10 +320,10 @@ session in that folder when possible.
 - **What runs.** The terminal opens in your current term's folder and starts the tool. If resuming fails
   immediately because there is no earlier session in that folder, a new session starts instead. The AI
   tool runs with your own account and its own rules.
-- **Mac App Store.** The first time you click a tool on Home, the card asks you to install the app's
-  small helper once: click **Set up…**, then **Install** in the window that opens (it is already in the
-  right folder). From then on, clicks start the tool in your chosen terminal, as above. If the helper
-  cannot be set up, **Copy command instead** copies the command and opens the folder in Terminal; paste
+- **Mac App Store.** The first time you click a tool on Home, the card asks for your permission once:
+  click **Set up…**, then **Allow** in the window that opens (it is already in the right folder, where
+  the app then puts its small helper). From then on, clicks start the tool in your chosen terminal, as
+  above. If the helper cannot be set up, **Copy command instead** copies the command and opens the folder in Terminal; paste
   it with **⌘V** and press **Enter**.
 
 
