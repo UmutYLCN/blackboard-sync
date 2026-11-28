@@ -153,6 +153,14 @@ def test_account_row_follows_who_is_signed_in():
         "Your session expired; sign in again.", "Sign in", False, True)
 
 
+def test_the_account_row_is_only_where_there_is_no_account_popover():
+    for mas in (False, True):
+        sections = settings_sections(notebooklm=True, auto_relogin=True, mas=mas, account_row=False)
+        assert [row.key for row in sections[0].rows] == ["base_url"]
+        assert not any(row.key == "account" for section in sections for row in section.rows)
+    assert "account" in [row.key for row in settings_sections()[0].rows]
+
+
 def test_update_and_uninstall_rows():
     states = row_states(status(update_title="Update to 1.6.0", update_enabled=False, uninstall_enabled=True))
     assert (states["update"].title, states["update"].button, states["update"].enabled) == (

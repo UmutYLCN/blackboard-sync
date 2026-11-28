@@ -39,6 +39,8 @@ from blackboard_sync.errors import BlackboardSyncError
 from blackboard_sync.i18n import tr
 from blackboard_sync.menubar import jobs, launchagent, settings_form
 from blackboard_sync.menubar.main_window_model import (
+    AI_COPY_ACTION,
+    AI_HELPER_ACTION,
     AI_OPEN_PREFIX,
     DEMO_ACTION,
     GENERAL,
@@ -957,6 +959,39 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
             if from_menu and not result.ok:
                 self.show_window(OVERVIEW)
 
+        def install_ai_helper(self) -> None:
+            """The AI card's one-time setup in the Mac App Store build, then the tool that was clicked."""
+            from blackboard_sync import mas_ai_helper
+
+            result = self.model.ai_result
+            tool = result.tool if result is not None else None
+            try:
+                error = mas_ai_helper.choose_and_install()
+            except Exception as exc:
+                log.exception("Installing the AI helper failed")
+                error = str(exc)
+            if error is None:  # cancelled: the card keeps asking
+                return
+            if error:
+                self.model.ai_result = ai_launcher.LaunchResult(ai_launcher.Failure.HELPER_MISSING, tool,
+                                                                error=error)
+                self.refresh()
+                return
+            log.info("AI helper installed")
+            self.model.ai_result = None
+            if tool is not None:
+                self.start_ai_launch(tool.key)  # checks the helper and starts the tool
+            self.detect_ai_tools()  # the helper can tell which tools are installed now
+
+        def copy_ai_command(self) -> None:
+            """The last resort in the Mac App Store build: copy the command and open the folder in the terminal."""
+            result = self.model.ai_result
+            tool = (result.tool if result is not None else None) or ai_launcher.TOOLS.get(self.model.ai_cli)
+            if tool is None or self.model.ai_launching:
+                return
+            config = replace(self.config, dest=self.settings.dest)
+            self._ai_launched(ai_launcher.copy_command(tool.key, config, resume=self.settings.ai_resume))
+
         def course_toggled(self, course_id: str, enabled: bool) -> None:
             """A Dersler checkbox: save the choice; a course ticked again syncs right away."""
             try:
@@ -987,6 +1022,8 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
                 "notebooklm_open": self.open_notebooklm,
                 "ai_detect": self.detect_ai_tools,
                 "ai_install": self.open_ai_install,
+                AI_HELPER_ACTION: self.install_ai_helper,
+                AI_COPY_ACTION: self.copy_ai_command,
                 DEMO_ACTION: self.start_demo,
             }[action]()
 

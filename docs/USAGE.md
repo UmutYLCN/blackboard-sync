@@ -9,8 +9,9 @@ and the main window opens; if the app is already running, the same window comes 
 window is laid out like Google Drive's desktop app. The **Open folder** button is at the top left,
 with the sections below it: **Get started** until you first sign in, then **Home**, **Sync activity**,
 **Announcements**, **Courses** and **Calendar**. At the top right are round buttons: **Pause / Resume**,
-**Settings** (the gear) and your account (your initials, which only show who is signed in). Sign in
-and **Sign out** are under **Settings → Account**.
+**Settings** (the gear) and your account (your initials). On a Mac, click the initials to see who
+is signed in and at which school, with **Sign out** (or **Sign in**). On Windows the initials only
+show who is signed in; **Sign in** and **Sign out** are under **Settings → Account**.
 
 - **Home** is a summary: the sync state (**Up to date**, **Syncing…**, **Paused**, **Sign-in needed**;
   an animation of files flying into a folder while a sync runs), the latest downloads, the newest
@@ -319,9 +320,11 @@ session in that folder when possible.
 - **What runs.** The terminal opens in your current term's folder and starts the tool. If resuming fails
   immediately because there is no earlier session in that folder, a new session starts instead. The AI
   tool runs with your own account and its own rules.
-- **Mac App Store.** Clicking a tool on Home opens the term folder in Terminal and copies the command.
-  Paste it with **⌘V** and press **Enter**. The copied command follows your **Continue my last session
-  in this folder** setting.
+- **Mac App Store.** The first time you click a tool on Home, the card asks you to install the app's
+  small helper once: click **Set up…**, then **Install** in the window that opens (it is already in the
+  right folder). From then on, clicks start the tool in your chosen terminal, as above. If the helper
+  cannot be set up, **Copy command instead** copies the command and opens the folder in Terminal; paste
+  it with **⌘V** and press **Enter**.
 
 
 ## Version 1.6.0

@@ -760,12 +760,30 @@ CATALOG = {
     "Choose a folder…": "Ordner auswählen…",
     "Choose the folder using “Choose…” so macOS grants access to it.":
         "Wähle den Ordner über „Auswählen…“, damit macOS den Zugriff darauf erlaubt.",
-    "Click a tool to copy the terminal command for {term}.":
-        "Klicke auf ein Tool, um den Terminalbefehl für {term} zu kopieren.",
+    "To start AI tools in your terminal, Blackboard Sync needs its helper in this folder. Click Install without changing the folder.":
+        "Damit KI-Tools in deinem Terminal starten, braucht Blackboard Sync sein Hilfsprogramm in diesem Ordner. Klicke auf „Installieren“, ohne den Ordner zu wechseln.",
+    "Install":
+        "Installieren",
+    "The helper did not answer.":
+        "Das Hilfsprogramm hat nicht geantwortet.",
+    "The helper must go in the folder the window opened at. Click Set up and then Install without changing the folder.":
+        "Das Hilfsprogramm muss in den Ordner, in dem sich das Fenster geöffnet hat. Klicke auf „Einrichten“ und dann auf „Installieren“, ohne den Ordner zu wechseln.",
+    "Could not install the helper: {error}":
+        "Das Hilfsprogramm konnte nicht installiert werden: {error}",
+    "The helper is not installed.":
+        "Das Hilfsprogramm ist nicht installiert.",
+    "Could not find the folder for the helper.":
+        "Der Ordner für das Hilfsprogramm wurde nicht gefunden.",
+    "Set up…":
+        "Einrichten …",
+    "Copy command instead":
+        "Stattdessen Befehl kopieren",
+    "To start {name} in your terminal, Blackboard Sync needs its helper, once. Click Set up, then Install in the window that opens.":
+        "Damit {name} in deinem Terminal startet, braucht Blackboard Sync einmalig sein Hilfsprogramm. Klicke auf „Einrichten“ und dann im geöffneten Fenster auf „Installieren“.",
+    "The first time you click a tool on Home, the app asks you to install its small helper, which opens the terminal for it.":
+        "Wenn du auf der Startseite zum ersten Mal auf ein Tool klickst, bittet dich die App, ihr kleines Hilfsprogramm zu installieren, das das Terminal dafür öffnet.",
     "Command copied. Paste it in your terminal and press Enter.":
         "Befehl kopiert. Füge ihn im Terminal ein und drücke die Eingabetaste.",
-    "Copy command for {name}": "Befehl für {name} kopieren",
-    "Copy {name} command for {term}": "{name}-Befehl für {term} kopieren",
     "Could not copy the command.": "Der Befehl konnte nicht kopiert werden.",
     # Gemini Notebook through Safari (Mac App Store build)
     "Opening Gemini Notebook in Safari…": "Gemini Notebook wird in Safari geöffnet …",

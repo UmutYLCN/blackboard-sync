@@ -767,7 +767,7 @@ def test_reduce_motion_shows_the_still_illustration(tmp_path, monkeypatch):
         window.window.close()
 
 
-def test_a_note_shows_in_the_status_card_and_settings_offers_sign_in(tmp_path):
+def test_a_note_shows_in_the_status_card_and_the_profile_icon_offers_sign_in(tmp_path):
     from blackboard_sync.menubar.main_window_model import main_status
     from blackboard_sync.menubar.model import RunOutcome
 
@@ -784,19 +784,193 @@ def test_a_note_shows_in_the_status_card_and_settings_offers_sign_in(tmp_path):
         model.session, model.session_expired = None, True
         window.update_status(main_status(model, NOW))
         assert str(window.home_action.title()) == 'Sign in' and not window.home_action.isHidden()
-        assert window.status.form.account_title == 'Sign in'  # what Settings > Account offers
+        assert str(window.account_button.title()) == 'Sign in'  # what the profile icon's popover offers
         assert str(window.avatar_text.stringValue()) == '!'
     finally:
         window.window.close()
 
 
-def test_the_avatar_is_only_a_badge_without_a_dropdown(tmp_path):
-    """Settings (the gear) has the account row with Sign in / Sign out; the avatar opens nothing."""
+class FakePopover:
+    """Stands in for the NSPopover, which only a window on screen can show."""
+
+    def __init__(self, real):
+        self.real, self.shown, self.anchors = real, False, []
+
+    def isShown(self):
+        return self.shown
+
+    def showRelativeToRect_ofView_preferredEdge_(self, rect, view, edge):
+        self.shown = True
+        self.anchors.append((view, edge))
+
+    def close(self):
+        self.shown = False
+
+    def contentViewController(self):
+        return self.real.contentViewController()
+
+    def setContentSize_(self, size):
+        self.real.setContentSize_(size)
+
+
+def popover_texts(window):
+    return [str(view.stringValue()) for view in (window.account_label, window.account_school) if not view.isHidden()]
+
+
+def test_the_profile_icon_opens_a_popover_with_the_name_school_and_sign_out(tmp_path):
+    from AppKit import NSPopoverBehaviorTransient
+    from Foundation import NSMaxYEdge
+    from blackboard_sync.menubar.main_window_model import ACTIVITY, OVERVIEW, main_status
+
+    actions = []
+    window, model, _ = make_window(tmp_path, on_action=actions.append)
+    try:
+        signed_in(model)
+        model.session['base_url'] = 'https://blackboard.istun.edu.tr'
+        window.update_status(main_status(model, NOW))
+        assert window.account_popover.behavior() == NSPopoverBehaviorTransient
+        window.account_popover = popover = FakePopover(window.account_popover)
+
+        # A real button over the icon: clickable, reachable from the keyboard and named for VoiceOver.
+        button = window.avatar_button
+        assert button.superview() == window.avatar.contentView() and button.acceptsFirstResponder()
+        assert str(button.accessibilityLabel()) == 'Account'
+        assert str(button.accessibilityHelp()) == str(button.toolTip()) == 'Ada Student'
+        assert str(button.action()) == 'avatar:' and button.isFlipped()
+
+        window.target.avatar_(None)
+        assert popover.shown and popover.anchors == [(button, NSMaxYEdge)]
+        school = str(window.account_school.stringValue())
+        assert popover_texts(window) == ['Ada Student', school] and school != 'blackboard.istun.edu.tr' and school
+        assert str(window.account_button.title()) == 'Sign out' and window.account_button.isEnabled()
+        view = popover.contentViewController().view()
+        assert window.account_button.superview() == view
+        frame = window.account_button.frame()
+        assert frame.origin.y + frame.size.height <= view.frame().size.height
+        assert (window.account_school.frame().origin.y + window.account_school.frame().size.height
+                <= frame.origin.y)
+
+        window.target.avatar_(None)  # the icon again closes it
+        assert not popover.shown
+        window.target.avatar_(None)
+        window.target.account_(None)  # Sign out: the popover closes and the existing flow runs
+        assert not popover.shown and actions == ['logout']
+
+        window.target.avatar_(None)
+        window.select(ACTIVITY)  # another section closes it
+        assert not popover.shown
+        window.select(OVERVIEW)
+
+        window.target.avatar_(None)
+        model.begin('sync')  # the job slot is taken: sign out waits, also while the popover is open
+        window.update_status(main_status(model, NOW))
+        assert popover.shown and not window.account_button.isEnabled()
+        model.busy = None
+    finally:
+        window.window.close()
+
+
+def test_the_profile_popover_signs_in_when_nobody_is_signed_in(tmp_path):
+    from blackboard_sync.menubar.main_window_model import ACTIVITY, GENERAL, main_status
+
+    submitted, error = [], [None]
+
+    def submit(values, login):
+        submitted.append(login)
+        return error[0]
+
+    window, model, _ = make_window(tmp_path, on_submit=submit)
+    try:
+        model.session, model.session_expired = None, True
+        window.update_status(main_status(model, NOW))
+        assert popover_texts(window) == ['Your session expired; sign in again.']
+        assert str(window.account_button.title()) == 'Sign in' and window.account_button.isEnabled()
+        window.select(ACTIVITY)
+        window.target.account_(None)  # saves the form, then signs in
+        assert submitted == [True] and window.section == ACTIVITY
+        error[0] = ('Enter a school address.', 'base_url')
+        window.target.account_(None)
+        assert window.section == GENERAL and str(window.error_label.stringValue()) == 'Enter a school address.'
+    finally:
+        window.window.close()
+
+
+def test_arabic_mirrors_the_calendar_row_and_the_profile_popover(tmp_path, monkeypatch):
+    from AppKit import NSTextAlignmentRight
+    from blackboard_sync.gcal import CalendarStatus
+    from blackboard_sync.menubar import main_window
+    from blackboard_sync.menubar.main_window_model import GENERAL, main_status
+
+    monkeypatch.setattr(main_window, 'RIGHT_TO_LEFT', True)
     window, model, _ = make_window(tmp_path)
     try:
-        assert not hasattr(window, 'show_account_menu') and not hasattr(window, 'avatar_button')
-        assert not hasattr(type(window.target), 'accountMenu_')
-        assert window.avatar in window.topbar and window.gear_button in window.topbar
+        signed_in(model)
+        window.select(GENERAL)
+        for calendar in (CalendarStatus(), CalendarStatus(True), CalendarStatus(True), CalendarStatus()):
+            model.calendar = calendar
+            window.update_status(main_status(model, NOW))
+            row, buttons = calendar_frames(window)
+            frames = [button.frame() for button in buttons]
+            assert min(frame.origin.x for frame in frames) == main_window.SETTINGS_PAD  # now at the left edge
+            title = row.title.frame()
+            assert title.origin.x + title.size.width == main_window.INNER - main_window.SETTINGS_PAD
+            assert max(frame.origin.x + frame.size.width for frame in frames) < title.origin.x
+            assert row.title.alignment() == row.detail.alignment() == NSTextAlignmentRight
+            assert window.account_label.alignment() == window.account_school.alignment() == NSTextAlignmentRight
+        # The profile icon moves to the top left.
+        assert window.avatar.frame().origin.x < window.gear_button.frame().origin.x
+    finally:
+        window.window.close()
+
+
+def calendar_frames(window):
+    row = window.settings_rows['google_calendar']
+    buttons = [window.settings_rows[key].control
+               for key in ('google_calendar', 'google_calendar_sync', 'google_calendar_disconnect')]
+    return row, [button for button in buttons if not button.isHidden()]
+
+
+@pytest.mark.parametrize('language', ['en', 'tr', 'es', 'fr', 'de', 'ar'])
+def test_the_google_calendar_card_is_one_row_with_the_buttons_at_the_right(tmp_path, monkeypatch, language):
+    from blackboard_sync import i18n
+    from blackboard_sync.gcal import CalendarStatus
+    from blackboard_sync.menubar.main_window import CALENDAR_ROW, INNER, SETTINGS_PAD
+    from blackboard_sync.menubar.main_window_model import GENERAL, main_status
+
+    monkeypatch.setattr(i18n, '_language', language)
+    window, model, _ = make_window(tmp_path)
+    try:
+        window.select(GENERAL)
+        synced = '2026-10-18T10:00:00+00:00'
+        states = (  # (calendar, busy, the buttons shown)
+            (CalendarStatus(), None, 1),
+            (CalendarStatus(), 'connect', 1),
+            (CalendarStatus(True, last_sync=synced), None, 2),
+            (CalendarStatus(True, last_sync=synced), 'sync', 2),
+            (CalendarStatus(True, last_error='A long explanation of what went wrong. ' * 8), None, 2),
+            (CalendarStatus(False, needs_reconnect=True), None, 1),
+        )
+        for calendar, busy, count in states:
+            model.calendar, model.calendar_busy = calendar, busy
+            window.update_status(main_status(model, NOW))
+            row, buttons = calendar_frames(window)
+            card = row.title.superview()
+            assert card.frame().size.height == CALENDAR_ROW
+            assert len(buttons) == count
+            frames = [button.frame() for button in buttons]
+            assert round(frames[-1].origin.x + frames[-1].size.width) == INNER - SETTINGS_PAD
+            for frame in frames:  # on the same row, vertically centered
+                assert frame.origin.y + frame.size.height / 2 == CALENDAR_ROW / 2
+            for left, right in zip(frames, frames[1:]):
+                assert left.origin.x + left.size.width < right.origin.x
+            title, detail = row.title.frame(), row.detail.frame()
+            assert title.origin.x == SETTINGS_PAD and title.size.width >= 220
+            assert title.origin.x + title.size.width < frames[0].origin.x
+            assert detail.origin.x + detail.size.width < frames[0].origin.x
+            assert 0 <= title.origin.y and detail.origin.y + detail.size.height <= CALENDAR_ROW
+            top, bottom = title.origin.y, CALENDAR_ROW - (detail.origin.y + detail.size.height)
+            if not row.detail.isHidden():
+                assert abs(top - bottom) <= 1  # no gap under the text
     finally:
         window.window.close()
 
@@ -1045,18 +1219,18 @@ def test_settings_page_is_sections_of_rows(tmp_path):
         assert isinstance(window.interval_popup, NSPopUpButton) and isinstance(window.language_popup, NSPopUpButton)
         assert isinstance(window.terminal_popup, NSPopUpButton)
         assert isinstance(window.url_field, NSTextField) and isinstance(window.dest_field, NSTextField)
-        assert str(window.account_label.stringValue()) == 'Signed in as Ada Student'
-        assert str(window.account_button.title()) == 'Sign out' and str(window.version_label.stringValue()).startswith('Version ')
+        assert 'account' not in window.settings_rows  # signing out is in the profile icon's popover
+        assert not any(text.startswith('Signed in as') or text == 'Sign out' for _, text in texts)
+        assert str(window.version_label.stringValue()).startswith('Version ')
 
         # Every row: the control at the card's right edge, clear of the row's text.
         edge = INNER - SETTINGS_PAD
-        for key in ('base_url', 'account', 'interval', 'autostart', 'language',
+        for key in ('base_url', 'interval', 'autostart', 'language',
                     'ai_terminal', 'ai_resume', 'check_updates', 'update', 'uninstall'):
             row = window.settings_rows[key]
             frame = row.control.frame()
             assert round(frame.origin.x + frame.size.width) == edge, key
-            if key != 'account':  # its title is the live "Signed in as …"
-                assert row.title.frame().origin.x + row.title.frame().size.width <= frame.origin.x, key
+            assert row.title.frame().origin.x + row.title.frame().size.width <= frame.origin.x, key
         # The folder row has its Choose… button at the edge and the field before it.
         field = window.dest_field.frame()
         choose = next(v for v in window.dest_field.superview().subviews()
@@ -1069,7 +1243,7 @@ def test_settings_page_is_sections_of_rows(tmp_path):
             return sum(1 for v in card.subviews() if hasattr(v, 'boxType') and v.boxType() == NSBoxSeparator)
         cards = {key: window.settings_rows[key].control.superview()
                  for key in ('base_url', 'interval', 'ai_terminal', 'dest')}
-        assert lines(cards['base_url']) == 1 and lines(cards['interval']) == 3 and lines(cards['ai_terminal']) == 1
+        assert lines(cards['base_url']) == 0 and lines(cards['interval']) == 3 and lines(cards['ai_terminal']) == 1
         assert lines(cards['dest']) == 0
 
         # Accessibility: controls are named after their rows.
@@ -1123,7 +1297,7 @@ def test_settings_rows_follow_the_app_state(tmp_path):
     try:
         window.select(GENERAL)
         window.update_status(main_status(model, NOW))
-        assert str(window.account_button.title()) == 'Sign in'
+        assert str(window.account_button.title()) == 'Sign in'  # in the profile icon's popover
         signed_in(model)
         window.update_status(main_status(model, NOW))
         assert str(window.account_button.title()) == 'Sign out' and window.account_button.isEnabled()
@@ -1563,16 +1737,43 @@ def test_menubar_app_wires_ai_card_actions_and_menu_item(menu_app, monkeypatch, 
     assert not any('Gemini CLI' in str(title) for title in menu_app.menu.keys())
 
 
-def test_mas_ai_card_click_copies_then_opens_the_folder(menu_app, monkeypatch):
-    from blackboard_sync import ai_launcher
-    from blackboard_sync.menubar import app, jobs
-    from blackboard_sync.menubar.main_window_model import AI_COPIED, OVERVIEW
+def test_mas_ai_card_click_sets_up_the_helper_then_starts_the_tool(menu_app, monkeypatch):
+    from dataclasses import replace
+    from pathlib import Path
+
+    from blackboard_sync import ai_launcher, mas_ai_helper
+    from blackboard_sync.menubar import app
+    from blackboard_sync.menubar.main_window_model import AI_COPIED, AI_COPY_ACTION, AI_HELPER_ACTION, AI_SETUP, OVERVIEW
 
     monkeypatch.setenv("BBSYNC_DISTRIBUTION", "mas")
     # Run Home's MAS detection without reusing the cache from other app instances.
     monkeypatch.setattr(ai_launcher, "DETECTOR", ai_launcher.Detector())
-    monkeypatch.setattr(ai_launcher, "TERMINAL_DETECTOR", ai_launcher.Detector(dict))
+    # The terminals Launch Services knows: faked under the detector, which ``launch`` binds as a default.
+    monkeypatch.setattr(mas_ai_helper, "detect_terminals",
+                        lambda: {"terminal": Path("/T.app"), "iterm2": Path("/I.app"), "kitty": None})
+    monkeypatch.setattr(ai_launcher, "TERMINAL_DETECTOR", ai_launcher.Detector(ai_launcher.detect_terminals))
     seen = []
+
+    class FakeHelper:
+        ready = False
+
+        def state(self):
+            return mas_ai_helper.State.READY if self.ready else mas_ai_helper.State.MISSING
+
+        def run(self, *args, timeout=None):
+            seen.append(args[:2])
+            return mas_ai_helper.parse_run("tool codex /bin/codex\nbbsync-ai listed" if args[0] == "tools"
+                                           else "bbsync-ai opened")
+
+    helper = FakeHelper()
+    monkeypatch.setattr(mas_ai_helper, "HELPER", helper)
+
+    def install():
+        seen.append("panel")
+        helper.ready = True
+        return ""
+
+    monkeypatch.setattr(mas_ai_helper, "choose_and_install", install)
 
     class ImmediateThread:
         def __init__(self, target, daemon=None):
@@ -1585,24 +1786,27 @@ def test_mas_ai_card_click_copies_then_opens_the_folder(menu_app, monkeypatch):
     monkeypatch.setattr("PyObjCTools.AppHelper.callAfter", lambda fn, *args: fn(*args))
     term = menu_app.model.root
     term.mkdir(parents=True)
-
-    def launch(key, resume, config, terminal):
-        return ai_launcher.launch(key, resume, config, terminal=terminal, copy_fn=copy)
-
-    def copy(command):
-        seen.append(("copy", command))
-        return True
-
-    def open_folder(folder, terminal):
-        seen.append(("open", folder, terminal))
-        assert menu_app.windows[0].statuses[-1].ai.kind == AI_COPIED
-
-    monkeypatch.setattr(jobs, "run_ai_launch_guarded", launch)
-    monkeypatch.setattr(ai_launcher, "open_mas_terminal", open_folder)
+    menu_app.settings = replace(menu_app.settings, ai_terminal="iterm2")
     menu_app.show_window(OVERVIEW)
     window = menu_app.windows[0]
-    assert "codex" in {button.key for button in window.statuses[-1].ai.tools}
-    window.handlers["on_action"]("ai_open:codex")
+    assert "claude" in {button.key for button in window.statuses[-1].ai.tools}  # offered before the setup
 
-    command = ai_launcher.copy_command_text(term, ai_launcher.TOOLS["codex"], resume=True)
-    assert seen == [("copy", command), ("open", term, menu_app.settings.ai_terminal)]
+    window.handlers["on_action"]("ai_open:claude")
+    card = window.statuses[-1].ai
+    assert card.kind == AI_SETUP and card.action == AI_HELPER_ACTION and seen == []
+
+    window.handlers["on_action"](AI_HELPER_ACTION)
+    assert seen == ["panel", ("open", "iterm2"), ("tools",)]
+    assert menu_app.settings.ai_cli == "claude"
+    assert {button.key for button in window.statuses[-1].ai.tools} == {"codex"}  # what the helper found
+
+    # The last resort: copy the command, then open the folder in the terminal.
+    opened = []
+    monkeypatch.setattr(ai_launcher, "copy_to_clipboard", lambda text: opened.append(("copy", text)) or True)
+    monkeypatch.setattr(ai_launcher, "open_mas_terminal", lambda folder, terminal: opened.append(("open", folder,
+                                                                                               terminal)))
+    menu_app.model.ai_result = ai_launcher.LaunchResult(ai_launcher.Failure.HELPER_MISSING, ai_launcher.TOOLS["codex"])
+    window.handlers["on_action"](AI_COPY_ACTION)
+    command = ai_launcher.copy_command_text(term, ai_launcher.TOOLS["codex"], resume=menu_app.settings.ai_resume)
+    assert opened == [("copy", command), ("open", term, "iterm2")]
+    assert window.statuses[-1].ai.kind == AI_COPIED

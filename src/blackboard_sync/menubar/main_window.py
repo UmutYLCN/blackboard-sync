@@ -55,6 +55,8 @@ from AppKit import (
     NSNoTitle,
     NSOpenPanel,
     NSParagraphStyleAttributeName,
+    NSPopover,
+    NSPopoverBehaviorTransient,
     NSPopUpButton,
     NSProgressIndicator,
     NSProgressIndicatorStyleBar,
@@ -66,6 +68,7 @@ from AppKit import (
     NSTextAlignmentRight,
     NSTextField,
     NSView,
+    NSViewController,
     NSViewHeightSizable,
     NSViewMinYMargin,
     NSViewWidthSizable,
@@ -79,13 +82,14 @@ from AppKit import (
     NSWindowStyleMaskTitled,
     NSWorkspace,
 )
-from Foundation import NSURL, NSMakeRect, NSObject, NSTimer, NSRunLoop, NSRunLoopCommonModes
+from Foundation import NSURL, NSMakeRect, NSMaxYEdge, NSObject, NSTimer, NSRunLoop, NSRunLoopCommonModes
 
 from blackboard_sync import ai_launcher, courses, deadlines, licensing, schools, term_confirm
 from blackboard_sync.menubar.main_window_model import (
     ACTIVITY,
     AI_ATTENTION,
     AI_COPIED,
+    AI_SETUP,
     AI_LAUNCHING,
     AI_OFF,
     AI_OPEN_PREFIX,
@@ -166,6 +170,7 @@ from blackboard_sync.menubar.settings_form import (
     T_DEST_LABEL,
     T_DEST_ROOT_NOTE,
     T_SAVE,
+    T_SECTION_ACCOUNT,
     T_URL_LABEL,
     T_URL_PLACEHOLDER,
     FormValues,
@@ -214,7 +219,6 @@ SECTION_GAP = 26
 CONTROL_GAP = 16  # between a row's text and its control
 FIELD_WIDTH, FIELD_WITH_BUTTON = 300, 230
 POPUP_WIDTH = {"interval": 190, "language": 160, "ai_terminal": 190}
-AVATAR = 34  # the sidebar's account card
 SCENE_HEIGHT = 84  # the small illustration in Home's status card while a sync runs
 UPDATE_BANNER_HEIGHT = 86
 # Home: the left column holds the status card and the last files, the right one notifications and due dates.
@@ -232,9 +236,12 @@ AI_TOOL_SIZE, AI_LOGO_SIZE = 44, 24  # the AI card's square buttons and the logo
 HOME_ROW = 54  # a notification or due-date row on Home
 CTRL = 36  # the round buttons at the top right
 CTRL_Y = 20
-# Buttons whose title changes with the app's state ("Giriş yap" / "Hesaptan
-# çıkış yap") keep one width so the row does not jump.
+# A button whose title changes with the app's state ("Check now" / "Update to …")
+# keeps one width so the row does not jump.
 ACTION_WIDTH = 160
+ACCOUNT_POPOVER_WIDTH = 260  # the profile icon's popover
+ACCOUNT_POPOVER_PAD = 16
+CALENDAR_ROW = 64  # the Google Calendar card: one row, with room for a second line of detail
 NAV_SYMBOLS = {OVERVIEW: "house", ACTIVITY: "arrow.triangle.2.circlepath", ANNOUNCEMENTS: "megaphone",
                COURSES: "books.vertical", CALENDAR: "calendar"}
 # The logo beside the name, without the app icon's background; the frozen app carries it in its bundle.
@@ -255,6 +262,7 @@ AI_SYMBOLS = {
     AI_LAUNCHING: ("terminal.fill", "controlAccentColor"),
     AI_ATTENTION: ("exclamationmark.triangle", "systemOrangeColor"),
     AI_COPIED: ("checkmark.circle.fill", "systemGreenColor"),
+    AI_SETUP: ("wrench.and.screwdriver", "controlAccentColor"),
 }
 
 # Text fields get Cmd+V and friends from the main menu; while it is not there
@@ -383,6 +391,16 @@ def _logo_button(key: str, target, tag: int):
         image.setTemplate_(True)
         button.setContentTintColor_(NSColor.textColor())
     return button
+
+
+class _AvatarButton(NSButton):
+    """The click and keyboard target over the profile icon; the icon itself is drawn under it."""
+
+    def drawFocusRingMask(self):
+        NSBezierPath.bezierPathWithOvalInRect_(self.bounds()).fill()
+
+    def focusRingMaskBounds(self):
+        return self.bounds()
 
 
 class _EditableWindow(NSWindow):
@@ -544,8 +562,11 @@ class _Target(NSObject):
         if 0 <= index < len(rows):
             self.owner.on_open_announcement(rows[index])
 
+    def avatar_(self, _sender):
+        self.owner.toggle_account_popover()
+
     def account_(self, _sender):
-        self.owner.account_pressed()
+        self.owner.account_popover_pressed()
 
     def changed_(self, sender):
         self.owner.changed(sender)
@@ -698,7 +719,6 @@ class _SettingsRow:
 # Which attributes of the window hold a row's control, its title and its description.
 ROW_ATTRIBUTES = {
     "base_url": ("url_field", None, None),
-    "account": ("account_button", "account_label", None),
     "google_calendar": (None, None, None),
     "google_calendar_sync": (None, None, None),
     "google_calendar_disconnect": (None, None, None),
@@ -718,12 +738,11 @@ ROW_ATTRIBUTES = {
 }
 # A button of a row that acts at once, and the buttons whose title changes keep one width.
 ROW_ACTIONS = {"google_calendar": "googleCalendar:", "google_calendar_sync": "googleCalendarSync:",
-               "google_calendar_disconnect": "googleCalendarDisconnect:", "account": "account:", "update": "update:", "uninstall": "uninstall:",
+               "google_calendar_disconnect": "googleCalendarDisconnect:", "update": "update:", "uninstall": "uninstall:",
                "notebooklm_disconnect": "notebooklmDisconnect:", "notebooklm_status": "notebooklmStatus:"}
-ROW_BUTTON_WIDTH = {"google_calendar": 210, "account": ACTION_WIDTH, "update": ACTION_WIDTH,
-                    "notebooklm_status": ACTION_WIDTH}
+ROW_BUTTON_WIDTH = {"update": ACTION_WIDTH, "notebooklm_status": ACTION_WIDTH}
 # Rows whose description changes while the app runs keep room for two lines.
-LIVE_DETAIL_LINES = {"google_calendar": 3, "ai_terminal": 2}
+LIVE_DETAIL_LINES = {"ai_terminal": 2}
 
 
 def _pill(frame, color):
@@ -1016,11 +1035,20 @@ class MainWindow:
         """Duraklat / Devam et, Ayarlar and the account: round buttons at the right of every page's title."""
         self.topbar = []
         x = WIDTH - PAD - CTRL
-        # The account (initials) only shows who is signed in; Ayarlar has Sign in / Sign out.
+        # The account (initials) opens a popover: who is signed in, with Sign in / Sign out.
         self.avatar = _pill(NSMakeRect(x, CTRL_Y, CTRL, CTRL), NSColor.controlAccentColor().colorWithAlphaComponent_(0.18))
         self.avatar_text = _centered("", NSMakeRect(0, 0, CTRL, CTRL), 13, bold=True)
+        self.avatar_text.cell().setAccessibilityElement_(False)  # the button over it speaks for the icon
         self.avatar.contentView().addSubview_(self.avatar_text)
+        self.avatar_button = _AvatarButton.alloc().initWithFrame_(NSMakeRect(0, 0, CTRL, CTRL))
+        self.avatar_button.setTitle_("")
+        self.avatar_button.setBordered_(False)
+        self.avatar_button.setTarget_(self.target)
+        self.avatar_button.setAction_("avatar:")
+        self.avatar_button.setAccessibilityLabel_(T_SECTION_ACCOUNT)
+        self.avatar.contentView().addSubview_(self.avatar_button)
         root.addSubview_(self.avatar)
+        self._build_account_popover()
         x -= CTRL + 8
         self.gear_button = self._round_button("gearshape", "gear:", x)
         self.gear_button.setToolTip_(T_NAV_GENERAL)
@@ -1049,6 +1077,67 @@ class MainWindow:
         button.setContentTintColor_(NSColor.secondaryLabelColor())
         button.setFrame_(NSMakeRect(x, CTRL_Y, CTRL, CTRL))
         return button
+
+    def _build_account_popover(self) -> None:
+        width = ACCOUNT_POPOVER_WIDTH - 2 * ACCOUNT_POPOVER_PAD
+        view = _FlippedView.alloc().initWithFrame_(NSMakeRect(0, 0, ACCOUNT_POPOVER_WIDTH, 100))
+        self.account_label, _ = _wrapping(" ", width, 13, bold=True)
+        self.account_school, _ = _wrapping(" ", width, _small(), secondary=True)
+        self.account_button = NSButton.buttonWithTitle_target_action_("", self.target, "account:")
+        for child in (self.account_label, self.account_school, self.account_button):
+            view.addSubview_(child)
+        controller = NSViewController.alloc().init()
+        controller.setView_(view)
+        self.account_popover = NSPopover.alloc().init()
+        self.account_popover.setBehavior_(NSPopoverBehaviorTransient)  # a click elsewhere or Escape closes it
+        self.account_popover.setContentViewController_(controller)
+
+    def _draw_account_popover(self) -> None:
+        """Who is signed in and at which school; otherwise why not, with Sign in."""
+        status = self.status
+        signed_in = status.form.account_action == "logout"
+        width = ACCOUNT_POPOVER_WIDTH - 2 * ACCOUNT_POPOVER_PAD
+        y = ACCOUNT_POPOVER_PAD
+        lines = ((self.account_label, status.account.title if signed_in else status.form.account),
+                 (self.account_school, status.account.school if signed_in else ""))
+        for field, text in lines:
+            field.setStringValue_(text)
+            field.setHidden_(not text)
+            if text:
+                height = field.fittingSize().height
+                field.setFrame_(NSMakeRect(ACCOUNT_POPOVER_PAD, y, width, height))
+                y += height + 4
+        self.account_label.setTextColor_(NSColor.systemOrangeColor() if status.form.account_warning
+                                         else NSColor.labelColor())
+        self.account_button.setTitle_(status.form.account_title)
+        self.account_button.setEnabled_(status.form.account_enabled)
+        y += 8
+        self.account_button.setFrame_(NSMakeRect(ACCOUNT_POPOVER_PAD, y, width, BUTTON_HEIGHT))
+        height = y + BUTTON_HEIGHT + ACCOUNT_POPOVER_PAD - 4
+        view = self.account_popover.contentViewController().view()
+        view.setFrameSize_((ACCOUNT_POPOVER_WIDTH, height))
+        self.account_popover.setContentSize_((ACCOUNT_POPOVER_WIDTH, height))
+        if RIGHT_TO_LEFT:  # the popover is its own window, outside the mirrored one
+            rtl_layout.mirror(view)
+
+    def toggle_account_popover(self) -> None:
+        if self.account_popover.isShown():
+            self.account_popover.close()
+            return
+        self._draw_account_popover()
+        self.account_popover.showRelativeToRect_ofView_preferredEdge_(
+            self.avatar_button.bounds(), self.avatar_button, NSMaxYEdge)  # under the (flipped) button
+        window = self.account_popover.contentViewController().view().window()
+        if window is not None:  # the keyboard starts on the button
+            window.makeFirstResponder_(self.account_button)
+
+    @_mirrored
+    def account_popover_pressed(self) -> None:
+        """The popover's Sign in / Sign out: close it first, so it is not over what comes next."""
+        self.account_popover.close()
+        self.account_pressed()
+        if self.error and self.state.section != GENERAL:
+            self.select(GENERAL)  # what stopped the sign-in is shown under Settings
 
     def _header(self, page, title: str):
         label = _label(title, 22, bold=True)
@@ -1814,7 +1903,7 @@ class MainWindow:
         self.settings_rows = {}
         mas = licensing.is_mas()
         y = 8
-        for section in settings_sections(notebooklm=True, auto_relogin=True, mas=mas):
+        for section in settings_sections(notebooklm=True, auto_relogin=True, mas=mas, account_row=False):
             y = self._build_section(view, section, y)
         if mas:
             self.dest_field.setEditable_(False)
@@ -1877,39 +1966,32 @@ class MainWindow:
         return y + SECTION_GAP
 
     def _build_google_calendar(self, content, section) -> float:
-        """A compact card shared by connected, disconnected and reconnect states.
+        """One row shared by the connected, disconnected and reconnect states.
 
-        The action group wraps at native button boundaries on smaller widths;
-        status is text, never a disabled button duplicating the heading.
+        The status is text on the left; only the actions that apply now sit at the right.
+        ``_update_google_calendar`` places both, since they change while the app runs.
         """
-        width = INNER - 2 * SETTINGS_PAD
-        title = _label("", 13, bold=True)
-        title.setFrame_(NSMakeRect(SETTINGS_PAD, 16, width, 20))
-        detail, _ = _wrapping(" ", width, _small(), secondary=True)
-        detail.setFrame_(NSMakeRect(SETTINGS_PAD, 40, width, 42))
+        title = _label("", 13)
+        detail, self._calendar_line = _wrapping(" ", INNER, _small(), secondary=True)
+        detail.setMaximumNumberOfLines_(2)
+        detail.cell().setTruncatesLastVisibleLine_(True)  # a long error is whole in the tooltip
         content.addSubview_(title)
         content.addSubview_(detail)
-        self._google_calendar_content = content
         for row in section.rows:
             button = self._row_control(row)
             button.setHidden_(True)
             content.addSubview_(button)
             self.settings_rows[row.key] = _SettingsRow(title, detail, button)
-        return 144
+        return CALENDAR_ROW
 
     def _update_google_calendar(self, form) -> None:
         state = calendar_presentation(form.calendar, form.calendar_busy, form.calendar_paused,
                                       form.calendar_notice)
-        row = self.settings_rows["google_calendar"]
-        row.title.setStringValue_(state.title)
-        row.title.setTextColor_(NSColor.systemOrangeColor() if state.warning else NSColor.labelColor())
-        row.detail.setStringValue_(state.detail)
-        row.detail.setToolTip_(state.detail or None)
         actions = (("google_calendar", state.show_connect, state.button, state.enabled),
                    ("google_calendar_sync", state.show_sync, state.sync_button, state.sync_enabled),
                    ("google_calendar_disconnect", state.show_disconnect, tr("Disconnect"), state.disconnect_enabled))
-        x, y = SETTINGS_PAD, 94
-        for key, visible, text, enabled in actions:
+        x = INNER - SETTINGS_PAD
+        for key, visible, text, enabled in reversed(actions):  # from the right edge
             button = self.settings_rows[key].control
             button.setHidden_(not visible)
             button.setEnabled_(enabled)
@@ -1917,11 +1999,23 @@ class MainWindow:
                 continue
             button.setTitle_(text)
             button.setAccessibilityLabel_(text)
-            width = max(button.fittingSize().width + 20, 90)
-            if x > SETTINGS_PAD and x + width > INNER - SETTINGS_PAD:
-                x, y = SETTINGS_PAD, y + BUTTON_HEIGHT + 6
-            button.setFrame_(NSMakeRect(x, y, width, BUTTON_HEIGHT))
-            x += width + 8
+            width = max(button.fittingSize().width + 24, 90)
+            x -= width
+            button.setFrame_(NSMakeRect(x, (CALENDAR_ROW - BUTTON_HEIGHT) / 2, width, BUTTON_HEIGHT))
+            x -= 8
+        width = x + 8 - CONTROL_GAP - SETTINGS_PAD
+        row = self.settings_rows["google_calendar"]
+        row.title.setStringValue_(state.title)
+        row.title.setToolTip_(state.title)
+        row.title.setTextColor_(NSColor.systemOrangeColor() if state.warning else NSColor.labelColor())
+        row.detail.setStringValue_(state.detail)
+        row.detail.setToolTip_(state.detail or None)
+        row.detail.setHidden_(not state.detail)
+        row.detail.setPreferredMaxLayoutWidth_(width)
+        detail_height = min(row.detail.fittingSize().height, 2 * self._calendar_line) if state.detail else 0
+        top = (CALENDAR_ROW - 18 - (2 + detail_height if state.detail else 0)) / 2
+        row.title.setFrame_(NSMakeRect(SETTINGS_PAD, top, width, 18))
+        row.detail.setFrame_(NSMakeRect(SETTINGS_PAD, top + 20, width, detail_height))
 
     def _settings_row(self, content, row, y: float, width: float) -> float:
         """One row at ``y`` in the card's content; returns its height.
@@ -2179,6 +2273,7 @@ class MainWindow:
     @_mirrored
     def _show_section(self) -> None:
         self.school_picker.hide()
+        self.account_popover.close()
         section = self.state.section
         visible = OVERVIEW if (section == OVERVIEW and self.status.update_required is not None) else (
             "start" if section == OVERVIEW and self.status.first_run else section
@@ -2374,8 +2469,11 @@ class MainWindow:
         self.avatar_text.setStringValue_(card.initials)
         self.avatar.setFillColor_((NSColor.systemOrangeColor() if card.warning else NSColor.controlAccentColor())
                                   .colorWithAlphaComponent_(0.18))
-        self.avatar.setToolTip_(card.title)
-        self.avatar_text.setAccessibilityLabel_(card.title)
+        self.avatar_button.setToolTip_(card.title)
+        self.avatar_button.setAccessibilityHelp_(card.title)
+        if not status.shows_account:
+            self.account_popover.close()
+        self._draw_account_popover()
         # Genel
         form = status.form
         self._refresh_terminal_popup(form)
@@ -2673,6 +2771,7 @@ class MainWindow:
     def closed(self) -> None:
         """The window went away: unsaved edits are dropped, the app keeps running."""
         self.state.closed()
+        self.account_popover.close()
         if self._recent_timer is not None:
             self._recent_timer.invalidate()
             self._recent_timer = None

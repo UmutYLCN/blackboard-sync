@@ -719,12 +719,30 @@ CATALOG = {
     "Choose a folder…": "اختر مجلدًا…",
     "Choose the folder using “Choose…” so macOS grants access to it.":
         "اختر المجلد باستخدام “اختيار…” حتى يمنح macOS إذن الوصول إليه.",
-    "Click a tool to copy the terminal command for {term}.":
-        "انقر على أداة لنسخ أمر الطرفية الخاص بـ {term}.",
+    "To start AI tools in your terminal, Blackboard Sync needs its helper in this folder. Click Install without changing the folder.":
+        "لتشغيل أدوات الذكاء الاصطناعي في الطرفية، يحتاج Blackboard Sync إلى أداته المساعدة في هذا المجلد. انقر على «تثبيت» دون تغيير المجلد.",
+    "Install":
+        "تثبيت",
+    "The helper did not answer.":
+        "لم تستجب الأداة المساعدة.",
+    "The helper must go in the folder the window opened at. Click Set up and then Install without changing the folder.":
+        "يجب وضع الأداة المساعدة في المجلد الذي فُتحت عليه النافذة. انقر على «إعداد» ثم على «تثبيت» دون تغيير المجلد.",
+    "Could not install the helper: {error}":
+        "تعذّر تثبيت الأداة المساعدة: {error}",
+    "The helper is not installed.":
+        "الأداة المساعدة غير مثبتة.",
+    "Could not find the folder for the helper.":
+        "تعذّر العثور على مجلد الأداة المساعدة.",
+    "Set up…":
+        "إعداد…",
+    "Copy command instead":
+        "نسخ الأمر بدلًا من ذلك",
+    "To start {name} in your terminal, Blackboard Sync needs its helper, once. Click Set up, then Install in the window that opens.":
+        "لتشغيل {name} في الطرفية، يحتاج Blackboard Sync إلى أداته المساعدة مرة واحدة. انقر على «إعداد» ثم على «تثبيت» في النافذة التي تُفتح.",
+    "The first time you click a tool on Home, the app asks you to install its small helper, which opens the terminal for it.":
+        "في أول مرة تنقر فيها على أداة في الصفحة الرئيسية، يطلب منك التطبيق تثبيت أداته المساعدة الصغيرة التي تفتح الطرفية لها.",
     "Command copied. Paste it in your terminal and press Enter.":
         "تم نسخ الأمر. الصقه في تطبيق الطرفية واضغط على Enter.",
-    "Copy command for {name}": "نسخ الأمر لـ {name}",
-    "Copy {name} command for {term}": "نسخ أمر {name} لـ {term}",
     "Could not copy the command.": "تعذّر نسخ الأمر.",
     # Gemini Notebook through Safari (Mac App Store build)
     "Opening Gemini Notebook in Safari…": "جارٍ فتح Gemini Notebook في Safari…",

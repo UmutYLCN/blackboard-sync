@@ -719,12 +719,30 @@ CATALOG = {
     "Choose a folder…": "Bir klasör seçin…",
     "Choose the folder using “Choose…” so macOS grants access to it.":
         "macOS'un erişim izni verebilmesi için klasörü “Seç…” düğmesiyle seçin.",
-    "Click a tool to copy the terminal command for {term}.":
-        "{term} için terminal komutunu kopyalamak üzere bir araca tıklayın.",
+    "To start AI tools in your terminal, Blackboard Sync needs its helper in this folder. Click Install without changing the folder.":
+        "AI araçlarını terminalinizde başlatmak için Blackboard Sync'in yardımcısının bu klasörde olması gerekir. Klasörü değiştirmeden Yükle'ye tıklayın.",
+    "Install":
+        "Yükle",
+    "The helper did not answer.":
+        "Yardımcı yanıt vermedi.",
+    "The helper must go in the folder the window opened at. Click Set up and then Install without changing the folder.":
+        "Yardımcı, pencerenin açıldığı klasöre yüklenmelidir. Kur'a tıklayın, ardından klasörü değiştirmeden Yükle'ye tıklayın.",
+    "Could not install the helper: {error}":
+        "Yardımcı yüklenemedi: {error}",
+    "The helper is not installed.":
+        "Yardımcı yüklü değil.",
+    "Could not find the folder for the helper.":
+        "Yardımcının klasörü bulunamadı.",
+    "Set up…":
+        "Kur…",
+    "Copy command instead":
+        "Bunun yerine komutu kopyala",
+    "To start {name} in your terminal, Blackboard Sync needs its helper, once. Click Set up, then Install in the window that opens.":
+        "{name} aracını terminalinizde başlatmak için Blackboard Sync'in yardımcısı bir kez kurulmalıdır. Kur'a, ardından açılan pencerede Yükle'ye tıklayın.",
+    "The first time you click a tool on Home, the app asks you to install its small helper, which opens the terminal for it.":
+        "Ana sayfada bir araca ilk tıkladığınızda uygulama, terminali sizin için açan küçük yardımcısını yüklemenizi ister.",
     "Command copied. Paste it in your terminal and press Enter.":
         "Komut kopyalandı. Terminale yapıştırın ve Enter’a basın.",
-    "Copy command for {name}": "{name} komutunu kopyala",
-    "Copy {name} command for {term}": "{term} için {name} komutunu kopyala",
     "Could not copy the command.": "Komut kopyalanamadı.",
     # Gemini Notebook through Safari (Mac App Store build)
     "Opening Gemini Notebook in Safari…": "Gemini Notebook Safari'de açılıyor…",
