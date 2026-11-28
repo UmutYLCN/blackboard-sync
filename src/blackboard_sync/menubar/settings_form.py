@@ -256,7 +256,7 @@ SECTIONS = {section.key: section for section in (
 )}
 
 
-MAS_HIDDEN_SECTIONS = (SECTION_AI, SECTION_DANGER)
+MAS_HIDDEN_SECTIONS = (SECTION_DANGER,)
 MAS_HIDDEN_ROWS = ("check_updates", "notebooklm_auto")  # a Safari run is only ever the student's
 MAS_ONLY_ROWS = ("notebooklm_safari",)
 
@@ -280,6 +280,9 @@ def settings_sections(appearance: bool = False, notebooklm: bool = False,
         footer = section.footer
         if not auto_relogin:
             rows = tuple(row for row in rows if row.key != "auto_relogin")
+        if mas and section.key == SECTION_AI:
+            rows = tuple(row for row in rows if row.key == "ai_resume")
+            footer = ""
         rows = tuple(row for row in rows if row.key not in (MAS_HIDDEN_ROWS if mas else MAS_ONLY_ROWS))
         if mas and section.key == SECTION_UPDATES:
             rows = tuple(replace(row, button="") if row.key == "update" else row for row in rows)
