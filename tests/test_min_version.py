@@ -761,6 +761,7 @@ def test_macos_window_and_menubar_app_enforce_min_version_dmg_retired_and_mas(tm
     opened_urls.clear()
     monkeypatch.setenv("BBSYNC_DISTRIBUTION", "mas")
     monkeypatch.delenv("BBSYNC_MAS_APP_ID", raising=False)
+    monkeypatch.setattr(updater, "MAS_APP_ID", "")  # a build without the numeric Apple ID
     current_result[0] = MinVersionResult("required", minimum="1.9.0")
     menu_app.start_min_version_check()
     mas_menu = menu_app.model.menu(NOW)
