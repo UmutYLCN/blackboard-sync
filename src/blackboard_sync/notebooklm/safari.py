@@ -50,7 +50,7 @@ from blackboard_sync.session import write_private_json
 log = logging.getLogger(__name__)
 
 SAFARI = "com.apple.Safari"
-DEFAULT_BUNDLE_ID = "io.github.umutylcn.blackboard-sync.mas"
+DEFAULT_BUNDLE_ID = "com.blackboardsyncapp.mac"
 EXTENSION_SUFFIX = ".SafariExtension"  # the extension's bundle id, after the app's
 HEADER = "X-BBSync-Token"
 PAGE_HEADER = "X-BBSync-Page"  # which copy of the page asks: a reload makes a new one

@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 log = logging.getLogger(__name__)
 
 APP_NAME = "blackboard-sync"
-MAS_BUNDLE_ID = "io.github.umutylcn.blackboard-sync.mas"
+MAS_BUNDLE_ID = "com.blackboardsyncapp.mac"
 DEST_FOLDER = "University"
 # subprocess.CREATE_NO_WINDOW exists only on Windows; keeps helper tools from
 # flashing a console window when the caller has none (the tray app).

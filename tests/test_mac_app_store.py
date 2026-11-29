@@ -113,7 +113,7 @@ def test_real_user_home_escapes_sandbox_container(monkeypatch):
     regular = Path("/Users/student")
     assert system.real_user_home(regular) == regular
 
-    container = Path("/Users/student/Library/Containers/io.github.umutylcn.blackboard-sync.mas/Data")
+    container = Path("/Users/student/Library/Containers/com.blackboardsyncapp.mac/Data")
     monkeypatch.setattr("pwd.getpwuid", lambda _uid: SimpleNamespace(pw_dir="/Users/student"))
     assert system.real_user_home(container) == regular
 
