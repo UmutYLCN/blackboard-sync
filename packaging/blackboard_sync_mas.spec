@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(SPECPATH).parent
 sys.path.insert(0, str(ROOT / "packaging"))
 from google_oauth_bundle import oauth_datas
+from mas_compliance import patch_code_cache
+from PyInstaller.config import CONF
 
 GOOGLE_OAUTH_DATAS = oauth_datas(ROOT)
 RAW_VERSION = re.search(
@@ -62,6 +64,7 @@ a = Analysis(
         "reportlab.graphics",
     ],
 )
+patch_code_cache(a.pure, CONF["code_cache"].get(id(a.pure)))  # App Review: no "itms-services"
 pyz = PYZ(a.pure)
 exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name="Blackboard Sync", console=False)
 coll = COLLECT(exe, a.binaries, a.datas, name="Blackboard Sync")

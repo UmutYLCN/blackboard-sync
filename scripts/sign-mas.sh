@@ -12,7 +12,7 @@
 #     --installer-identity "3rd Party Mac Developer Installer: Your Name (TEAMID)" \
 #     --provisioning-profile /path/to/Blackboard_Sync_MAS.provisionprofile \
 #     --extension-provisioning-profile /path/to/Blackboard_Sync_MAS_Safari_Extension.provisionprofile \
-#     --pkg-output "dist/Blackboard-Sync-1.7.2-mas.pkg"
+#     --pkg-output "dist/Blackboard-Sync-2.0.0-mas.pkg"
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -112,8 +112,32 @@ sign() {
 # Remove Finder / quarantine extended attributes so codesign accepts every file.
 xattr -cr "$TARGET"
 
-LIST="$(mktemp)"
-trap 'rm -f "$LIST"' EXIT
+WORK="$(mktemp -d)"
+LIST="$WORK/files"
+trap 'rm -rf "$WORK"' EXIT
+
+# Sets ENTITLEMENTS to what a bundle is signed with. With a real identity and the bundle's
+# provisioning profile, that is the base file plus the profile's application and team
+# identifiers: without them in the signature TestFlight cannot use the build. An ad-hoc
+# signature must not claim them.
+entitlements_for() { # BASE_PLIST PROFILE BUNDLE
+  ENTITLEMENTS="$1"
+  if [ -z "$2" ] || [ "$APP_IDENTITY" = "-" ]; then
+    return 0
+  fi
+  security cms -D -i "$2" > "$WORK/profile.plist"
+  app_id="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.application-identifier' "$WORK/profile.plist")"
+  team_id="$(/usr/libexec/PlistBuddy -c 'Print :Entitlements:com.apple.developer.team-identifier' "$WORK/profile.plist")"
+  bundle_id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$3/Contents/Info.plist")"
+  if [ "${app_id#*.}" != "$bundle_id" ]; then
+    echo "Provisioning profile $2 is for $app_id, not $bundle_id" >&2
+    exit 1
+  fi
+  ENTITLEMENTS="$WORK/$bundle_id.plist"
+  cp "$1" "$ENTITLEMENTS"
+  /usr/libexec/PlistBuddy -c "Add :com.apple.application-identifier string $app_id" \
+    -c "Add :com.apple.developer.team-identifier string $team_id" "$ENTITLEMENTS"
+}
 
 # Sign every inner Mach-O library and helper executable before frameworks and the main bundle.
 # App extensions (Contents/PlugIns) are bundles with their own sandbox: they are signed below.
@@ -147,10 +171,12 @@ for appex in "$CONTENTS"/PlugIns/*.appex; do
     cp "$EXTENSION_PROFILE_PATH" "$appex/Contents/embedded.provisionprofile"
     chmod 0644 "$appex/Contents/embedded.provisionprofile"
   fi
-  sign --entitlements "$ENTITLEMENTS_EXTENSION" "$appex"
+  entitlements_for "$ENTITLEMENTS_EXTENSION" "$EXTENSION_PROFILE_PATH" "$appex"
+  sign --entitlements "$ENTITLEMENTS" "$appex"
 done
 
-sign --entitlements "$ENTITLEMENTS_APP" "$TARGET"
+entitlements_for "$ENTITLEMENTS_APP" "$PROFILE_PATH" "$TARGET"
+sign --entitlements "$ENTITLEMENTS" "$TARGET"
 codesign --verify --deep --strict --verbose=2 "$TARGET"
 
 if [ -n "$PKG_OUTPUT" ]; then

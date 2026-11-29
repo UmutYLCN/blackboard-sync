@@ -413,10 +413,15 @@ def test_mas_disables_self_updater_exposes_app_store_url_and_guards_uninstall(tm
         updater.download(fake_release, tmp_path)
     assert str(exc_info.value) == updater.MAS_STORE_UPDATES
 
-    # Force-update seam opens Mac App Store Updates page, or the exact app page once MAS_APP_ID is known.
+    # Force-update seam opens the app's own Mac App Store page, or the Updates page without a numeric ID.
     assert updater.store_update_url(platform="darwin", env={"BBSYNC_DISTRIBUTION": "mas"}) == (
-        "macappstore://showUpdatesPage"
+        "macappstore://apps.apple.com/app/id6840591544"
     )
+    with monkeypatch.context() as patch:
+        patch.setattr(updater, "MAS_APP_ID", "")
+        assert updater.store_update_url(platform="darwin", env={"BBSYNC_DISTRIBUTION": "mas"}) == (
+            "macappstore://showUpdatesPage"
+        )
     assert updater.store_update_url(
         platform="darwin",
         env={"BBSYNC_DISTRIBUTION": "mas", "BBSYNC_MAS_APP_ID": "6740001234"},

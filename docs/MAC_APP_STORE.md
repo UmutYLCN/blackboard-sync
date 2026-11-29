@@ -148,11 +148,11 @@ A local ad-hoc build only loads the extension with Safari > Settings > Developer
    - Create a **Mac App Store** provisioning profile for that App ID and your Apple Distribution certificate, and download `Blackboard_Sync_MAS.provisionprofile`.
    - Register a second App ID for the Safari extension, `com.blackboardsyncapp.mac.SafariExtension`,
      and download its own Mac App Store profile, `Blackboard_Sync_MAS_Safari_Extension.provisionprofile`.
-4. **Numeric App ID (optional until created):** Once the app record exists in
-   App Store Connect, set `MAS_APP_ID` in `src/blackboard_sync/updater.py` (or
-   `BBSYNC_MAS_APP_ID` at build time) so `updater.store_update_url()` links
-   directly to `macappstore://apps.apple.com/app/id<APP_ID>` instead of the
-   generic `macappstore://showUpdatesPage` fallback.
+4. **Numeric App ID:** `MAS_APP_ID` in `src/blackboard_sync/updater.py` holds the app
+   record's Apple ID (`BBSYNC_MAS_APP_ID` overrides it at run time), so
+   `updater.store_update_url()` links directly to
+   `macappstore://apps.apple.com/app/id<APP_ID>`; without an ID it falls back to the
+   generic `macappstore://showUpdatesPage`.
 
 ### Build, sign, and package command
 
@@ -178,7 +178,7 @@ Or sign and package an already-built `dist/Blackboard Sync.app` directly:
   --installer-identity "3rd Party Mac Developer Installer: Your Name (H4JR94W8MJ)" \
   --provisioning-profile "/path/to/Blackboard_Sync_MAS.provisionprofile" \
   --extension-provisioning-profile "/path/to/Blackboard_Sync_MAS_Safari_Extension.provisionprofile" \
-  --pkg-output "dist/Blackboard-Sync-1.7.2-mas.pkg"
+  --pkg-output "dist/Blackboard-Sync-2.0.0-mas.pkg"
 ```
 
 This embeds `Contents/embedded.provisionprofile`, signs every inner Mach-O binary
@@ -187,6 +187,12 @@ and framework inside-out, signs the Safari extension with
 verifies the bundle with `codesign --verify --deep --strict`, builds
 `dist/Blackboard-Sync-<version>-mas.pkg` via `productbuild --component "dist/Blackboard Sync.app" /Applications --sign ...`,
 and checks the installer signature with `pkgutil --check-signature`.
+
+With a real identity and a profile, the app and the extension are also signed with that
+profile's `com.apple.application-identifier` and `com.apple.developer.team-identifier`
+(TestFlight needs them); signing fails if the profile is for another bundle ID. The spec
+also strips the `itms-services` scheme from the bundled `urllib.parse`, which App Review
+rejects (`packaging/mas_compliance.py`).
 
 Upload the resulting `.pkg` to App Store Connect with **Transporter** (or
 `xcrun altool --upload-package ...`). Note that locally launching an `.app` signed

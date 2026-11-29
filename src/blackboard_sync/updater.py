@@ -68,7 +68,7 @@ class UpdateError(Exception):
 STORE_UPDATES = tr("Updates are installed through the Microsoft Store.")
 MAS_STORE_UPDATES = tr("Updates are installed through the App Store.")
 MAS_APP_ID_ENV = "BBSYNC_MAS_APP_ID"
-MAS_APP_ID = ""  # populated once the App Store Connect app record assigns a numeric Apple ID
+MAS_APP_ID = "6840591544"  # the app record's numeric Apple ID in App Store Connect
 MAS_UPDATES_URL = "macappstore://showUpdatesPage"
 
 
