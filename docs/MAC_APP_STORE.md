@@ -14,7 +14,7 @@ the environment.
 
 | Area | Direct `.dmg` (`direct`) | Mac App Store (`mas`) |
 | --- | --- | --- |
-| Bundle ID | `io.github.umutylcn.blackboard-sync` | `io.github.umutylcn.blackboard-sync.mas` (override via `BBSYNC_MAS_BUNDLE_ID`) |
+| Bundle ID | `io.github.umutylcn.blackboard-sync` | `com.blackboardsyncapp.mac` (override via `BBSYNC_MAS_BUNDLE_ID`) |
 | Minimum macOS | 11.0 | 13.0 (`SMAppService.mainApp`) |
 | App data folder | `~/Library/Application Support/blackboard-sync` | `~/Library/Containers/<bundle-id>/Data/Library/Application Support/blackboard-sync` |
 | First-launch onboarding | School + default `~/Documents/University` prefilled | School and download folder start empty; student picks school, then chooses download folder via `NSOpenPanel` (`files.user-selected.read-write`); **no sync ever runs before a folder is chosen** |
@@ -75,7 +75,7 @@ pluginkit -mAvvv -p com.apple.Safari.web-extension | grep blackboard-sync
 
 Open `"dist/Blackboard Sync.app"` to test onboarding, `NSOpenPanel` security-scoped
 bookmarks, **Try the demo**, in-app `WKWebView` sign-in, and notifications inside
-`~/Library/Containers/io.github.umutylcn.blackboard-sync.mas/Data`.
+`~/Library/Containers/com.blackboardsyncapp.mac/Data`.
 
 ## Gemini Notebook through Safari
 
@@ -139,14 +139,14 @@ A local ad-hoc build only loads the extension with Safari > Settings > Developer
 ### One-time certificate & profile setup
 
 1. **Bundle ID (App ID):** In <https://developer.apple.com/account/resources/identifiers/list>,
-   register an explicit macOS App ID matching `io.github.umutylcn.blackboard-sync.mas`
+   register an explicit macOS App ID matching `com.blackboardsyncapp.mac`
    (or your chosen bundle ID, passed as `BBSYNC_MAS_BUNDLE_ID`).
 2. **Certificates** (<https://developer.apple.com/account/resources/certificates/list>):
    - **Apple Distribution** (or **Mac App Distribution** / `3rd Party Mac Developer Application`) — signs the `.app` bundle and its inner Mach-O binaries.
    - **Mac Installer Distribution** (`3rd Party Mac Developer Installer`) — signs the `.pkg` installer built by `productbuild`.
 3. **Provisioning Profile** (<https://developer.apple.com/account/resources/profiles/list>):
    - Create a **Mac App Store** provisioning profile for that App ID and your Apple Distribution certificate, and download `Blackboard_Sync_MAS.provisionprofile`.
-   - Register a second App ID for the Safari extension, `io.github.umutylcn.blackboard-sync.mas.SafariExtension`,
+   - Register a second App ID for the Safari extension, `com.blackboardsyncapp.mac.SafariExtension`,
      and download its own Mac App Store profile, `Blackboard_Sync_MAS_Safari_Extension.provisionprofile`.
 4. **Numeric App ID (optional until created):** Once the app record exists in
    App Store Connect, set `MAS_APP_ID` in `src/blackboard_sync/updater.py` (or
@@ -161,7 +161,7 @@ With both certificates in your keychain and the downloaded `.provisionprofile`:
 ```sh
 BBSYNC_GOOGLE_OAUTH_CLIENT_FILE=.bbsync/google-oauth-client.json \
 BBSYNC_REQUIRE_GOOGLE_OAUTH=1 \
-BBSYNC_MAS_BUNDLE_ID="io.github.umutylcn.blackboard-sync.mas" \
+BBSYNC_MAS_BUNDLE_ID="com.blackboardsyncapp.mac" \
 BBSYNC_MAS_BUILD_NUMBER="1" \
 MAS_APP_IDENTITY="Apple Distribution: Your Name (H4JR94W8MJ)" \
 MAS_INSTALLER_IDENTITY="3rd Party Mac Developer Installer: Your Name (H4JR94W8MJ)" \

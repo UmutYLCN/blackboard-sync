@@ -35,7 +35,7 @@ SIMULATE_ENV = "BBSYNC_LICENSE_SIMULATE"
 SIMULATE_PRICE_ENV = "BBSYNC_LICENSE_PRICE"
 SANDBOX_CONTAINER_ENV = "APP_SANDBOX_CONTAINER_ID"
 MAS_BUNDLE_ID_ENV = "BBSYNC_MAS_BUNDLE_ID"
-MAS_BUNDLE_ID = "io.github.umutylcn.blackboard-sync.mas"
+MAS_BUNDLE_ID = "com.blackboardsyncapp.mac"
 # Bundled inside the frozen Mac App Store .app so Finder/SMAppService launches resolve to "mas".
 MAS_MARKER_REL = "assets/mas-distribution"
 

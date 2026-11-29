@@ -16,7 +16,7 @@ RAW_VERSION = re.search(
 # App Store Connect requires a strict numeric X.Y.Z CFBundleShortVersionString.
 SHORT_VERSION = re.match(r"(\d+\.\d+\.\d+)", RAW_VERSION).group(1)
 BUILD_VERSION = os.environ.get("BBSYNC_MAS_BUILD_NUMBER") or SHORT_VERSION
-BUNDLE_ID = (os.environ.get("BBSYNC_MAS_BUNDLE_ID") or "io.github.umutylcn.blackboard-sync.mas").strip()
+BUNDLE_ID = (os.environ.get("BBSYNC_MAS_BUNDLE_ID") or "com.blackboardsyncapp.mac").strip()
 
 a = Analysis(
     [str(ROOT / "packaging" / "app_entry.py")],
