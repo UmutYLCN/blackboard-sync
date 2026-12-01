@@ -99,6 +99,39 @@ if [ -n "$PROFILE_PATH" ]; then
   chmod 0644 "$CONTENTS/embedded.provisionprofile"
 fi
 
+# The extension's profile goes in before the extended attributes are cleared below: a profile
+# downloaded from the developer portal carries com.apple.quarantine, and cp copies it along.
+if [ -n "$EXTENSION_PROFILE_PATH" ]; then
+  [ -f "$EXTENSION_PROFILE_PATH" ] || { echo "Provisioning profile not found: $EXTENSION_PROFILE_PATH" >&2; exit 1; }
+  for appex in "$CONTENTS"/PlugIns/*.appex; do
+    [ -d "$appex" ] || continue
+    cp "$EXTENSION_PROFILE_PATH" "$appex/Contents/embedded.provisionprofile"
+    chmod 0644 "$appex/Contents/embedded.provisionprofile"
+  done
+fi
+
+# Remove Finder / quarantine extended attributes so codesign accepts every file. This runs after
+# every file is in the bundle (profiles included) and before anything is signed. App Store
+# validation rejects a bundle in which any file keeps com.apple.quarantine (ITMS-91109).
+xattr -cr "$TARGET"
+
+# App Store validation (90362) rejects a bundle whose CFBundleExecutable is not its directory's
+# name minus the extension, or names a file that is not there.
+check_executable() { # BUNDLE
+  name="$(basename "$1")"
+  name="${name%.*}"
+  exe="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$1/Contents/Info.plist")"
+  if [ "$exe" != "$name" ] || [ ! -f "$1/Contents/MacOS/$exe" ]; then
+    echo "$1: CFBundleExecutable \"$exe\" must be \"$name\" and exist in Contents/MacOS." >&2
+    exit 1
+  fi
+}
+check_executable "$TARGET"
+for appex in "$CONTENTS"/PlugIns/*.appex; do
+  [ -d "$appex" ] || continue
+  check_executable "$appex"
+done
+
 if [ "$APP_IDENTITY" = "-" ]; then
   TIMESTAMP="--timestamp=none"
 else
@@ -108,9 +141,6 @@ fi
 sign() {
   codesign --force --sign "$APP_IDENTITY" "$TIMESTAMP" "$@"
 }
-
-# Remove Finder / quarantine extended attributes so codesign accepts every file.
-xattr -cr "$TARGET"
 
 WORK="$(mktemp -d)"
 LIST="$WORK/files"
@@ -166,11 +196,6 @@ done
 # entitlements and, for the App Store, its own provisioning profile.
 for appex in "$CONTENTS"/PlugIns/*.appex; do
   [ -d "$appex" ] || continue
-  if [ -n "$EXTENSION_PROFILE_PATH" ]; then
-    [ -f "$EXTENSION_PROFILE_PATH" ] || { echo "Provisioning profile not found: $EXTENSION_PROFILE_PATH" >&2; exit 1; }
-    cp "$EXTENSION_PROFILE_PATH" "$appex/Contents/embedded.provisionprofile"
-    chmod 0644 "$appex/Contents/embedded.provisionprofile"
-  fi
   entitlements_for "$ENTITLEMENTS_EXTENSION" "$EXTENSION_PROFILE_PATH" "$appex"
   sign --entitlements "$ENTITLEMENTS" "$appex"
 done
@@ -178,6 +203,11 @@ done
 entitlements_for "$ENTITLEMENTS_APP" "$PROFILE_PATH" "$TARGET"
 sign --entitlements "$ENTITLEMENTS" "$TARGET"
 codesign --verify --deep --strict --verbose=2 "$TARGET"
+
+if [ -n "$(xattr -lr "$TARGET" 2>/dev/null | grep 'com.apple.quarantine' || true)" ]; then
+  echo "A file in $TARGET still has com.apple.quarantine." >&2
+  exit 1
+fi
 
 if [ -n "$PKG_OUTPUT" ]; then
   mkdir -p "$(dirname "$PKG_OUTPUT")"

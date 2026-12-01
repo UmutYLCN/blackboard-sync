@@ -21,7 +21,11 @@ MAIN="$APP/Contents/MacOS/$(plist CFBundleExecutable)"
 ARCHS="$(lipo -archs "$MAIN" 2>/dev/null || uname -m)"
 
 NAME="Blackboard Sync Extension"
-EXEC="BlackboardSyncExtension"
+# App Store validation requires CFBundleExecutable to equal the bundle directory's name minus
+# ".appex", so the binary is named after the bundle. The Swift module name must be an identifier,
+# so it differs; NSExtensionPrincipalClass resolves because the handler is @objc(...)-named.
+EXEC="$NAME"
+MODULE="BlackboardSyncExtension"
 APPEX="$APP/Contents/PlugIns/$NAME.appex"
 rm -rf "$APPEX"
 mkdir -p "$APPEX/Contents/MacOS" "$APPEX/Contents/Resources"
@@ -52,10 +56,10 @@ BUILD="$(mktemp -d)"
 trap 'rm -rf "$BUILD"' EXIT
 SLICES=""
 for arch in $ARCHS; do
-  swiftc -O -target "$arch-apple-macos$MIN_MACOS" -application-extension -module-name "$EXEC" \
-    -o "$BUILD/$EXEC-$arch" "$SRC/SafariWebExtensionHandler.swift" \
+  swiftc -O -target "$arch-apple-macos$MIN_MACOS" -application-extension -module-name "$MODULE" \
+    -o "$BUILD/$MODULE-$arch" "$SRC/SafariWebExtensionHandler.swift" \
     -framework SafariServices -Xlinker -e -Xlinker _NSExtensionMain
-  SLICES="$SLICES $BUILD/$EXEC-$arch"
+  SLICES="$SLICES $BUILD/$MODULE-$arch"
 done
 # shellcheck disable=SC2086 # one path per architecture
 lipo -create $SLICES -output "$APPEX/Contents/MacOS/$EXEC"
