@@ -162,7 +162,7 @@ With both certificates in your keychain and the downloaded `.provisionprofile`:
 BBSYNC_GOOGLE_OAUTH_CLIENT_FILE=.bbsync/google-oauth-client.json \
 BBSYNC_REQUIRE_GOOGLE_OAUTH=1 \
 BBSYNC_MAS_BUNDLE_ID="com.blackboardsyncapp.mac" \
-BBSYNC_MAS_BUILD_NUMBER="1" \
+BBSYNC_MAS_BUILD_NUMBER="2" \
 MAS_APP_IDENTITY="Apple Distribution: Your Name (H4JR94W8MJ)" \
 MAS_INSTALLER_IDENTITY="3rd Party Mac Developer Installer: Your Name (H4JR94W8MJ)" \
 MAS_PROVISIONING_PROFILE="/path/to/Blackboard_Sync_MAS.provisionprofile" \
