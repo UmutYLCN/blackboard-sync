@@ -529,7 +529,8 @@ p {
 
 .footer-top>div {
   display: flex;
-  gap: 26px;
+  flex-wrap: wrap;
+  gap: 12px 26px;
   font-size: 12px;
   color: var(--muted);
 }

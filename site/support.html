@@ -31,11 +31,12 @@
     <p class="eyebrow">Support</p>
     <h1>Support</h1>
 
-    <p class="legal-lead">Blackboard Sync is a free app that downloads your course files from your school’s Blackboard Learn to your own device and keeps them up to date. It runs on <strong>macOS</strong>, <strong>Windows</strong> and <strong>iPad</strong>. The iPad app is released through the App Store, and the Mac app also comes in a Mac App Store version; if you cannot find one there yet, it is still on its way. This page helps you get started and fix common problems.</p>
+    <p class="legal-lead">Blackboard Sync downloads your course files from your school’s Blackboard Learn to your device and keeps them up to date. The <strong>macOS</strong> and <strong>Windows</strong> apps are free. The <strong>iPad</strong> app is free to download from the App Store and offers a paid Blackboard Sync Pro subscription.</p>
 
     <section aria-labelledby="start">
       <h2 id="start">Getting started</h2>
       <ol>
+        <li><strong>On iPad, sign in to Blackboard Sync</strong> with Apple or Google. You’ll use your school account separately to connect to Blackboard Learn.</li>
         <li><strong>Choose your school.</strong> Pick it from the list, or enter your school’s Blackboard address.</li>
         <li><strong>Sign in</strong> on your school’s own Blackboard sign-in page, including two-step verification (MFA) if your school uses it. The app never sees or stores your password.</li>
         <li><strong>Choose your courses.</strong> Select the term and the courses you want; you can change this later in the settings.</li>
@@ -88,7 +89,7 @@
         <li><strong>Gemini Notebook:</strong> click <strong>Set up</strong> on its card and follow the steps: turn on the Safari extension, allow it on notebook.google.com, sign in to Google in Safari, then connect.</li>
       </ul>
 
-      <h3>On iPad</h3>
+      <h3>Using course files on iPad</h3>
       <ul>
         <li><strong>Opening files:</strong> open the Files app and go to <strong>Blackboard Sync</strong>, or open a file from inside the app.</li>
         <li><strong>GoodNotes, Notability and other apps:</strong> open a file, tap Share, and choose <strong>Open in</strong> to send it to your note-taking app.</li>
@@ -96,24 +97,46 @@
       </ul>
     </section>
 
+    <section aria-labelledby="ipad-pro">
+      <h2 id="ipad-pro">Blackboard Sync Pro on iPad</h2>
+      <ul>
+        <li><strong>Prices and billing:</strong> the app shows monthly and yearly prices before you subscribe. Apple bills your Apple Account through the App Store.</li>
+        <li><strong>Restore your subscription:</strong> use <strong>Restore Purchases</strong> in the app while signed in to the App Store with the Apple Account you used to subscribe.</li>
+        <li><strong>Manage or cancel:</strong> on your iPad, go to <strong>Settings → your name → Subscriptions → Blackboard Sync Pro</strong>. Tap <strong>Cancel Subscription</strong> at least 24 hours before the current period ends to avoid renewal.</li>
+        <li><strong>Request a refund:</strong> sign in to Apple’s <a href="https://reportaproblem.apple.com/">Report a Problem</a> page with the Apple Account you used for the purchase.</li>
+      </ul>
+      <p>See the <a href="/terms#subscription">subscription terms</a> for details.</p>
+    </section>
+
+    <section aria-labelledby="ipad-notebook">
+      <h2 id="ipad-notebook">Gemini Notebook on iPad</h2>
+      <p>Gemini Notebook is optional. It uses a Safari extension to send the course files you select to Google NotebookLM in your Google account.</p>
+      <ol>
+        <li>Open the Gemini Notebook setup in Blackboard Sync and follow the prompts.</li>
+        <li>In iPad <strong>Settings → Apps → Safari → Extensions</strong>, select the Blackboard Sync extension and turn it on.</li>
+        <li>Open <a href="https://notebooklm.google.com/">NotebookLM</a> in Safari, sign in to Google and allow the extension to work on the NotebookLM site when Safari asks. Return to the app to select the files you want to send.</li>
+      </ol>
+      <p>To stop future transfers, turn off the extension in the same Safari settings. Files you already sent remain as sources in your Google notebooks after you turn off the extension or delete your app account. To remove those copies, delete the sources or notebooks directly in NotebookLM.</p>
+    </section>
+
     <section aria-labelledby="delete">
       <h2 id="delete">Deleting your account and data</h2>
       <ul>
         <li><strong>Mac and Windows:</strong> the app keeps its data only on your device. Sign out to remove your sign-in, then uninstall the app to remove the rest. The Mac App Store version has no uninstall button: move it to the Trash; macOS can keep its data folder. The <a href="/privacy#delete">Privacy</a> page lists exactly what is removed and where it lives.</li>
-        <li><strong>iPad:</strong> deleting the app removes its local files from your iPad. If you created a Blackboard Sync account in the iPad app, you can delete it in the app under <strong>Settings → Delete account</strong>.</li>
+        <li><strong>iPad:</strong> to delete your Blackboard Sync account, open <strong>Settings → Account → Delete account</strong> in the app. Uninstalling the app removes its local data from your iPad. To remove your account, use the in-app deletion option before uninstalling. To stop subscription billing, <a href="#ipad-pro">cancel through Apple</a> separately.</li>
       </ul>
     </section>
 
     <section aria-labelledby="contact">
       <h2 id="contact">Contact</h2>
-      <p>Still stuck? Ask on <a href="https://github.com/UmutYLCN/blackboard-sync/issues">GitHub Issues</a>. Please say which device and app version you use and what you see, and leave out passwords and personal details. See also the <a href="/privacy">Privacy Policy</a>.</p>
+      <p>For help with Blackboard Sync, open an issue on <a href="https://github.com/UmutYLCN/blackboard-sync/issues">GitHub Issues</a>. Include your device, app version and what happened. Issues are public, so leave out passwords, course files and personal details. See also the <a href="/privacy">Privacy Policy</a>.</p>
     </section>
 
     <p class="legal-note">blackboard-sync is an independent project, not affiliated with Anthology Inc. or Blackboard. “Blackboard” is a trademark of its owner, not of this app.</p>
   </main>
 
   <footer class="site-footer wrap">
-    <div class="footer-top"><a class="brand" href="/"><img src="/assets/logo-128.png" srcset="/assets/logo-256.png 2x" alt="" width="28" height="28">Blackboard Sync</a><div><a href="/privacy">Privacy</a><a href="/support" aria-current="page">Support</a><a href="https://github.com/UmutYLCN/blackboard-sync/blob/main/LICENSE">License</a><a href="https://github.com/UmutYLCN/blackboard-sync">GitHub <span aria-hidden="true">↗</span></a></div></div>
+    <div class="footer-top"><a class="brand" href="/"><img src="/assets/logo-128.png" srcset="/assets/logo-256.png 2x" alt="" width="28" height="28">Blackboard Sync</a><div><a href="/privacy">Privacy</a><a href="/support" aria-current="page">Support</a><a href="/terms">Terms</a><a href="https://github.com/UmutYLCN/blackboard-sync/blob/main/LICENSE">License</a><a href="https://github.com/UmutYLCN/blackboard-sync">GitHub <span aria-hidden="true">↗</span></a></div></div>
     <p>blackboard-sync is an independent project, not affiliated with Anthology Inc. or Blackboard. “Blackboard” is a trademark of its owner, not of this app.</p>
   </footer>
 </body>
