@@ -1,0 +1,50 @@
+name: Release manifest
+
+# When a release with a .dmg is published, point site/releases.json (the website's download
+# manifest) at it by opening a pull request. Merging that pull request updates the repository;
+# the website itself changes only when the maintainer deploys the site (cd site && wrangler deploy).
+# The workflow never deploys and never pushes to main.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to put in the manifest (for example v2.1.0)
+        required: true
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  manifest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: main
+      - name: Read the release
+        run: gh release view "$TAG" --json tagName,publishedAt,isPrerelease,isDraft,url,assets > "$RUNNER_TEMP/release.json"
+      - name: Update the manifest
+        id: update
+        run: |
+          python3 scripts/update-releases-manifest.py --manifest site/releases.json --release "$RUNNER_TEMP/release.json" | tee "$RUNNER_TEMP/result.txt"
+          if git diff --quiet -- site/releases.json; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+      - name: Open the pull request
+        if: steps.update.outputs.changed == 'true'
+        run: |
+          BRANCH="release-manifest/$TAG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git add site/releases.json
+          git commit -m "Point the website's download manifest at $TAG"
+          git push --force origin "$BRANCH"
+          gh pr create --base main --head "$BRANCH" \
+            --title "Point the website's download manifest at $TAG" \
+            --body "Automatic update of \`site/releases.json\` after publishing $TAG. The website changes when the site is deployed."

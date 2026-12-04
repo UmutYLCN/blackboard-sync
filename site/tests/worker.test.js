@@ -79,7 +79,7 @@ test("records download for /mac with platform, country and referrer host", async
     );
     assert.strictEqual(env.dataPoints.length, 1);
     assert.deepStrictEqual(env.dataPoints[0], {
-      blobs: ["mac", "TR", "blackboardsyncapp.com"],
+      blobs: ["mac", "TR", "blackboardsyncapp.com", "site"],
       doubles: [1],
     });
   } finally {
@@ -106,7 +106,7 @@ test("sends /windows to the Microsoft Store and records the download", async () 
     assert.strictEqual(res.headers.get("Location"), "https://apps.microsoft.com/detail/9nxjcq5jl1kb");
     assert.strictEqual(env.dataPoints.length, 1);
     assert.deepStrictEqual(env.dataPoints[0], {
-      blobs: ["windows", "US", "github.com"],
+      blobs: ["windows", "US", "github.com", "site"],
       doubles: [1],
     });
   } finally {
@@ -127,7 +127,7 @@ test("handles missing referer and country safely", async () => {
     assert.strictEqual(res.status, 302);
     assert.strictEqual(env.dataPoints.length, 1);
     assert.deepStrictEqual(env.dataPoints[0], {
-      blobs: ["mac", "", ""],
+      blobs: ["mac", "", "", "site"],
       doubles: [1],
     });
   } finally {
@@ -152,7 +152,7 @@ test("handles invalid referer URL gracefully", async () => {
     assert.strictEqual(res.status, 302);
     assert.strictEqual(env.dataPoints.length, 1);
     assert.deepStrictEqual(env.dataPoints[0], {
-      blobs: ["mac", "", ""],
+      blobs: ["mac", "", "", "site"],
       doubles: [1],
     });
   } finally {
@@ -205,7 +205,7 @@ test("records download even when GitHub API fails and falls back to release page
     assert.strictEqual(res.headers.get("Cache-Control"), "no-store");
     assert.strictEqual(env.dataPoints.length, 1);
     assert.deepStrictEqual(env.dataPoints[0], {
-      blobs: ["mac", "DE", ""],
+      blobs: ["mac", "DE", "", "site"],
       doubles: [1],
     });
   } finally {

@@ -8,12 +8,14 @@ from playwright.sync_api import expect, sync_playwright
 from store_link import STORE_URL
 
 BASE = os.environ.get('SITE_BASE_URL', 'http://127.0.0.1:8792').rstrip('/')
-RELEASE_PAGE = 'https://github.com/UmutYLCN/blackboard-sync/releases/latest'
 DOWNLOAD = 'https://github.com/UmutYLCN/blackboard-sync/releases/download/v9.8.7/'
 API = 'https://api.github.com/repos/UmutYLCN/blackboard-sync/releases/latest'
 RELEASE = {'tag_name': 'v9.8.7', 'assets': [
     {'name': 'Blackboard-Sync-9.8.7.dmg', 'browser_download_url': DOWNLOAD + 'Blackboard-Sync-9.8.7.dmg'},
 ]}
+MANIFEST = {'schema': 1, 'apps': {'blackboard-sync': {'macos': {
+    'distribution': 'dmg', 'version': '9.8.7', 'url': DOWNLOAD + 'Blackboard-Sync-9.8.7.dmg', 'date': '2026-12-04',
+}}}}
 STATS = {'total': 746, 'mac': 100, 'windows': 646, 'updated': '2026-11-11T00:00:00Z'}
 
 
@@ -25,11 +27,13 @@ def browser():
         browser.close()
 
 
-def context_for(browser, *, width=1440, javascript=True, release_ok=True, stats_ok=True, stats=STATS):
+def context_for(browser, *, width=1440, javascript=True, release_ok=True, manifest_ok=True, stats_ok=True, stats=STATS):
     context = browser.new_context(viewport={'width': width, 'height': 900},
                                   reduced_motion='reduce', java_script_enabled=javascript)
     context.route(API, lambda route: route.fulfill(status=200 if release_ok else 503,
                                                    json=RELEASE if release_ok else {}))
+    context.route('**/releases.json', lambda route: route.fulfill(status=200 if manifest_ok else 503,
+                                                                  json=MANIFEST if manifest_ok else {}))
     context.route('**/stats.json', lambda route: route.fulfill(
         status=200 if stats_ok else 503,
         json=stats if stats_ok else {'error': 'unavailable'},
@@ -65,7 +69,8 @@ def test_home_layout_downloads_and_scrolling(browser, locale, path, heading, wid
         expect(page.locator('.language-switch a[aria-current="page"]')).to_have_text(locale.upper())
         expect(page.locator('.nav-github')).to_be_visible()
         expect(page.locator('.hero a[href="https://github.com/UmutYLCN/blackboard-sync"]')).to_have_count(0)
-        expect(page.locator('#download-macos')).to_have_attribute('href', DOWNLOAD + 'Blackboard-Sync-9.8.7.dmg')
+        # The button goes through the counted short link; the page only fills in the version.
+        expect(page.locator('#download-macos')).to_have_attribute('href', '/mac')
         expect(page.locator('[data-version="macos"]')).to_contain_text('v9.8.7')
         # The Windows button is the Microsoft Store listing; script.js must leave it alone.
         expect(page.locator('#download-windows')).to_have_attribute('href', STORE_URL)
@@ -100,10 +105,10 @@ def test_language_navigation_keeps_the_corresponding_page(browser, javascript):
 
 @pytest.mark.parametrize('locale,path,label', [('en', '/', 'Latest version'), ('tr', '/tr/', 'Son sürüm')])
 def test_release_api_failure_preserves_localized_download_fallback(browser, locale, path, label):
-    with context_for(browser, release_ok=False) as context:
+    with context_for(browser, release_ok=False, manifest_ok=False) as context:
         page = context.new_page()
         page.goto(BASE + path)
-        expect(page.locator('#download-macos')).to_have_attribute('href', RELEASE_PAGE)
+        expect(page.locator('#download-macos')).to_have_attribute('href', '/mac')
         expect(page.locator('[data-version="macos"]')).to_contain_text(label)
         expect(page.locator('#download-windows')).to_have_attribute('href', STORE_URL)
 
@@ -180,6 +185,14 @@ def test_privacy_mobile_layout_and_metadata(browser, locale, path):
             'href', 'https://blackboardsyncapp.com/tr/privacy')
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         capture(page, f'{locale}-privacy-320')
+
+
+def test_version_label_falls_back_to_github_when_the_manifest_fails(browser):
+    with context_for(browser, manifest_ok=False) as context:
+        page = context.new_page()
+        page.goto(BASE + '/')
+        expect(page.locator('#download-macos')).to_have_attribute('href', '/mac')
+        expect(page.locator('[data-version="macos"]')).to_contain_text('v9.8.7')
 
 
 @pytest.mark.parametrize('path', ['/gizlilik', '/gizlilik.html', '/gizlilik/'])

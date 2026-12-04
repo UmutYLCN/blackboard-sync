@@ -1,10 +1,14 @@
-"""Unit tests for the Cloudflare Worker download analytics and short links."""
+"""Unit tests for the Cloudflare Worker: download links, releases manifest, update checks, stats page."""
 import subprocess
 from pathlib import Path
 
+import pytest
 
-def test_worker_analytics_and_redirects():
-    script = Path(__file__).parent / "worker.test.js"
+TESTS = Path(__file__).parent
+
+
+@pytest.mark.parametrize("script", sorted(TESTS.glob("*.test.js")), ids=lambda path: path.name)
+def test_worker_scripts(script):
     result = subprocess.run(
         ["node", "--test", str(script)],
         capture_output=True,

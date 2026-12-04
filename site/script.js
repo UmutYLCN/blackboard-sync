@@ -1,33 +1,39 @@
-// Keep the macOS release-page link usable when JavaScript or the GitHub API is unavailable.
+// The macOS button links to the /mac short link (the Worker counts the click and follows releases.json).
+// The page only fills in the version label: from releases.json, or from GitHub's latest release when that fails.
 // The Windows button is the Microsoft Store listing and is never rewritten here (see tests/test_store_link.py).
-(async () => {
+async function fetchJson(url, headers) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await fetch('https://api.github.com/repos/UmutYLCN/blackboard-sync/releases/latest', {
-      headers: { Accept: 'application/vnd.github+json' },
+    const response = await fetch(url, {
+      headers,
       signal: controller.signal,
       credentials: 'omit',
       referrerPolicy: 'no-referrer',
     });
-    if (!response.ok) return;
-    const release = await response.json();
-    if (!Array.isArray(release.assets) || typeof release.tag_name !== 'string') return;
-    const platforms = [
-      { id: 'macos', suffix: '.dmg', extension: '.dmg' },
-    ];
-    for (const platform of platforms) {
-      const asset = release.assets.find(item => typeof item.name === 'string' && item.name.endsWith(platform.suffix));
-      if (!asset || typeof asset.browser_download_url !== 'string') continue;
-      const url = new URL(asset.browser_download_url);
-      if (url.origin !== 'https://github.com' || !url.pathname.startsWith('/UmutYLCN/blackboard-sync/releases/download/')) continue;
-      document.getElementById(`download-${platform.id}`).href = url.href;
-      document.querySelector(`[data-version="${platform.id}"]`).textContent = `${platform.extension} · ${release.tag_name}`;
-    }
+    return response.ok ? await response.json() : null;
   } catch {
-    // The static links already lead to the latest release, including during rate limits.
+    return null;
   } finally {
     clearTimeout(timeout);
+  }
+}
+
+(async () => {
+  const label = document.querySelector('[data-version="macos"]');
+  if (!label) return;
+  const manifest = await fetchJson('/releases.json', { Accept: 'application/json' });
+  const entry = manifest && manifest.apps && manifest.apps['blackboard-sync'] && manifest.apps['blackboard-sync'].macos;
+  if (entry && entry.distribution === 'dmg' && /^\d+\.\d+\.\d+$/.test(entry.version || '')) {
+    label.textContent = `.dmg · v${entry.version}`;
+    return;
+  }
+  const release = await fetchJson('https://api.github.com/repos/UmutYLCN/blackboard-sync/releases/latest', {
+    Accept: 'application/vnd.github+json',
+  });
+  if (release && typeof release.tag_name === 'string' && /^v?\d+\.\d+\.\d+$/.test(release.tag_name) &&
+      Array.isArray(release.assets) && release.assets.some(item => typeof item.name === 'string' && item.name.endsWith('.dmg'))) {
+    label.textContent = `.dmg · ${release.tag_name}`;
   }
 })();
 
