@@ -198,8 +198,6 @@ def test_old_turkish_privacy_links_redirect_to_turkish(browser, path):
 @pytest.mark.parametrize('path,suffix', [
     ('/mac', '.dmg'),
     ('/mac/', '.dmg'),
-    ('/windows', '-Setup.exe'),
-    ('/windows/', '-Setup.exe'),
 ])
 def test_short_download_links_redirect_to_release_asset(browser, path, suffix):
     with browser.new_context() as context:
@@ -209,6 +207,23 @@ def test_short_download_links_redirect_to_release_asset(browser, path, suffix):
         assert location.startswith('https://github.com/UmutYLCN/blackboard-sync/releases/download/')
         assert location.endswith(suffix)
         assert 'public' in response.headers.get('cache-control', '')
+
+
+@pytest.mark.parametrize('path', ['/windows', '/windows/'])
+def test_windows_short_link_redirects_to_the_setup_asset_or_the_store(browser, path):
+    """The dev server asks the live GitHub API: until a release carries a Setup.exe (worker.test.js covers
+    that case with fixtures) the documented fallback is the uncached Microsoft Store listing."""
+    with browser.new_context() as context:
+        response = context.request.get(BASE + path, max_redirects=0)
+        assert response.status == 302
+        location = response.headers['location']
+        if location.startswith('https://github.com/'):
+            assert location.startswith('https://github.com/UmutYLCN/blackboard-sync/releases/download/')
+            assert location.endswith('-Setup.exe')
+            assert 'public' in response.headers.get('cache-control', '')
+        else:
+            assert location == 'https://apps.microsoft.com/detail/9nxjcq5jl1kb'
+            assert response.headers.get('cache-control') == 'no-store'
 
 
 def test_promo_video_answers_byte_ranges(browser):
