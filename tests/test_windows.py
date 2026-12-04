@@ -671,10 +671,9 @@ def test_windows_settings_are_sections_of_rows(monkeypatch, tmp_path):
     now = datetime.now(timezone.utc)
     window.update_status(main_status(model, now))
     heading = [w.options['text'] for w in widgets if w.options.get('font') == ("Segoe UI", 11, "bold") and w.options.get('text')]
-    titles = ['Account', 'Sync', 'Folder', 'Updates', 'Danger zone']  # no Calendar yet
+    titles = ['Account', 'Sync', 'Folder', 'Updates', 'Danger zone']
     assert [text for text in heading if text in titles] == titles
     assert set(window.settings_rows) == {row.key for section in form_module.settings_sections(notebooklm=True, auto_relogin=True)
-                                         if section.key != form_module.SECTION_CALENDAR
                                          for row in section.rows}
     danger = next(w for w in widgets if w.options.get('text') == 'Danger zone')
     assert danger.options['foreground'] == '#b00020'

@@ -13,6 +13,7 @@ DOWNLOAD = 'https://github.com/UmutYLCN/blackboard-sync/releases/download/v9.8.7
 API = 'https://api.github.com/repos/UmutYLCN/blackboard-sync/releases/latest'
 RELEASE = {'tag_name': 'v9.8.7', 'assets': [
     {'name': 'Blackboard-Sync-9.8.7.dmg', 'browser_download_url': DOWNLOAD + 'Blackboard-Sync-9.8.7.dmg'},
+    {'name': 'Blackboard-Sync-9.8.7-Setup.exe', 'browser_download_url': DOWNLOAD + 'Blackboard-Sync-9.8.7-Setup.exe'},
 ]}
 STATS = {'total': 746, 'mac': 100, 'windows': 646, 'updated': '2026-11-11T00:00:00Z'}
 
@@ -67,8 +68,10 @@ def test_home_layout_downloads_and_scrolling(browser, locale, path, heading, wid
         expect(page.locator('.hero a[href="https://github.com/UmutYLCN/blackboard-sync"]')).to_have_count(0)
         expect(page.locator('#download-macos')).to_have_attribute('href', DOWNLOAD + 'Blackboard-Sync-9.8.7.dmg')
         expect(page.locator('[data-version="macos"]')).to_contain_text('v9.8.7')
-        # The Windows button is the Microsoft Store listing; script.js must leave it alone.
-        expect(page.locator('#download-windows')).to_have_attribute('href', STORE_URL)
+        expect(page.locator('#download-windows')).to_have_attribute('href', DOWNLOAD + 'Blackboard-Sync-9.8.7-Setup.exe')
+        expect(page.locator('[data-version="windows"]')).to_contain_text('v9.8.7')
+        # The Microsoft Store badge is a separate link; script.js must leave it alone.
+        expect(page.locator('#download-windows-store')).to_have_attribute('href', STORE_URL)
         expected_stats = '700+ downloads' if locale == 'en' else '700+ indirme'
         expect(page.locator('#download-stats')).to_be_visible()
         expect(page.locator('#download-stats')).to_have_text(expected_stats)
@@ -105,7 +108,9 @@ def test_release_api_failure_preserves_localized_download_fallback(browser, loca
         page.goto(BASE + path)
         expect(page.locator('#download-macos')).to_have_attribute('href', RELEASE_PAGE)
         expect(page.locator('[data-version="macos"]')).to_contain_text(label)
-        expect(page.locator('#download-windows')).to_have_attribute('href', STORE_URL)
+        expect(page.locator('#download-windows')).to_have_attribute('href', RELEASE_PAGE)
+        expect(page.locator('[data-version="windows"]')).to_contain_text(label)
+        expect(page.locator('#download-windows-store')).to_have_attribute('href', STORE_URL)
 
 
 @pytest.mark.parametrize('locale,path,expected', [
@@ -193,6 +198,8 @@ def test_old_turkish_privacy_links_redirect_to_turkish(browser, path):
 @pytest.mark.parametrize('path,suffix', [
     ('/mac', '.dmg'),
     ('/mac/', '.dmg'),
+    ('/windows', '-Setup.exe'),
+    ('/windows/', '-Setup.exe'),
 ])
 def test_short_download_links_redirect_to_release_asset(browser, path, suffix):
     with browser.new_context() as context:
@@ -202,14 +209,6 @@ def test_short_download_links_redirect_to_release_asset(browser, path, suffix):
         assert location.startswith('https://github.com/UmutYLCN/blackboard-sync/releases/download/')
         assert location.endswith(suffix)
         assert 'public' in response.headers.get('cache-control', '')
-
-
-@pytest.mark.parametrize('path', ['/windows', '/windows/'])
-def test_windows_short_link_redirects_to_the_store(browser, path):
-    with browser.new_context() as context:
-        response = context.request.get(BASE + path, max_redirects=0)
-        assert response.status == 302
-        assert response.headers['location'] == 'https://apps.microsoft.com/detail/9nxjcq5jl1kb'
 
 
 def test_promo_video_answers_byte_ranges(browser):

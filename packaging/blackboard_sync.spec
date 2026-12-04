@@ -7,8 +7,6 @@ from PyInstaller.utils.hooks import collect_submodules, copy_metadata
 
 ROOT = Path(SPECPATH).parent
 sys.path.insert(0, str(ROOT / "packaging"))
-from google_oauth_bundle import oauth_datas
-GOOGLE_OAUTH_DATAS = oauth_datas(ROOT)
 VERSION = re.search(
     r'__version__ = "([^"]+)"', (ROOT / "src" / "blackboard_sync" / "__init__.py").read_text()
 ).group(1)
@@ -31,7 +29,7 @@ a = Analysis(
         (str(ROOT / "assets" / "icon" / "logo.png"), "assets/icon"),
         # The AI tools' logos on Home's card (ai_launcher.LOGO_DIR).
         (str(ROOT / "src" / "blackboard_sync" / "ai_logos"), "blackboard_sync/ai_logos"),
-    ] + GOOGLE_OAUTH_DATAS + copy_metadata("notebooklm-py"),
+    ] + copy_metadata("notebooklm-py"),
     # The sync child run and the menu bar app are imported lazily by app_entry,
     # the in-app sign-in window (WKWebView) lazily by login.
     hiddenimports=[

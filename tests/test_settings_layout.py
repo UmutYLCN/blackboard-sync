@@ -3,7 +3,6 @@
 from dataclasses import fields
 
 from blackboard_sync import uninstall
-from blackboard_sync.gcal import CalendarStatus
 from blackboard_sync.menubar import settings_form as f
 from blackboard_sync.menubar.settings_form import (
     SECTION_AI,
@@ -13,7 +12,6 @@ from blackboard_sync.menubar.settings_form import (
     CONTROL_SWITCH,
     SECTION_ACCOUNT,
     SECTION_APPEARANCE,
-    SECTION_CALENDAR,
     SECTION_DANGER,
     SECTION_FOLDER,
     SECTION_ORDER,
@@ -41,18 +39,17 @@ def all_rows():
     return [row for section in settings_sections(notebooklm=True, auto_relogin=True) for row in section.rows]
 
 
-def test_the_sections_come_in_the_planned_order_with_a_slot_for_the_calendar():
-    assert SECTION_ORDER == (SECTION_ACCOUNT, SECTION_SYNC, SECTION_APPEARANCE, SECTION_CALENDAR, SECTION_NOTEBOOKLM,
+def test_the_sections_come_in_the_planned_order_and_there_is_no_google_calendar_section():
+    assert SECTION_ORDER == (SECTION_ACCOUNT, SECTION_SYNC, SECTION_APPEARANCE, SECTION_NOTEBOOKLM,
                              SECTION_AI, SECTION_FOLDER, SECTION_UPDATES, SECTION_DANGER)
-    # The immediate Calendar controls occupy the reserved slot.
-    assert SECTION_CALENDAR in SECTIONS
+    assert "calendar" not in SECTIONS
     assert [section.key for section in settings_sections()] == [
-        SECTION_ACCOUNT, SECTION_SYNC, SECTION_CALENDAR, SECTION_AI, SECTION_FOLDER, SECTION_UPDATES, SECTION_DANGER]
+        SECTION_ACCOUNT, SECTION_SYNC, SECTION_AI, SECTION_FOLDER, SECTION_UPDATES, SECTION_DANGER]
     assert [section.title for section in settings_sections()] == [
-        "Account", "Sync", "Google Calendar", "AI assistant", "Folder", "Updates", "Danger zone"]
+        "Account", "Sync", "AI assistant", "Folder", "Updates", "Danger zone"]
     # Appearance (the theme) only where the window can change it: the Windows WebView2 window.
-    assert [section.key for section in settings_sections(appearance=True)][:4] == [
-        SECTION_ACCOUNT, SECTION_SYNC, SECTION_APPEARANCE, SECTION_CALENDAR]
+    assert [section.key for section in settings_sections(appearance=True)][:3] == [
+        SECTION_ACCOUNT, SECTION_SYNC, SECTION_APPEARANCE]
     assert [row.key for row in SECTIONS[SECTION_APPEARANCE].rows] == ["theme"]
 
 
@@ -61,7 +58,6 @@ def test_the_rows_of_each_section():
     assert rows == {
         SECTION_ACCOUNT: ["base_url", "account"],
         SECTION_SYNC: ["interval", "autostart", "language"],
-        SECTION_CALENDAR: ["google_calendar", "google_calendar_sync", "google_calendar_disconnect"],
         SECTION_AI: ["ai_terminal", "ai_resume"],
         SECTION_FOLDER: ["dest"],
         SECTION_UPDATES: ["check_updates", "update"],
@@ -87,12 +83,11 @@ def test_controls_match_what_they_edit():
     # What acts at once (or only chooses) has no field, so Save and Cancel never touch it.
     immediate = {row.key: row.control for row in all_rows() if not row.field}
     assert immediate == {"account": CONTROL_BUTTON, "update": CONTROL_BUTTON, "uninstall": CONTROL_BUTTON,
-                         "google_calendar": CONTROL_BUTTON, "google_calendar_sync": CONTROL_BUTTON,
-                         "google_calendar_disconnect": CONTROL_BUTTON, "notebooklm_disconnect": CONTROL_BUTTON}
+                         "notebooklm_disconnect": CONTROL_BUTTON}
 
 
 def test_every_row_has_a_description_or_a_live_one():
-    live = {"account", "update", "google_calendar"}  # the status supplies their text
+    live = {"account", "update"}  # the status supplies their text
     for row in all_rows():
         assert row.title or row.key in live, row.key
         if row.key not in live | {"notebooklm_auto"}:  # its title says it all
@@ -167,54 +162,3 @@ def test_update_and_uninstall_rows():
         "Version 1.5.5", "Update to 1.6.0", False)
     assert states["uninstall"].enabled
     assert not row_states(status())["uninstall"].enabled  # a sync or sign-in holds the job slot
-
-
-def calendar_row(calendar, **kwargs):
-    return row_states(status(calendar=calendar, **kwargs))["google_calendar"]
-
-
-def test_calendar_card_after_a_cancelled_or_timed_out_connect_is_not_connected():
-    # Nothing is stored for a connect that did not finish, so the saved status is the plain one.
-    plain = f.calendar_presentation(CalendarStatus())
-    assert (plain.title, plain.button, plain.warning, plain.show_connect) == (
-        "Not connected", "Connect Google Calendar", False, True)
-    assert not plain.show_sync and not plain.show_disconnect
-    state = calendar_row(CalendarStatus())
-    assert (state.title, state.button, state.enabled, state.warning) == (
-        "Not connected", "Connect Google Calendar", True, False)
-    # An error left behind by an older version does not turn the card into an error card.
-    stale = f.calendar_presentation(CalendarStatus(False, last_error="Google Calendar authorization timed out."))
-    assert (stale.title, stale.warning, stale.button) == ("Not connected", False, "Connect Google Calendar")
-
-
-def test_the_notice_replaces_only_the_explanation_for_a_moment():
-    notice = "Google Calendar authorization timed out."
-    shown = f.calendar_presentation(CalendarStatus(), notice=notice)
-    assert (shown.title, shown.detail, shown.button, shown.warning) == (
-        "Not connected", notice, "Connect Google Calendar", False)
-    assert f.calendar_presentation(CalendarStatus()).detail == "Connect to see Blackboard deadlines in Google Calendar."
-    assert calendar_row(CalendarStatus(), calendar_notice=notice).detail == notice
-    # While a connect is running the card is about that, not about the last attempt.
-    busy = f.calendar_presentation(CalendarStatus(), "connect", notice=notice)
-    assert busy.title == "Google Calendar operation in progress…" and busy.detail != notice
-
-
-def test_calendar_card_when_connected():
-    shown = f.calendar_presentation(CalendarStatus(True, last_sync="2026-10-18T10:00:00+00:00"))
-    assert (shown.title, shown.warning, shown.show_connect, shown.show_sync, shown.show_disconnect) == (
-        "Connected", False, False, True, True)
-
-
-def test_calendar_card_keeps_the_error_when_a_connected_sync_fails():
-    shown = f.calendar_presentation(CalendarStatus(True, last_error="Google Calendar sync failed."))
-    assert (shown.title, shown.detail, shown.button, shown.warning) == (
-        "Google Calendar error", "Google Calendar sync failed.", "Reconnect", True)
-    assert shown.show_connect and shown.show_disconnect and not shown.show_sync
-
-
-def test_calendar_card_when_it_needs_a_reconnect():
-    shown = f.calendar_presentation(
-        CalendarStatus(True, last_error="Google Calendar needs to be reconnected", needs_reconnect=True))
-    assert (shown.title, shown.button, shown.warning) == (
-        "Google Calendar needs to be reconnected", "Reconnect", True)
-    assert shown.show_connect and shown.show_disconnect and not shown.sync_enabled

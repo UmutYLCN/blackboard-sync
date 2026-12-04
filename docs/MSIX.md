@@ -31,14 +31,11 @@ On Windows with Python 3.12 and the Windows 10/11 SDK (for `makeappx.exe`):
 ```
 
 This writes `dist\Blackboard-Sync-<version>-x64.msix`, unsigned. Ordinary CI
-builds a test package on pull requests and pushes to `main`, without production
-Google OAuth metadata. **Do not upload the ordinary `msix` CI artifact to the Store.**
+builds a test package on pull requests and pushes to `main`. **Do not upload the ordinary `msix` CI artifact to the Store.**
 
-For a submission, run **Microsoft Store package** (`.github/workflows/store.yml`)
-on `main`. This manual workflow requires the existing
-`GOOGLE_CALENDAR_OAUTH_CLIENT_JSON` repository secret, checks the bundled
-configuration both before packaging and inside the installed package, and runs
-the normal MSIX smoke tests. Only after they pass does it upload the
+For a submission, run **Microsoft Store package** (`.github/workflows/store.yml`).
+This manual workflow builds the package and runs the normal MSIX smoke tests inside
+the installed package. Only after they pass does it upload the
 `microsoft-store` artifact with the unsigned package, `SHA256SUMS.txt` and the
 source commit in `BUILD.txt`:
 
@@ -49,10 +46,8 @@ gh run download <successful-run-id> --name microsoft-store --dir store/microsoft
 ```
 
 This builds the package only; it does not publish or submit to Partner Center.
-For an equivalent local production build, provide the gitignored Desktop client
-JSON described in `docs/GOOGLE_CALENDAR_SETUP.md`, set
-`BBSYNC_REQUIRE_GOOGLE_OAUTH=1`, then run the build and
-`./scripts/smoke-test-msix.ps1 -RequireGoogleCalendar` on Windows.
+For an equivalent local build, run `./scripts/build-msix.ps1` and then
+`./scripts/smoke-test-msix.ps1` on Windows.
 
 ## Sideload test on your own PC
 

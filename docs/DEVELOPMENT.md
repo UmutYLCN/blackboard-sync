@@ -230,7 +230,7 @@ school, and sign out or in). A sidebar switches between the sections:
   up to 300, with size and status like Drive's table (`menubar.json` `activity`); a click
   opens the file.
 - **Announcements**: every synced current-term announcement. The app's own warnings are
-  not listed here; sign-in, a failed sync and an update show on Home, Calendar problems in Settings.
+  not listed here; sign-in, a failed sync and an update show on Home.
   What a finished sync could not do (files, courses, a bad connection) is one line on Home's status
   card (`main_window_model.sync_problem_line`).
 - **Settings** (the gear, not in the sidebar): the [settings](#settings).
@@ -270,7 +270,7 @@ small title over a rounded card whose rows have a title and a description on the
 their control on the right (switches for the on/off settings on macOS, check boxes in the
 Windows window; the Store build has no update or uninstall controls and no Danger zone). The sections, their rows and
 the texts that follow the app are data in `settings_form.py` (`SECTIONS`, `SECTION_ORDER`,
-`row_states`); a slot between Sync and Folder is kept for a later Calendar section. They
+`row_states`). They
 are, in order, Account, Sync, Folder, Updates and a red Danger zone:
 
 - **Account** — **Your school's Blackboard address**, prefilled with
@@ -923,8 +923,7 @@ and tick **Start when the computer starts** again.
 - Nothing is sent anywhere except to Blackboard itself; for the menu bar
   app's update check, an anonymous request to GitHub for this project's
   latest release (switch it off with **Check for updates automatically**);
-  and, only once you connect them, to Google for
-  [Google Calendar](#optional-google-calendar-integration) and
+  and, only once you connect it, to Google for
   [NotebookLM](#optional-notebooklm).
 - Session data, sync state and course material are never stored in this
   repository; `.gitignore` also blocks them as a safety net.
@@ -1030,14 +1029,16 @@ git tag "v<version>"
 git push origin "v<version>"
 ```
 
-The `Release` workflow builds the `.dmg` on a macOS runner, then publishes one
-GitHub Release holding it plus a `SHA256SUMS.txt` that the app's updater
-verifies it against. Rerunning it for the same tag replaces the release's
+The `Release` workflow builds the `.dmg` on a macOS runner and the Windows
+`Blackboard-Sync-<version>-Setup.exe` (Inno Setup, unsigned) on a Windows runner,
+then publishes one GitHub Release holding both plus a `SHA256SUMS.txt` that the
+macOS updater verifies its `.dmg` against. The website's `/mac` and `/windows`
+links and download buttons resolve to those two assets by name. Rerunning it for the same tag replaces the release's
 assets. Running the workflow by hand (Actions > Release > Run workflow) builds
-and smoke-tests the `.dmg` as a workflow artifact and publishes nothing. A tag
+and smoke-tests both installers as workflow artifacts and publishes nothing. A tag
 with a `-` (`v1.3.0-rc1`) is published as a pre-release, which `install.sh` and
-the updater ignore. Windows is not published to GitHub: it ships only through
-the Microsoft Store ([MSIX.md](MSIX.md)).
+the updater ignore. The Microsoft Store package is built separately
+([MSIX.md](MSIX.md)) and is not attached to the release.
 
 ### Raising the minimum allowed version
 
@@ -1070,8 +1071,11 @@ unknown-schema or missing-key responses never block.
 
 ### Windows build
 
-Windows ships only as the Microsoft Store package ([MSIX.md](MSIX.md)); GitHub
-releases carry no Windows installer. `scripts/freeze-windows.ps1` freezes the
+Windows ships two ways: the Microsoft Store package ([MSIX.md](MSIX.md)) and the
+unsigned per-user Inno Setup installer that a release tag attaches to its GitHub
+release (`scripts/build-windows.ps1`, `packaging/installer.iss`;
+`scripts/smoke-test-windows.ps1` installs, checks and uninstalls it). The Setup
+build has no self-updater. `scripts/freeze-windows.ps1` freezes the
 tray app with PyInstaller (`packaging/blackboard_sync_windows.spec`) into two
 programs sharing one folder: the windowed `Blackboard Sync.exe`, and
 `blackboard-sync-cli.exe`, a console twin the app runs for sync and sign-in
@@ -1184,7 +1188,7 @@ How it is put together:
   (`Bridge.next_state` waits until there is one), so the app never waits on the GUI.
   Closing the window hides it; Quit destroys it and pywebview's loop ends.
 - Yes/no questions (sign out, quit while busy, language restart) are native Windows message
-  boxes; the folder change, uninstall, Google Calendar and NotebookLM questions are the page's own
+  boxes; the folder change, uninstall and NotebookLM questions are the page's own
   dialogs (`WebHost.ask` waits on the app's thread for the answer the page sends).
 - The settings form is edited in the page and sent whole on Save; `web_window.form_values`
   checks the types and `settings_form.submit` the values, as for the Tk and macOS windows.
@@ -1209,88 +1213,6 @@ then exit after launching it. Installation waits until sync/sign-in is idle and
 blocks new jobs while downloading. Update-toast clicks use the current user's
 `HKCU\Software\Classes\blackboard-sync` URI registration to forward a fixed
 update action to the running tray; no URI-supplied command is executed.
-
-## Optional Google Calendar integration
-
-`gcal.py` is GUI-free and uses `requests` plus stdlib only. `calendar
-connect|status|sync|disconnect` is a separate CLI group; `sync.py` and `deadlines.py`
-have no Google dependency or implicit Google network calls. See
-[GOOGLE_CALENDAR_SETUP.md](GOOGLE_CALENDAR_SETUP.md) for client creation and manual
-acceptance checks. The public Desktop client ID is set in `gcal.CLIENT_ID`; development clients can
-override it with `BBSYNC_GOOGLE_CLIENT_ID`.
-
-OAuth uses the system browser, an IPv4 loopback listener on a random port,
-state verification, PKCE S256 and offline access. The only scope is
-`https://www.googleapis.com/auth/calendar.app.created`, verified against Google's
-current scope/method documentation: it permits creating and managing the app's
-secondary calendars without granting access to the user's main calendar. No user
-calendar list is fetched. Tokens and OAuth callback URLs must never be logged.
-Native credential stores hold refresh tokens (macOS security CLI over stdin;
-Windows pywin32); other platforms use `session.write_private_json`. An explicit
-vault failure is an error, not a silent fallback to plaintext. Access tokens live
-in memory. Profile-specific vault names prevent separate data directories from
-sharing credentials accidentally.
-
-A dedicated `Blackboard Deadlines` secondary calendar ID is saved privately.
-Missing calendars (404/410) are recreated. Source is `State.deadline_courses`,
-excluding `courses.load_disabled`, keyed like `due_reminders`: course ID plus
-column ID. Event times are UTC, ending at the due instant, starting 30 minutes
-earlier. Google reminders default off (opt-in parameter). Every managed event has
-private `bbKey`, `bbHash` and `bbManaged` properties. Only events filtered by
-`bbManaged=1` in the dedicated calendar are read, with pagination. The mapping is
-reconstructed from these properties on each run, so loss of the mapping or a
-crash after a remote write is recoverable. Each insertion gets a fresh random event ID, reused across its HTTP retries.
-This makes ambiguous insert conflicts recoverable without reusing deleted IDs
-when a hidden course is enabled again (Google may retain deleted tombstones). A key's mapping is saved atomically after each successful
-write; partial failure never throws away successful work.
-
-The source hash covers title, normalized due instant, Blackboard link, course
-name and reminder choice. An unchanged run has zero event writes. Removed keys
-and hidden courses are deleted; elapsed due times alone never cause deletion.
-New events older than 14 days are skipped. An unreadable/missing Blackboard cache
-must not be interpreted as removal of every deadline. Requests are sequential,
-time bounded, and retry 429, 5xx and rate-limit reasons with bounded backoff.
-Cross-process locking serializes Calendar actions separately from Blackboard.
-`CalendarAuthExpired` belongs to the existing user-facing exception hierarchy;
-it does not sign the student out of Blackboard.
-
-Both desktop apps call `jobs.calendar_after_sync` after successful Blackboard
-runs (including scheduled/manual/Resume), then launch an independent Calendar
-worker. Calendar failures do not replace the successful Blackboard outcome.
-`AppModel.calendar` is a `CalendarStatus` (connected, last_sync, last_error,
-needs_reconnect); it is persisted with app state, with durable Calendar metadata
-in `google-calendar.json`. `calendar_busy` and cancellation belong to this worker,
-independent of the Blackboard slot. Pause cancels Calendar sync between requests
-and prevents new automatic work. A revoked grant shows on the Calendar row
-in Settings. `settings_form` provides
-GUI-free row presentation for every state. Connection and disconnection act
-immediately and never modify the Save/Cancel form values. Windows shares the
-worker but not the native connection controls yet; see the setup guide.
-
-Disconnect deletes the dedicated calendar only on explicit opt-in, then revokes
-the refresh token and clears local connection/mapping/credential state. Keeping
-the Google calendar retains just its ID in private `google-calendar-target.json`,
-so reconnect can reuse/delete the original calendar without creating another one.
-If no ID is known, a delete request fails explicitly before revocation; it never
-reports deletion as successful. Do not broaden the OAuth scope to enumerate the
-user's calendar list. Older orphaned calendars require manual cleanup in Google.
-The macOS section uses one stable compact card with a status, a local-time last
-sync, and a single action group: Connect; Sync/Disconnect; or Reconnect/Disconnect.
-A connected status is text rather than a disabled duplicate action. If
-Google cannot be reached, report failure so revocation can be retried. A revoked
-grant cannot delete a remote calendar: reconnect or delete it in Google settings.
-The data sent is described in the README, usage guide, privacy policy and Store
-listing drafts. No site publication or Store submission is part of this change.
-
-Suggested commit message:
-
-```text
-Add optional Google Calendar deadline sync and desktop background integration
-
-Use calendar.app.created: the narrow scope supports creating and managing only
-app-created secondary calendars, without access to the user's primary calendar.
-```
-
 
 ## Optional NotebookLM
 
@@ -1330,7 +1252,7 @@ new height; with Reduce motion none of this animates. The Windows page draws the
 changes the text and the bar and does not restart their animation; the Tk window has a plain version.
 
 **It never touches a Blackboard sync.** Runs happen in a child process (`blackboard-sync notebooklm
-sync`, JSON events on stdout) in a slot of their own beside the calendar one, `model.notebooklm_busy`,
+sync`, JSON events on stdout) in a slot of their own, `model.notebooklm_busy`,
 so `model.busy` stays free. The macOS and Windows apps start one with `--auto` after a successful sync, if
 `Settings.notebooklm_auto` is on and `wants_notebooklm` agrees. A sync that ends while a run is going
 sets `notebooklm_again`. Results reach only the Home card, through `last-run.json`, read by
@@ -1390,12 +1312,3 @@ shows on the card. Only a sync reaches it, so a computer off for a long time sti
 `notebooklm/library`, so the library's own files stay inside the data folder and do not meet a
 `~/.notebooklm` a developer may have. `disconnect` deletes the session, last run, profile and library
 folder and keeps `state.json`.
-
-## Release 1.6.0 controls
-
-Desktop OAuth metadata comes from the gitignored local JSON for source/local
-builds, and from the Actions repository secret for release builds. PyInstaller
-uses `packaging/google_oauth_bundle.py` on both platforms. It writes only client
-ID/secret metadata to a private build file and includes it in the bundle; it never
-packages a user's Google token or Blackboard session. Release CI requires valid
-metadata and never includes it in test-job environments or tracked source.

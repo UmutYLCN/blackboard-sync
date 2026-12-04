@@ -5,7 +5,7 @@ is one scrolling page of sections, each a card of rows (``SECTIONS``, in the ord
 ``SECTION_ORDER``): Account (school address and, where the window has no account popover,
 who is signed in with sign in or out), Sync
 (sync interval, start at login, automatic re-sign-in, language), Folder (destination), Updates (automatic checks, check now, version) and, last, a Danger
-zone (uninstall). Calendar connection actions sit between Sync and Folder, and so does AI assistant (which
+zone (uninstall). AI assistant sits between Sync and Folder (which
 terminal opens and whether the AI tool continues its last session, ``ai_launcher``). Dersler (``courses.py``) picks the courses that sync. The GUI layers (``main_window.py`` on macOS,
 ``windows/main_window.py``) only draw ``FormValues`` and ``WindowStatus`` and
 report which button was pressed.
@@ -19,8 +19,6 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from blackboard_sync import __version__, ai_launcher, demo, licensing, macos_bookmarks, uninstall, updater
-from blackboard_sync.gcal import CalendarStatus
-from blackboard_sync.deadlines import parse_due
 from blackboard_sync.i18n import DEFAULT_LANGUAGE, LANGUAGES, language_name, normalize_language, ntr, tr
 from blackboard_sync.menubar.model import (
     DEST_MOVE,
@@ -133,13 +131,13 @@ def window_height(content: float, chrome: float, available: float) -> int:
 # A row is a title and a secondary description on the left and its control on the right. The
 # controls of rows with a ``field`` edit that ``FormValues`` field (saved with Save, dropped with
 # Cancel); the others act at once (a button).
-SECTION_ACCOUNT, SECTION_SYNC, SECTION_CALENDAR, SECTION_FOLDER = "account", "sync", "calendar", "folder"
+SECTION_ACCOUNT, SECTION_SYNC, SECTION_FOLDER = "account", "sync", "folder"
 SECTION_UPDATES, SECTION_DANGER = "updates", "danger"
 SECTION_APPEARANCE = "appearance"  # the Windows WebView2 window only (``settings_sections(appearance=True)``)
 SECTION_NOTEBOOKLM = "notebooklm"  # only where the app has it (``settings_sections(notebooklm=True)``)
 SECTION_AI = "ai"
-# Top to bottom; Calendar actions are immediate, outside the saved form.
-SECTION_ORDER = (SECTION_ACCOUNT, SECTION_SYNC, SECTION_APPEARANCE, SECTION_CALENDAR, SECTION_NOTEBOOKLM,
+# Top to bottom.
+SECTION_ORDER = (SECTION_ACCOUNT, SECTION_SYNC, SECTION_APPEARANCE, SECTION_NOTEBOOKLM,
                  SECTION_AI, SECTION_FOLDER, SECTION_UPDATES, SECTION_DANGER)
 
 CONTROL_FIELD, CONTROL_POPUP, CONTROL_SWITCH, CONTROL_BUTTON = "field", "popup", "switch", "button"
@@ -231,11 +229,6 @@ SECTIONS = {section.key: section for section in (
     SettingsSection(SECTION_APPEARANCE, T_SECTION_APPEARANCE, (
         SettingRow("theme", T_THEME_LABEL, T_THEME_DETAIL, CONTROL_POPUP),
     )),
-    SettingsSection(SECTION_CALENDAR, tr("Google Calendar"), (
-        SettingRow("google_calendar", "", detail=" ", button=tr("Connect Google Calendar")),
-        SettingRow("google_calendar_sync", tr("Sync calendar now"), button=tr("Sync calendar now")),
-        SettingRow("google_calendar_disconnect", tr("Disconnect Google Calendar"), button=tr("Disconnect")),
-    ), footer=tr("Sends deadlines to a dedicated Blackboard Deadlines calendar. Your other calendars stay private.")),
     SettingsSection(SECTION_NOTEBOOKLM, "Gemini Notebook", (
         SettingRow("notebooklm_auto", T_NOTEBOOKLM_AUTO, control=CONTROL_SWITCH, field="notebooklm_auto"),
         SettingRow("notebooklm_status", "", control=CONTROL_BUTTON, button=T_NOTEBOOKLM_SET_UP),
@@ -312,8 +305,6 @@ class RowState:
 
 def row_states(status: "WindowStatus") -> dict[str, RowState]:
     """The live part of the rows (who is signed in, the update button, uninstall)."""
-    calendar = calendar_presentation(status.calendar, status.calendar_busy, status.calendar_paused,
-                                      status.calendar_notice)
     mas = licensing.is_mas()
     update_row = (
         RowState(title=status.version, button="", enabled=False)
@@ -321,10 +312,6 @@ def row_states(status: "WindowStatus") -> dict[str, RowState]:
         else RowState(title=status.version, button=status.update_title, enabled=status.update_enabled)
     )
     return {
-        "google_calendar": RowState(title=calendar.title, detail=calendar.detail, button=calendar.button,
-                                     enabled=calendar.enabled, warning=calendar.warning),
-        "google_calendar_sync": RowState(button=calendar.sync_button, enabled=calendar.sync_enabled),
-        "google_calendar_disconnect": RowState(enabled=calendar.disconnect_enabled),
         "account": RowState(title=status.account, button=status.account_title, enabled=status.account_enabled,
                             warning=status.account_warning),
         "update": update_row,
@@ -349,63 +336,6 @@ def notebooklm_status_state(status: "WindowStatus") -> RowState:
 def notebooklm_status_action(status: "WindowStatus") -> str:
     """The window action of the status row's button."""
     return "notebooklm_disconnect" if status.notebooklm_connected else "notebooklm_connect"
-
-
-@dataclass(frozen=True)
-class CalendarPresentation:
-    """One stable card: status, explanation, and only the relevant actions."""
-    title: str
-    detail: str
-    button: str
-    enabled: bool = True
-    warning: bool = False
-    show_connect: bool = True
-    show_sync: bool = False
-    show_disconnect: bool = False
-    sync_button: str = ""
-    sync_enabled: bool = False
-    disconnect_enabled: bool = False
-
-
-def calendar_presentation(status: CalendarStatus, busy: str | None = None,
-                          paused: bool = False, notice: str = "") -> CalendarPresentation:
-    """The Google Calendar card.
-
-    The error card is for a calendar that was connected (a failed sync, access taken back by
-    Google). A connect that was cancelled or timed out is no error: the card says "Not connected"
-    and ``notice`` (short-lived, never stored) replaces its explanation for a moment.
-    """
-    shown = _calendar_card(status, busy, paused)
-    return replace(shown, detail=notice) if notice and not busy else shown
-
-
-def _calendar_card(status: CalendarStatus, busy: str | None, paused: bool) -> CalendarPresentation:
-    reconnect = status.needs_reconnect or (status.connected and bool(status.last_error))
-    connect = not status.connected or reconnect or busy == "connect"
-    controls = dict(show_connect=connect, show_sync=status.connected and not connect,
-                    show_disconnect=status.connected,
-                    sync_button=tr("Syncing…") if busy == "sync" else tr("Sync calendar now"),
-                    sync_enabled=status.connected and not reconnect and not busy and not paused,
-                    disconnect_enabled=status.connected and not busy)
-    if busy:
-        return CalendarPresentation(tr("Google Calendar operation in progress…"),
-                                    tr("You can cancel while authorization is waiting in the browser.")
-                                    if busy == "connect" else tr("Please wait for the calendar operation to finish."),
-                                    tr("Cancel"), busy == "connect", **controls)
-    if reconnect:
-        return CalendarPresentation(tr("Google Calendar needs to be reconnected") if status.needs_reconnect
-                                    else tr("Google Calendar error"), status.last_error or "",
-                                    tr("Reconnect"), warning=True, **controls)
-    if status.connected:
-        instant = parse_due(status.last_sync)
-        when = instant.astimezone().strftime("%Y-%m-%d %H:%M") if instant else None
-        return CalendarPresentation(tr("Connected"),
-                                    tr("Last calendar sync: {time}").format(time=when)
-                                    if when else tr("Calendar has not synced yet."),
-                                    "", False, **controls)
-    return CalendarPresentation(tr("Not connected"),
-                                tr("Connect to see Blackboard deadlines in Google Calendar."),
-                                tr("Connect Google Calendar"), **controls)
 
 
 def dest_change_message(old: Path, new: Path, files: int) -> str:
@@ -476,10 +406,6 @@ class WindowStatus:
     update_action: str  # "check_updates" | "update"
     update_enabled: bool
     uninstall_enabled: bool = False
-    calendar: CalendarStatus = CalendarStatus()
-    calendar_busy: str | None = None
-    calendar_paused: bool = False
-    calendar_notice: str = ""
     notebooklm_connected: bool = False
     notebooklm_busy: bool = False
     ai_terminals: frozenset[str] | None = None
@@ -507,8 +433,6 @@ def window_status(model: AppModel) -> WindowStatus:
     else:
         update_title, update_action = T_CHECK_NOW, "check_updates"
     return WindowStatus(
-        calendar=model.calendar, calendar_busy=model.calendar_busy, calendar_paused=model.paused,
-        calendar_notice=model.current_calendar_notice(),
         notebooklm_connected=model.notebooklm.connected, notebooklm_busy=model.notebooklm_busy is not None,
         ai_terminals=model.ai_terminals, ai_terminal=model.ai_terminal,
         account=account,
@@ -520,8 +444,7 @@ def window_status(model: AppModel) -> WindowStatus:
         update_title=update_title,
         update_action=update_action,
         update_enabled=updates.busy is None,
-        uninstall_enabled=(idle and updates.busy is None and model.calendar_busy is None
-                           and model.notebooklm_busy is None),
+        uninstall_enabled=(idle and updates.busy is None and model.notebooklm_busy is None),
     )
 
 

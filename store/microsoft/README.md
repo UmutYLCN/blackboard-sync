@@ -125,10 +125,9 @@ rating in most regions; IARC decides.
 ### 4. Packages
 
 The Store signs the package, so upload the **unsigned** `.msix` from the
-**Microsoft Store package** workflow. Ordinary CI artifacts omit production Google
-OAuth metadata and are for testing only.
+**Microsoft Store package** workflow. Ordinary CI artifacts are for testing only.
 
-1. Run the workflow on the tested `main` commit. It checks production OAuth configuration inside the installed package and exercises startup, tray activation and package behavior.
+1. Run the workflow on the tested `main` commit. It exercises startup, tray activation and package behavior inside the installed package.
 2. Download the artifact after the workflow succeeds:
 
    ```sh

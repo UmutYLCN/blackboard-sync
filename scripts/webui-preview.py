@@ -170,7 +170,6 @@ def fixtures(now: datetime) -> dict[str, dict]:
     states["ai-none"] = (replace(synced, ai=main.ai_card(ai)), announcements, page)
     from blackboard_sync import uninstall
     from blackboard_sync.courses import CourseRow
-    from blackboard_sync.gcal import CalendarStatus
     from blackboard_sync.menubar.settings_form import FormValues
 
     today = now.astimezone().date()
@@ -199,16 +198,14 @@ def fixtures(now: datetime) -> dict[str, dict]:
                                     + past_days, "")
     full = replace(synced, activity=activity)
     settings_form = replace(form, uninstall_enabled=True, notebooklm_connected=True,
-                            ai_terminals=frozenset(("windows_terminal", "powershell", "cmd")),
-                            calendar=CalendarStatus(connected=True, last_sync="2026-10-18T12:05:00+00:00"))
+                            ai_terminals=frozenset(("windows_terminal", "powershell", "cmd")))
     for name, section, current, extra in (
         ("activity", main.ACTIVITY, full, {}),
         ("announcements-page", main.ANNOUNCEMENTS, full, {}),
         ("courses", main.COURSES, full, {}),
         ("calendar", main.CALENDAR, full, {}),
         ("settings", main.GENERAL, replace(full, form=settings_form), {}),
-        ("settings-error", main.GENERAL, replace(full, form=replace(form, calendar=CalendarStatus(needs_reconnect=True,
-                                                                     last_error="Token expired"))),
+        ("settings-error", main.GENERAL, replace(full, form=form),
          {"error": (tr("The address must start with https://."), "base_url")}),
         ("settings-dark-forced", main.GENERAL, replace(full, form=settings_form), {"theme": "dark"}),
         ("first-courses-dialog", main.OVERVIEW, full, {"dialog": {

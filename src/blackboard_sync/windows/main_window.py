@@ -811,8 +811,6 @@ class MainWindow:
         packaged = package.is_packaged()
         row = 0
         for section in form.settings_sections(notebooklm=True, auto_relogin=True):
-            if section.key == form.SECTION_CALENDAR:
-                continue  # Connection controls currently macOS/CLI only.
             if packaged and section.danger:
                 continue  # the Store removes the app; the Updates card says so
             row = self._build_section(frame, section, row, packaged)
@@ -1283,8 +1281,6 @@ class MainWindow:
         form_status = status.form
         self._refresh_terminal_dropdown(form_status)
         for key, state in form.row_states(form_status).items():
-            if key.startswith("google_calendar"):
-                continue
             self._apply_row_state(key, state)
         self._apply_row_state("notebooklm_disconnect", form.notebooklm_disconnect_state(form_status))
         self._animate()

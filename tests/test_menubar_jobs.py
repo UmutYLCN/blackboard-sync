@@ -114,6 +114,26 @@ def test_model_is_restored_from_last_run_and_saved_state(tmp_path):
     assert [r.path for r in restored.recent] == [f"{folder}/a.pdf"]
 
 
+def test_saved_google_calendar_leftovers_from_version_1_are_ignored(tmp_path):
+    """Google Calendar was removed in 2.0.0: its old saved state must neither crash nor come back."""
+    config = Config(data_dir=tmp_path / "data", dest=tmp_path / "University")
+    config.ensure_data_dir()
+    jobs.menubar_state_file(config).write_text(json.dumps({
+        "login_prompted": True,
+        "calendar": {"connected": True, "last_sync": "2026-10-18T12:05:00+00:00", "last_error": None,
+                     "needs_reconnect": False},
+        "calendar_busy": "sync",
+        "paused": True,
+    }))
+    for name in ("google-calendar.json", "google-calendar-events.json", "google-token.json"):
+        (config.data_dir / name).write_text("{not json")
+    model = jobs.load_model(config, NOW, autostart=False)
+    assert model.login_prompted is True and model.paused is True
+    assert not hasattr(model, "calendar") and not hasattr(model, "calendar_busy")
+    jobs.save_model(config, model)
+    assert "calendar" not in json.loads(jobs.menubar_state_file(config).read_text())
+
+
 def test_dry_run_summary_is_ignored(tmp_path):
     config = Config(data_dir=tmp_path)
     config.last_run_file.write_text(json.dumps({"status": "ok", "dry_run": True}))
@@ -284,7 +304,7 @@ def test_packaged_app_runs_cli_when_the_school_comes_first(monkeypatch):
     called = []
     monkeypatch.setattr("blackboard_sync.cli.main", lambda args: called.append(("cli", args)) or 0)
     monkeypatch.setattr("blackboard_sync.menubar.app.main", lambda args: called.append(("menubar", args)) or 0)
-    for args in (["--base-url", "https://bb.example.edu", "login"], ["--base-url=https://x.edu", "sync"], ["sync"], ["calendar", "status"]):
+    for args in (["--base-url", "https://bb.example.edu", "login"], ["--base-url=https://x.edu", "sync"], ["sync"], ["notebooklm", "status"]):
         monkeypatch.setattr(sys, "argv", ["Blackboard Sync", *args])
         app_entry.main()
     monkeypatch.setattr("blackboard_sync.windows.startup.run", lambda args: called.append(("tray", args)) or 0)

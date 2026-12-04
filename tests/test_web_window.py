@@ -427,10 +427,9 @@ def test_settings_buttons_act_only_while_shown_and_enabled():
     window.status = status(form=replace(FORM, uninstall_enabled=False))
     window._draw()
     window.run_setting("uninstall", "")  # disabled now
-    window.run_setting("google_calendar", "")  # Connect
-    window.run_setting("google_calendar_disconnect", "")  # not connected: not shown
+    window.run_setting("google_calendar", "")  # a removed setting: ignored
     window.run_setting("update", "")
-    assert events == [("action", "calendar_connect"), ("action", "check_updates")]
+    assert events == [("action", "check_updates")]
 
 
 def test_course_switch_and_theme():
@@ -464,7 +463,7 @@ def test_a_question_waits_for_the_page_and_closing_answers_no():
     host.answer(dialog["id"], "uninstall", True)
     asking.join(2)
     assert results == [True] and window.dialog is None
-    asking = threading.Thread(target=lambda: results.append(host.ask_calendar_disconnect()))
+    asking = threading.Thread(target=lambda: results.append(host.ask_dest_choice(Path("/home/u/old"), Path("/home/u/new"), 3)))
     asking.start()
     while host._question is None and asking.is_alive():
         time.sleep(0.01)
@@ -501,29 +500,11 @@ def test_theme_decides_light_or_dark(theme, windows_light, light):
     assert web_window.is_light(theme, windows_light) is light
 
 
-def test_tray_app_calendar_actions_and_theme(tmp_path, monkeypatch):
-    from blackboard_sync.gcal import CalendarStatus
+def test_tray_app_theme(tmp_path, monkeypatch):
     from blackboard_sync.settings import load_settings, save_settings
     from blackboard_sync.windows.app import jobs
 
     app = make_app(tmp_path)
-    threads = []
-    monkeypatch.setattr("blackboard_sync.windows.app.threading.Thread",
-                        lambda target, daemon: SimpleNamespace(start=lambda: threads.append(target)))
-    app.post = lambda callback, *args: callback(*args)
-    ran = []
-    monkeypatch.setattr(jobs, "run_calendar_guarded",
-                        lambda config, action, cancel, **options: ran.append((action, options)) or CalendarStatus())
-    app.dispatch("calendar_connect")
-    assert app.model.calendar_busy == "connect"
-    app.dispatch("calendar_connect")  # pressed again while waiting for the browser: cancels
-    assert app.calendar_cancel.is_set()
-    threads.pop(0)()
-    assert ran == [("connect", {})] and app.model.calendar_busy is None
-    app.web = SimpleNamespace(ask_calendar_disconnect=lambda: True)
-    app.dispatch("calendar_disconnect")
-    threads.pop(0)()
-    assert ran[-1] == ("disconnect", {"delete_calendar": True})
     app.theme_chosen("dark")  # nothing saved yet: waits for the first Save
     assert app.settings.theme == "dark" and load_settings(tmp_path) is None
     save_settings(tmp_path, app.settings)

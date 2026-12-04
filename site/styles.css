@@ -228,6 +228,7 @@ h1 span {
 
 .downloads {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
 
@@ -282,6 +283,13 @@ h1 span {
   min-width: 0;
   border-radius: 10px;
   transition: transform .18s;
+}
+
+/* Wide layout: the macOS and Windows buttons share a row, the Store badge sits below. */
+@media(min-width:1001px) {
+  .store-badge {
+    flex-basis: 100%;
+  }
 }
 
 .store-badge:hover {

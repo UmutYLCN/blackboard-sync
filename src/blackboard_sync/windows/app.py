@@ -33,7 +33,6 @@ from blackboard_sync.menubar.main_window_model import (
     shows_window_at_launch,
 )
 from blackboard_sync.menubar.model import (
-    CALENDAR_NOTICE_SECONDS,
     MOVE_JOB,
     NOTEBOOKLM_CONNECT,
     NOTEBOOKLM_SYNC,
@@ -347,28 +346,6 @@ class TrayApp:
         else:
             log.warning("Automatic re-sign-in failed: %s", refresh.reason)
 
-    def start_calendar(self, action="sync", **options):
-        """Connect, sync or disconnect Google Calendar on a worker; pressing Connect again cancels it."""
-        if self.model.calendar_busy:
-            if action == "connect" and self.model.calendar_busy == "connect":
-                self.calendar_cancel.set()
-            return
-        if action == "sync" and self.model.paused:
-            return
-        self.model.calendar_busy = action
-        cancel = threading.Event()
-        self.calendar_cancel = cancel
-        self.refresh()
-        def worker():
-            self.post(self.calendar_done, jobs.run_calendar_guarded(self.config, action, cancel=cancel, **options))
-        threading.Thread(target=worker, daemon=True).start()
-
-    def disconnect_calendar(self):
-        """Asked in the WebView2 page (the Tk window has no Calendar section)."""
-        choice = self.web.ask_calendar_disconnect() if self.web is not None else None
-        if choice is not None:
-            self.start_calendar("disconnect", delete_calendar=choice)
-
     def theme_chosen(self, theme):
         """Settings → Theme, saved at once (not with the form); before the first Save it waits for it."""
         from dataclasses import replace
@@ -380,13 +357,6 @@ class TrayApp:
             save_settings(self.config.data_dir, self.settings)
         except OSError:
             log.exception("Could not save the theme")
-
-    def calendar_done(self, status):
-        self.model.finish_calendar(status)
-        self.save()
-        self.refresh()
-        if status.notice:  # draw the card again once the notice has run out
-            self.root.after(int((CALENDAR_NOTICE_SECONDS + 0.5) * 1000), self.refresh)
 
     def start_notebooklm(self, action=NOTEBOOKLM_SYNC, auto=False):
         """Run beside the Blackboard jobs; whatever happens shows only on Home's card."""
@@ -441,13 +411,6 @@ class TrayApp:
                 self.model.record_refresh(refresh, jobs.utcnow())
             for note in self.model.finish_sync(result, jobs.utcnow()):
                 threading.Thread(target=self.notify, args=(note,), daemon=True).start()
-            if jobs.calendar_after_sync(self.config, self.model, result):
-                cancel = threading.Event()
-                self.calendar_cancel = cancel
-                def worker():
-                    status = jobs.run_calendar_guarded(self.config, cancel=cancel)
-                    self.post(self.calendar_done, status)
-                threading.Thread(target=worker, daemon=True).start()
             if self.model.wants_notebooklm(result, self.settings.notebooklm_auto):
                 self.start_notebooklm(auto=True)
             jobs.refresh_hidden_folders(self.config, self.model)  # the sync may have found new courses
@@ -543,8 +506,6 @@ class TrayApp:
     def _apply_min_version(self, result):
         became_blocked, unlocked = self.model.apply_min_version(result, jobs.utcnow())
         if became_blocked:
-            if self.model.calendar_busy == "sync":
-                self.calendar_cancel.set()
             if self.model.notebooklm_busy == NOTEBOOKLM_SYNC:
                 jobs.notebooklm_child.stop()
             if self.model.busy == "sync":
@@ -672,8 +633,6 @@ class TrayApp:
             self.start_next()
             return
         self.model.pause()
-        if self.model.calendar_busy == "sync":
-            self.calendar_cancel.set()
         if self.model.notebooklm_busy == NOTEBOOKLM_SYNC:
             jobs.notebooklm_child.stop()
         if self.model.busy == "sync":
@@ -753,12 +712,6 @@ class TrayApp:
         elif action == "ai_install":
             self.open_ai_install()
             return
-        elif action == "calendar_connect":
-            self.start_calendar("connect")
-        elif action == "calendar_sync":
-            self.start_calendar()
-        elif action == "calendar_disconnect":
-            self.disconnect_calendar()
         elif action == "notebooklm_connect":
             self.start_notebooklm(NOTEBOOKLM_CONNECT)
         elif action == "notebooklm_sync":
@@ -837,7 +790,7 @@ class TrayApp:
         if package.is_packaged():
             self.show_message("info", "Blackboard Sync", uninstall.STORE_REMOVAL)
             return
-        if self.model.busy or self.model.updates.busy or self.model.calendar_busy or self.model.notebooklm_busy:
+        if self.model.busy or self.model.updates.busy or self.model.notebooklm_busy:
             self.show_message("info", "Blackboard Sync", uninstall.BUSY)
             return
         self.uninstalling = True

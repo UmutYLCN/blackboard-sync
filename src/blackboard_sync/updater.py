@@ -8,8 +8,10 @@ these asset names; changing one side means changing the other:
 - macOS:   ``Blackboard-Sync-<version>.dmg``
 - both:    ``SHA256SUMS.txt``, one ``<sha256>  <asset name>`` line per installer
 
-Windows ships only through the Microsoft Store, which delivers its own updates:
-the self-updater is off there (``enabled()``) and no Windows asset is published.
+Windows: the Microsoft Store delivers its own updates, and the self-updater is off
+there (``enabled()``). The release also carries a Windows ``Setup.exe`` for the
+website's download button; that build does not update itself either, so no Windows
+asset is looked up here.
 
 Only HTTPS downloads from this repository's releases are accepted, and when a
 release carries ``SHA256SUMS.txt`` the installer must match its line. Every
@@ -94,7 +96,7 @@ def enabled() -> bool:
     """Only the direct macOS ``.dmg`` app updates itself; Store builds use their Store.
 
     That covers the Microsoft Store MSIX package, the Mac App Store ``mas`` build,
-    and any leftover unpackaged Windows build.
+    and the unpackaged Windows Setup build.
     """
     return sys.platform == "darwin" and not package.is_packaged() and not licensing.is_mas()
 

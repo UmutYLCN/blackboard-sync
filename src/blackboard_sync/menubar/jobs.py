@@ -24,7 +24,6 @@ from blackboard_sync import (
     ai_launcher,
     courses,
     deadlines,
-    gcal,
     licensing,
     macos_bookmarks,
     relocate,
@@ -253,33 +252,6 @@ def run_sync_guarded(job: str, settings: Settings, runner: Runner = run_cancella
     except Exception as exc:
         log.exception("Sync job failed")
         return RunOutcome(status="error", message=str(exc), finished_at=utcnow())
-
-
-def run_calendar_guarded(config: Config, action: str = "sync", *, cancel=None, **options) -> gcal.CalendarStatus:
-    """Calendar failures never change the Blackboard outcome; workers always report back."""
-    try:
-        gcal.perform(config, action, cancel=cancel, **options)
-    except Exception as exc:
-        from dataclasses import replace
-        from blackboard_sync.errors import BlackboardSyncError, CalendarAuthExpired
-        saved = gcal.status(config)
-        message = str(exc) if isinstance(exc, BlackboardSyncError) else tr("Google Calendar operation failed.")
-        if action == "connect":
-            # Cancelled, timed out or refused: nothing is stored, the card stays as it was
-            # ("Not connected" with Connect) and the window shows the message for a moment.
-            return replace(saved, notice=message)
-        return replace(saved, last_error=message,
-                       needs_reconnect=saved.needs_reconnect or isinstance(exc, CalendarAuthExpired))
-    return gcal.status(config)
-
-
-def calendar_after_sync(config: Config, model: AppModel, outcome: RunOutcome) -> bool:
-    """Called on the UI thread; reserves a separate worker, never waits for Google."""
-    model.calendar = gcal.status(config)
-    if outcome.status != "ok" or model.paused or model.calendar_busy or not model.calendar.connected or model.calendar.needs_reconnect:
-        return False
-    model.calendar_busy = "sync"
-    return True
 
 
 class NotebookLMChild:
@@ -557,7 +529,6 @@ def load_model(config: Config, now: datetime, autostart: bool) -> AppModel:
     model.activity_log = load_activity((saved or {}).get("activity"))
     model.course_colors = load_course_colors((saved or {}).get("course_colors"))
     model.restore_pending((saved or {}).get("pending"))  # a move or download the last run never got to
-    model.calendar = gcal.status(config)
     model.notebooklm = notebooklm_store.status(config)
     refresh_hidden_folders(config, model)
     refresh_session(config, model, settings)

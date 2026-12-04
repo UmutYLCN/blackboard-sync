@@ -403,13 +403,10 @@ def settings_rows(data):
 
 
 def test_settings_page_rows_follow_the_model():
-    from blackboard_sync.gcal import CalendarStatus
-
-    connected = replace(FORM, calendar=CalendarStatus(connected=True, last_sync="2026-10-18T12:05:00+00:00"),
-                        ai_terminals=frozenset(("powershell", "cmd")), ai_terminal="windows_terminal")
+    connected = replace(FORM, ai_terminals=frozenset(("powershell", "cmd")), ai_terminal="windows_terminal")
     data = webui_state.window_state(status(form=connected), main.GENERAL, main.GENERAL, theme="dark")
     keys = [section["key"] for section in data["settings"]["sections"]]
-    assert keys[:4] == ["account", "sync", "appearance", "calendar"] and keys[-1] == "danger"
+    assert keys[:3] == ["account", "sync", "appearance"] and "calendar" not in keys and keys[-1] == "danger"
     rows = settings_rows(data)
     assert rows["theme"]["choices"] == [{"value": "system", "title": "System"}, {"value": "light", "title": "Light"},
                                         {"value": "dark", "title": "Dark"}]
@@ -419,11 +416,8 @@ def test_settings_page_rows_follow_the_model():
     assert rows["ai_terminal"]["detail"] == "Windows Terminal wasn't found. Using PowerShell instead."
     assert data["settings"]["theme"] == "dark" and data["theme"] == "dark"
     assert rows["interval"]["field"] == "sync_interval_minutes" and rows["interval"]["choices"][1]["value"] == 60
-    calendar = rows["google_calendar"]
-    assert calendar["control"] == "buttons" and calendar["title"] == "Connected"
-    assert [button["key"] for button in calendar["buttons"]] == ["google_calendar_sync", "google_calendar_disconnect"]
-    assert rows["google_calendar_sync"]["hidden"] and rows["google_calendar_disconnect"]["hidden"]
-    assert {"google_calendar_sync", "google_calendar_disconnect", "account"} <= webui_state.ids(data)["button"]
+    assert not [key for key in rows if key.startswith("google_calendar")]
+    assert "account" in webui_state.ids(data)["button"]
     assert "uninstall" not in webui_state.ids(data)["button"]  # disabled while not idle (FORM default)
 
 

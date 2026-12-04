@@ -895,9 +895,8 @@ def test_the_profile_popover_signs_in_when_nobody_is_signed_in(tmp_path):
         window.window.close()
 
 
-def test_arabic_mirrors_the_calendar_row_and_the_profile_popover(tmp_path, monkeypatch):
+def test_arabic_mirrors_the_settings_rows_and_the_profile_popover(tmp_path, monkeypatch):
     from AppKit import NSTextAlignmentRight
-    from blackboard_sync.gcal import CalendarStatus
     from blackboard_sync.menubar import main_window
     from blackboard_sync.menubar.main_window_model import GENERAL, main_status
 
@@ -906,71 +905,13 @@ def test_arabic_mirrors_the_calendar_row_and_the_profile_popover(tmp_path, monke
     try:
         signed_in(model)
         window.select(GENERAL)
-        for calendar in (CalendarStatus(), CalendarStatus(True), CalendarStatus(True), CalendarStatus()):
-            model.calendar = calendar
-            window.update_status(main_status(model, NOW))
-            row, buttons = calendar_frames(window)
-            frames = [button.frame() for button in buttons]
-            assert min(frame.origin.x for frame in frames) == main_window.SETTINGS_PAD  # now at the left edge
-            title = row.title.frame()
-            assert title.origin.x + title.size.width == main_window.INNER - main_window.SETTINGS_PAD
-            assert max(frame.origin.x + frame.size.width for frame in frames) < title.origin.x
-            assert row.title.alignment() == row.detail.alignment() == NSTextAlignmentRight
-            assert window.account_label.alignment() == window.account_school.alignment() == NSTextAlignmentRight
+        window.update_status(main_status(model, NOW))
+        for key in ('update', 'uninstall'):
+            button = window.settings_rows[key].control
+            assert button.frame().origin.x == main_window.SETTINGS_PAD  # now at the left edge
+        assert window.account_label.alignment() == window.account_school.alignment() == NSTextAlignmentRight
         # The profile icon moves to the top left.
         assert window.avatar.frame().origin.x < window.gear_button.frame().origin.x
-    finally:
-        window.window.close()
-
-
-def calendar_frames(window):
-    row = window.settings_rows['google_calendar']
-    buttons = [window.settings_rows[key].control
-               for key in ('google_calendar', 'google_calendar_sync', 'google_calendar_disconnect')]
-    return row, [button for button in buttons if not button.isHidden()]
-
-
-@pytest.mark.parametrize('language', ['en', 'tr', 'es', 'fr', 'de', 'ar'])
-def test_the_google_calendar_card_is_one_row_with_the_buttons_at_the_right(tmp_path, monkeypatch, language):
-    from blackboard_sync import i18n
-    from blackboard_sync.gcal import CalendarStatus
-    from blackboard_sync.menubar.main_window import CALENDAR_ROW, INNER, SETTINGS_PAD
-    from blackboard_sync.menubar.main_window_model import GENERAL, main_status
-
-    monkeypatch.setattr(i18n, '_language', language)
-    window, model, _ = make_window(tmp_path)
-    try:
-        window.select(GENERAL)
-        synced = '2026-10-18T10:00:00+00:00'
-        states = (  # (calendar, busy, the buttons shown)
-            (CalendarStatus(), None, 1),
-            (CalendarStatus(), 'connect', 1),
-            (CalendarStatus(True, last_sync=synced), None, 2),
-            (CalendarStatus(True, last_sync=synced), 'sync', 2),
-            (CalendarStatus(True, last_error='A long explanation of what went wrong. ' * 8), None, 2),
-            (CalendarStatus(False, needs_reconnect=True), None, 1),
-        )
-        for calendar, busy, count in states:
-            model.calendar, model.calendar_busy = calendar, busy
-            window.update_status(main_status(model, NOW))
-            row, buttons = calendar_frames(window)
-            card = row.title.superview()
-            assert card.frame().size.height == CALENDAR_ROW
-            assert len(buttons) == count
-            frames = [button.frame() for button in buttons]
-            assert round(frames[-1].origin.x + frames[-1].size.width) == INNER - SETTINGS_PAD
-            for frame in frames:  # on the same row, vertically centered
-                assert frame.origin.y + frame.size.height / 2 == CALENDAR_ROW / 2
-            for left, right in zip(frames, frames[1:]):
-                assert left.origin.x + left.size.width < right.origin.x
-            title, detail = row.title.frame(), row.detail.frame()
-            assert title.origin.x == SETTINGS_PAD and title.size.width >= 220
-            assert title.origin.x + title.size.width < frames[0].origin.x
-            assert detail.origin.x + detail.size.width < frames[0].origin.x
-            assert 0 <= title.origin.y and detail.origin.y + detail.size.height <= CALENDAR_ROW
-            top, bottom = title.origin.y, CALENDAR_ROW - (detail.origin.y + detail.size.height)
-            if not row.detail.isHidden():
-                assert abs(top - bottom) <= 1  # no gap under the text
     finally:
         window.window.close()
 
@@ -1193,7 +1134,7 @@ def test_settings_page_is_sections_of_rows(tmp_path):
     from AppKit import NSAppearance, NSBoxSeparator, NSSwitch, NSButton, NSPopUpButton, NSTextField
     from blackboard_sync.menubar.main_window import INNER, SETTINGS_PAD
     from blackboard_sync.menubar.main_window_model import GENERAL, main_status
-    from blackboard_sync.menubar.settings_form import SECTION_CALENDAR, SECTIONS, settings_sections
+    from blackboard_sync.menubar.settings_form import SECTIONS, settings_sections
 
     window, model, _ = make_window(tmp_path)
     try:
@@ -1203,14 +1144,14 @@ def test_settings_page_is_sections_of_rows(tmp_path):
         texts = settings_texts(window)
         by_text = {text: top for top, text in texts}
 
-        # Sections top to bottom, each with its rows' titles under its own title, including Google Calendar.
+        # Sections top to bottom, each with its rows' titles under its own title.
         expected = []
         for section in settings_sections():
             expected.append(section.title)
-            expected += [row.title for row in section.rows if row.title and section.key != SECTION_CALENDAR]
+            expected += [row.title for row in section.rows if row.title]
         order = [text for _, text in texts if text in expected]
         assert order == expected
-        assert SECTION_CALENDAR in SECTIONS and 'Google Calendar' in by_text
+        assert 'calendar' not in SECTIONS and 'Google Calendar' not in by_text
         above = [t for t in expected if t not in ('Danger zone', 'Uninstall Blackboard Sync')]
         assert max(by_text[t] for t in above) < by_text['Danger zone'] < by_text['Uninstall Blackboard Sync']  # last
 
@@ -1319,7 +1260,7 @@ def test_settings_sections_and_uninstall_button(tmp_path):
         labels = [text for _, text in settings_texts(window)]
         sections = [label for label in labels if label in ('Account', 'Folder', 'Past terms', 'Google Calendar', 'Sync', 'Updates',
                                                            'Danger zone')]
-        assert sections == ['Account', 'Sync', 'Google Calendar', 'Folder', 'Updates', 'Danger zone']
+        assert sections == ['Account', 'Sync', 'Folder', 'Updates', 'Danger zone']
         assert not any('past term' in label.lower() for label in labels)
         assert str(window.uninstall_button.title()) == 'Uninstall app…'
         window.target.uninstall_(None)

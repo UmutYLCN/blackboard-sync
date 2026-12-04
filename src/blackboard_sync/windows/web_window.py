@@ -47,11 +47,8 @@ NOTEBOOKLM_ACTIONS = ("notebooklm_connect", "notebooklm_sync", "notebooklm_open"
 AI_ACTIONS = ("ai_install", "ai_detect", *(main.AI_OPEN_PREFIX + key for key in AI_CLIS))
 ACTIONS = ("sync", "pause", "folder", "update", main.REQUIRED_UPDATE_ACTION, "home_action", "account",
            *LICENSE_ACTIONS, *NOTEBOOKLM_ACTIONS, *AI_ACTIONS)
-SETTING_BUTTONS = ("account", "update", "uninstall", "google_calendar", "google_calendar_sync",
-                   "google_calendar_disconnect", "notebooklm_disconnect")
-BUTTON_ACTIONS = {"google_calendar": "calendar_connect", "google_calendar_sync": "calendar_sync",
-                  "google_calendar_disconnect": "calendar_disconnect",
-                  "notebooklm_disconnect": "notebooklm_disconnect"}
+SETTING_BUTTONS = ("account", "update", "uninstall", "notebooklm_disconnect")
+BUTTON_ACTIONS = {"notebooklm_disconnect": "notebooklm_disconnect"}
 MAX_ID = 4096  # an id is a path, a URL or a key; anything longer was not handed out
 MAX_VISIBLE = 64
 INTERVALS = tuple(minutes for minutes, _ in form.INTERVAL_OPTIONS)
@@ -324,16 +321,6 @@ class WebHost:
             "buttons": [{"id": "cancel", "title": form.T_CANCEL, "style": "gray", "default": True},
                         {"id": "uninstall", "title": tr("Uninstall"), "style": "danger filled"}]})
         return answer[1] if answer and answer[0] == "uninstall" else None
-
-    def ask_calendar_disconnect(self):
-        """Whether to also delete the Blackboard Deadlines calendar; None stays connected."""
-        answer = self.ask({
-            "title": tr("Disconnect Google Calendar?"),
-            "message": tr("Access will be revoked and local Calendar connection data removed."),
-            "checkbox": {"label": tr("Also delete the Blackboard Deadlines calendar from Google"), "detail": ""},
-            "buttons": [{"id": "cancel", "title": form.T_CANCEL, "style": "gray", "default": True},
-                        {"id": "disconnect", "title": tr("Disconnect"), "style": "danger filled"}]})
-        return answer[1] if answer and answer[0] == "disconnect" else None
 
     def ask_destructive(self, title: str, message: str, button: str) -> bool:
         """``button`` does it (and is not the default); anything else leaves things as they are."""

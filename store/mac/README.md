@@ -15,7 +15,7 @@ Confirm each in App Store Connect; none is final.
 | Category | Education (the build declares it); secondary: Productivity |
 | Price | Free |
 | Age rating | Answer “None” / “No” where true; expected 4+ |
-| App Privacy | “Data Not Collected”: the developer receives no data. Google Calendar and Gemini Notebook send data from the Mac to the student’s own Google account, only when the student connects them |
+| App Privacy | “Data Not Collected”: the developer receives no data. Gemini Notebook sends data from the Mac to the student’s own Google account, only when the student connects it |
 | Sign-in required (App Review) | Off: the demo needs no account |
 | Export compliance | The build sets `ITSAppUsesNonExemptEncryption` to `false` |
 | Version release | Manual (App Store Connect currently has automatic) |
@@ -35,8 +35,8 @@ HOW TO TEST (built-in demo)
 The app lives in the menu bar; its Dock icon appears while the main window is open.
 
 ENTITLEMENTS
-- Outgoing network: the student's Blackboard site; blackboardsyncapp.com for a small file that lists supported versions; and Google only if the student connects Google Calendar or Gemini Notebook.
-- Incoming network: listeners on this Mac only (127.0.0.1), for the Google Calendar sign-in callback and for the bridge to the app's Safari extension.
+- Outgoing network: the student's Blackboard site; blackboardsyncapp.com for a small file that lists supported versions; and Google only if the student connects Gemini Notebook.
+- Incoming network: a listener on this Mac only (127.0.0.1), for the bridge to the app's Safari extension.
 - User-selected files and app-scoped bookmarks: the download folder the student chooses.
 
 OPTIONAL: AI STUDY SESSION
@@ -61,8 +61,6 @@ search, languages.
 
 - [ ] Publish the privacy and support pages that describe the Mac App Store app (`site/`,
       published when they reach `main`).
-- [ ] Try connecting Google Calendar in the sandboxed build: it stores its token through
-      `/usr/bin/security`, and no test here shows that working inside App Sandbox.
 - [ ] Take the screenshots.
 - [ ] Upload the package and select the build.
 - [ ] Review risk: the app name uses the “Blackboard” trademark.
