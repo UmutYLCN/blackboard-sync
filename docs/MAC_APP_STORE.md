@@ -30,7 +30,7 @@ the environment.
 
 | File | Used on | Keys |
 | --- | --- | --- |
-| `packaging/entitlements/mas.plist` | `Blackboard Sync.app` | `com.apple.security.app-sandbox`, `com.apple.security.network.client`, `com.apple.security.network.server` (loopback listener for Google Calendar OAuth 2.0 in `gcal.py`), `com.apple.security.files.user-selected.read-write`, `com.apple.security.files.bookmarks.app-scope` |
+| `packaging/entitlements/mas.plist` | `Blackboard Sync.app` | `com.apple.security.app-sandbox`, `com.apple.security.network.client`, `com.apple.security.network.server` (loopback bridge to the Gemini Notebook Safari extension in `notebooklm/safari.py`), `com.apple.security.files.user-selected.read-write`, `com.apple.security.files.bookmarks.app-scope` |
 | `packaging/entitlements/mas-inherit.plist` | Any nested helper executable | `com.apple.security.app-sandbox`, `com.apple.security.inherit` |
 | `packaging/entitlements/mas-safari-extension.plist` | `Contents/PlugIns/Blackboard Sync Extension.appex` | `com.apple.security.app-sandbox` |
 
@@ -159,8 +159,6 @@ A local ad-hoc build only loads the extension with Safari > Settings > Developer
 With both certificates in your keychain and the downloaded `.provisionprofile`:
 
 ```sh
-BBSYNC_GOOGLE_OAUTH_CLIENT_FILE=.bbsync/google-oauth-client.json \
-BBSYNC_REQUIRE_GOOGLE_OAUTH=1 \
 BBSYNC_MAS_BUNDLE_ID="com.blackboardsyncapp.mac" \
 BBSYNC_MAS_BUILD_NUMBER="2" \
 MAS_APP_IDENTITY="Apple Distribution: Your Name (H4JR94W8MJ)" \

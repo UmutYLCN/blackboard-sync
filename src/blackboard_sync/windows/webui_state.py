@@ -358,28 +358,6 @@ def _row(definition: form.SettingRow, state: form.RowState | None, packaged: boo
     }
 
 
-CONTROL_BUTTONS = "buttons"  # a row with several buttons (Google Calendar)
-
-
-def _calendar_rows(rows: list[dict], status_form: form.WindowStatus) -> None:
-    """One row: the connection's state on the left, the buttons that apply now on the right."""
-    shown = form.calendar_presentation(status_form.calendar, status_form.calendar_busy, status_form.calendar_paused,
-                                    status_form.calendar_notice)
-    by_key = {row["key"]: row for row in rows}
-    buttons = []
-    for key, visible in (("google_calendar", shown.show_connect), ("google_calendar_sync", shown.show_sync),
-                         ("google_calendar_disconnect", shown.show_disconnect)):
-        row = by_key[key]
-        if key != "google_calendar":
-            row["hidden"] = True
-        if visible:
-            buttons.append({"key": key, "title": row["button"], "enabled": row["enabled"],
-                            "destructive": key == "google_calendar_disconnect"})
-    status_row = by_key["google_calendar"]
-    status_row["control"] = CONTROL_BUTTONS
-    status_row["buttons"] = buttons
-
-
 def settings(status_form: form.WindowStatus, values: form.FormValues, error: tuple[str, str], packaged: bool,
              theme: str) -> dict:
     """Settings: sections of rows, the saved form values the page edits, and the last save's error."""
@@ -392,8 +370,6 @@ def settings(status_form: form.WindowStatus, values: form.FormValues, error: tup
         rows = [_row(definition, states.get(definition.key), packaged, status_form)
                 for definition in section.rows
                 if not (packaged and definition.key in PACKAGED_HIDDEN_ROWS)]
-        if section.key == form.SECTION_CALENDAR:
-            _calendar_rows(rows, status_form)
         notes = [updater.STORE_UPDATES, uninstall.STORE_REMOVAL] if packaged and section.key == form.SECTION_UPDATES else []
         sections.append({"key": section.key, "title": section.title, "rows": rows, "footer": section.footer,
                          "danger": section.danger, "notes": notes})
@@ -469,7 +445,6 @@ def ids(state: dict) -> dict[str, set[str]]:
               | ({ai["secondary"]["id"]} if ai["secondary"] and ai["secondary"]["enabled"] else set())
               | {tool["id"] for tool in ai["tools"] if tool["enabled"]},
         # A settings button that is on the page and enabled.
-        "button": ({row["key"] for row in rows
-                    if row["control"] == form.CONTROL_BUTTON and row["enabled"] and not row["hidden"]}
-                   | {button["key"] for row in rows for button in row.get("buttons", ()) if button["enabled"]}),
+        "button": {row["key"] for row in rows
+                   if row["control"] == form.CONTROL_BUTTON and row["enabled"] and not row["hidden"]},
     }

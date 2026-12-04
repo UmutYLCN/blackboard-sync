@@ -16,16 +16,15 @@ CHECK_LOGIN_RUNTIME = "--check-login-runtime"
 CHECK_PACKAGE = "--check-package"
 # Hidden self-test used by CI: draws a PDF note with the bundled fonts.
 CHECK_NOTE_PDF = "--check-note-pdf"
-CHECK_GOOGLE_CALENDAR = "--check-google-calendar"
 # Hidden self-test used by CI: loads the NotebookLM library, which is imported only by a run
 # (in the Mac App Store build, the Safari route and SafariServices instead).
 CHECK_NOTEBOOKLM = "--check-notebooklm"
 # Hidden self-test for the Mac App Store ("mas") sandboxed bundle: verifies App Sandbox
 # container paths, onboarding MainWindow controls, WKWebView + persistent data store,
-# security-scoped bookmarks, SMAppService, loopback OAuth socket, and notifications.
+# security-scoped bookmarks, SMAppService, loopback bridge socket, and notifications.
 CHECK_MAS_SANDBOX = "--check-mas-sandbox"
 CLI_COMMANDS = {
-    "login", "refresh-session", "sync", "check", "uninstall", "calendar", "notebooklm",
+    "login", "refresh-session", "sync", "check", "uninstall", "notebooklm",
     "--version", "-h", "--help",
 }
 # CLI options that come before the subcommand; the menu bar app passes the
@@ -78,7 +77,7 @@ def _check_mas_sandbox() -> int:
         except PermissionError:
             outside_denied = True
 
-    # Verify 127.0.0.1 loopback bind/listen (network.server for Google Calendar OAuth).
+    # Verify 127.0.0.1 loopback bind/listen (network.server for the Gemini Notebook Safari bridge).
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as srv:
         srv.bind(("127.0.0.1", 0))
         srv.listen(1)
@@ -214,15 +213,6 @@ def main() -> int:
             print(f"login runtime ok ({web_view})")
         else:
             print(f"login runtime ok (Playwright, {web_view})")
-        return 0
-    if args == [CHECK_GOOGLE_CALENDAR]:
-        from blackboard_sync.gcal import oauth_client_settings
-
-        client = oauth_client_settings()
-        if not client.get("client_id") or not client.get("client_secret"):
-            print("Google Calendar client configuration is missing.", file=sys.stderr)
-            return 1
-        print("Google Calendar client configuration OK.")
         return 0
     if args == [CHECK_NOTE_PDF]:
         from blackboard_sync.notepdf import check_runtime as check_note_pdf

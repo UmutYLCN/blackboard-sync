@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Mac App Store (App Sandbox) entitlements for Blackboard Sync.app:
      - app-sandbox: mandatory for Mac App Store distribution.
-     - network.client: Blackboard REST API, WKWebView SSO, and Google Calendar API.
-     - network.server: 127.0.0.1 loopback redirect listener for Google Calendar OAuth 2.0 (gcal.py).
+     - network.client: Blackboard REST API and WKWebView SSO.
+     - network.server: 127.0.0.1 loopback bridge to the Gemini Notebook Safari extension (notebooklm/safari.py).
      - files.user-selected.read-write: NSOpenPanel folder chosen by the student.
      - files.bookmarks.app-scope: persist and resolve the chosen folder across launches and sync runs.
      See docs/MAC_APP_STORE.md. -->

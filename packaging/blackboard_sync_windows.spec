@@ -6,8 +6,6 @@ from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy
 
 ROOT = Path(SPECPATH).parent
 sys.path.insert(0, str(ROOT / "packaging"))
-from google_oauth_bundle import oauth_datas
-GOOGLE_OAUTH_DATAS = oauth_datas(ROOT)
 TTKBOOTSTRAP_DATAS = collect_data_files("ttkbootstrap.assets")
 # The WebView2 main window's page, stylesheet, script and icons (windows/webui_page.py).
 WEBUI_DATAS = [(str(ROOT / "src" / "blackboard_sync" / "windows" / "webui"), "blackboard_sync/windows/webui")]
@@ -27,7 +25,7 @@ a = Analysis(
     [str(ROOT / "packaging" / "app_entry.py")],
     pathex=[str(ROOT / "src")],
     # Fonts of the PDF notes (blackboard_sync.notepdf), with their license.
-    datas=[(str(ROOT / "assets" / "fonts"), "assets/fonts")] + GOOGLE_OAUTH_DATAS + TTKBOOTSTRAP_DATAS + WEBUI_DATAS
+    datas=[(str(ROOT / "assets" / "fonts"), "assets/fonts")] + TTKBOOTSTRAP_DATAS + WEBUI_DATAS
           + AI_LOGO_DATAS + copy_metadata("notebooklm-py"),
     # The sync child run and the tray app are imported lazily by app_entry, the
     # in-app sign-in window (pywebview on WebView2, through pythonnet) by login.
@@ -58,7 +56,6 @@ a = Analysis(
         "winrt.windows.foundation.collections",
         "winrt.windows.services.store",
         "send2trash.win.IFileOperationProgressSink",
-        "win32cred",  # Google Calendar refresh tokens in Credential Manager
         "win32com.shell.shell",
         "win32com.server.policy",
     ] + NOTEBOOKLM_IMPORTS,

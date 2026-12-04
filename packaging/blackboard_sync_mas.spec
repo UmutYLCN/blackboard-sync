@@ -7,11 +7,9 @@ from pathlib import Path
 
 ROOT = Path(SPECPATH).parent
 sys.path.insert(0, str(ROOT / "packaging"))
-from google_oauth_bundle import oauth_datas
 from mas_compliance import patch_code_cache
 from PyInstaller.config import CONF
 
-GOOGLE_OAUTH_DATAS = oauth_datas(ROOT)
 RAW_VERSION = re.search(
     r'__version__ = "([^"]+)"', (ROOT / "src" / "blackboard_sync" / "__init__.py").read_text()
 ).group(1)
@@ -34,7 +32,7 @@ a = Analysis(
         (str(ROOT / "src" / "blackboard_sync" / "ai_logos"), "blackboard_sync/ai_logos"),
         # Marks this frozen bundle as the Mac App Store flavor (licensing.MAS_MARKER_REL).
         (str(ROOT / "packaging" / "mas-distribution"), "assets"),
-    ] + GOOGLE_OAUTH_DATAS,
+    ],
     hiddenimports=[
         "blackboard_sync.cli",
         "blackboard_sync.demo",

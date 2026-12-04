@@ -53,7 +53,6 @@ from blackboard_sync.menubar.model import (
     MOVE_JOB,
     NOTEBOOKLM_CONNECT,
     NOTEBOOKLM_SYNC,
-    CALENDAR_NOTICE_SECONDS,
     SESSION_JOB,
     AppModel,
     Icon,
@@ -419,36 +418,6 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
             else:
                 log.warning("automatic re-sign-in failed: %s", refresh.reason)
 
-        def start_calendar(self, action="sync", **options):
-            if self.model.calendar_busy:
-                if action == "connect" and self.model.calendar_busy == "connect":
-                    self._calendar_cancel.set()
-                return
-            if action == "sync" and self.model.paused:
-                return
-            self.model.calendar_busy = action
-            self._calendar_cancel = threading.Event()
-            self.refresh()
-            def worker():
-                result = jobs.run_calendar_guarded(self.config, action, cancel=self._calendar_cancel, **options)
-                AppHelper.callAfter(self._calendar_done, result)
-            threading.Thread(target=worker, daemon=True).start()
-
-        def _calendar_done(self, result):
-            self.model.finish_calendar(result)
-            self._save()
-            self.refresh()
-            if result.notice:  # draw the card again once the notice has run out
-                timer = threading.Timer(CALENDAR_NOTICE_SECONDS + 0.5, lambda: AppHelper.callAfter(self.refresh))
-                timer.daemon = True
-                timer.start()
-
-        def disconnect_calendar(self):
-            from blackboard_sync.menubar.main_window import ask_calendar_disconnect
-            choice = ask_calendar_disconnect()
-            if choice is not None:
-                self.start_calendar("disconnect", delete_calendar=choice)
-
         def start_notebooklm(self, action: str = NOTEBOOKLM_SYNC, auto: bool = False) -> None:
             """Run beside the Blackboard jobs; whatever happens shows only on Home's card."""
             if self._safari_setup is not None:  # the setup's page holds Safari: finish that first
@@ -500,9 +469,6 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
                 self.model.record_refresh(refresh, jobs.utcnow())
             for note in self.model.finish_sync(outcome, jobs.utcnow()):
                 self.notify(note)
-            if jobs.calendar_after_sync(self.config, self.model, outcome):
-                self.model.calendar_busy = None
-                self.start_calendar()
             if self.model.wants_notebooklm(outcome, self.settings.notebooklm_auto):
                 self.start_notebooklm(auto=True)
             jobs.refresh_hidden_folders(self.config, self.model)  # the sync may have found new courses
@@ -612,8 +578,6 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
         def _apply_min_version(self, result: min_version.MinVersionResult) -> None:
             became_blocked, unlocked = self.model.apply_min_version(result, jobs.utcnow())
             if became_blocked:
-                if self.model.calendar_busy == "sync":
-                    self._calendar_cancel.set()
                 if self.model.notebooklm_busy == NOTEBOOKLM_SYNC:
                     jobs.notebooklm_child.stop()
                 if self.model.busy == "sync":
@@ -1010,8 +974,6 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
                 self.start_ai_launch(action.removeprefix(AI_OPEN_PREFIX))
                 return
             {
-                "calendar_connect": lambda: self.start_calendar("connect"),
-                "calendar_sync": self.start_calendar, "calendar_disconnect": self.disconnect_calendar,
                 "sync": self.start_sync, "folder": self.open_school_folder, "login": self.start_login,
                 "logout": self.logout,
                 "check_updates": self.start_update_check, "update": self.start_update,
@@ -1280,7 +1242,7 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
         def start_uninstall(self, _sender=None) -> None:
             from blackboard_sync.menubar.main_window import ask_uninstall
 
-            if self.model.busy or self.model.updates.busy or self.model.calendar_busy or self.model.notebooklm_busy:
+            if self.model.busy or self.model.updates.busy or self.model.notebooklm_busy:
                 rumps.alert("Blackboard Sync", uninstall.BUSY)
                 return
             self._uninstalling = True  # modal dialogs also run timers/wake events
@@ -1330,8 +1292,6 @@ def build_app(config: Config, show_window: bool = False, min_version_checker=Non
                 self.tick()
                 return
             self.model.pause()
-            if self.model.calendar_busy == "sync":
-                self._calendar_cancel.set()
             if self.model.notebooklm_busy == NOTEBOOKLM_SYNC:
                 jobs.notebooklm_child.stop()
             log.info("sync paused")

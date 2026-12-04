@@ -589,59 +589,7 @@ CATALOG = {
     "The update could not be downloaded; check your internet connection.":
         "No se pudo descargar la actualización; revisa tu conexión a internet.",
     "The update could not be downloaded.": "No se pudo descargar la actualización.",
-    "Google Calendar needs to be reconnected": "Hay que volver a conectar Google Calendar",
-    "Google Calendar authorization state did not match.": "El estado de autorización de Google Calendar no coincide.",
-    "Google Calendar authorization was cancelled.": "Se canceló la autorización de Google Calendar.",
-    "Google Calendar operation was cancelled.": "Se canceló la operación de Google Calendar.",
-    "Set BBSYNC_GOOGLE_CLIENT_ID to your Desktop OAuth client ID.":
-        "Define BBSYNC_GOOGLE_CLIENT_ID con el ID de tu cliente OAuth de escritorio.",
-    "A Google Calendar operation is already running.": "Ya hay una operación de Google Calendar en curso.",
-    "Could not access the Google Calendar credential store.":
-        "No se pudo acceder al almacén de credenciales de Google Calendar.",
-    "Could not open the browser for Google Calendar.": "No se pudo abrir el navegador para Google Calendar.",
-    "The saved Google Calendar is not a dedicated secondary calendar.":
-        "El Google Calendar guardado no es un calendario secundario dedicado.",
-    "Sync Blackboard successfully before syncing Google Calendar.":
-        "Sincroniza Blackboard correctamente antes de sincronizar Google Calendar.",
-    "Google Calendar sync failed.": "Falló la sincronización de Google Calendar.",
-    "Could not reach Google Calendar.": "No se pudo conectar con Google Calendar.",
-    "Google Calendar authorization timed out.": "Se agotó el tiempo de autorización de Google Calendar.",
-    "You can close this browser window and return to Blackboard Sync.":
-        "Puedes cerrar esta ventana del navegador y volver a Blackboard Sync.",
-    "This event is managed by Blackboard Sync.": "Este evento lo gestiona Blackboard Sync.",
-    "Google Calendar operation failed.": "Falló la operación de Google Calendar.",
-    "Disconnect Google Calendar?": "¿Desconectar Google Calendar?",
-    "Access will be revoked and local Calendar connection data removed.":
-        "Se revocará el acceso y se borrarán los datos locales de conexión del calendario.",
     "Disconnect": "Desconectar",
-    "Also delete the Blackboard Deadlines calendar from Google":
-        "Borrar también el calendario Blackboard Deadlines de Google",
-    "Reconnect": "Reconectar",
-    "Google Calendar error": "Error de Google Calendar",
-    "Not connected": "Sin conectar",
-    "Connect to see Blackboard deadlines in Google Calendar.":
-        "Conéctate para ver las entregas de Blackboard en Google Calendar.",
-    "Connect Google Calendar": "Conectar Google Calendar",
-    "Google Calendar operation in progress…": "Operación de Google Calendar en curso…",
-    "You can cancel while authorization is waiting in the browser.":
-        "Puedes cancelar mientras la autorización espera en el navegador.",
-    "Connected": "Conectado",
-    "Google Calendar": "Google Calendar",
-    "Calendar has not synced yet.": "El calendario aún no se ha sincronizado.",
-    "Sends deadlines to a dedicated Blackboard Deadlines calendar. Your other calendars stay private.":
-        "Envía las entregas a un calendario propio llamado Blackboard Deadlines. Tus otros calendarios siguen "
-        "siendo privados.",
-    "Sync calendar now": "Sincronizar calendario",
-    "Disconnect Google Calendar": "Desconectar Google Calendar",
-    "Last calendar sync: {time}": "Última sincronización del calendario: {time}",
-    "Google Calendar returned an invalid response.": "Google Calendar devolvió una respuesta no válida.",
-    "Google requires this Desktop client's secret. Set BBSYNC_GOOGLE_CLIENT_SECRET locally and connect again.":
-        "Google requiere el secreto de este cliente de escritorio. Define BBSYNC_GOOGLE_CLIENT_SECRET localmente "
-        "y vuelve a conectar.",
-    "The calendar's saved ID is missing. Delete the existing Blackboard Deadlines calendar in Google Calendar settings.":
-        "Falta el ID guardado del calendario. Borra el calendario Blackboard Deadlines existente en la "
-        "configuración de Google Calendar.",
-    "Please wait for the calendar operation to finish.": "Espera a que termine la operación del calendario.",
     # Settings → Appearance (the Windows window)
     "Appearance": "Apariencia",
     "Theme": "Tema",

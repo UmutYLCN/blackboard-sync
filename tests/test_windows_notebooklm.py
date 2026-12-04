@@ -150,7 +150,6 @@ def runs(monkeypatch):
 
 
 def test_every_finished_sync_adds_to_notebooklm_on_the_console_twin(app, runs, monkeypatch):
-    monkeypatch.setattr(jobs, "calendar_after_sync", lambda *a: False)
     monkeypatch.setattr(jobs, "refresh_hidden_folders", lambda *a: None)
     app.start_next = lambda: None
     app.model.notebooklm = CONNECTED
@@ -162,7 +161,6 @@ def test_every_finished_sync_adds_to_notebooklm_on_the_console_twin(app, runs, m
 
 @pytest.mark.parametrize("change", ["off", "not_connected", "failed", "paused"])
 def test_no_automatic_run_when_it_should_not_run(app, runs, monkeypatch, change):
-    monkeypatch.setattr(jobs, "calendar_after_sync", lambda *a: False)
     monkeypatch.setattr(jobs, "refresh_hidden_folders", lambda *a: None)
     app.start_next = lambda: None
     app.model.notebooklm = NotebookLMStatus() if change == "not_connected" else CONNECTED
@@ -384,7 +382,6 @@ def test_a_refreshed_session_says_so_on_the_card_and_clears_the_trouble(app, mon
 
 
 def test_a_sync_that_refreshed_counts_the_same(app, monkeypatch):
-    monkeypatch.setattr(jobs, "calendar_after_sync", lambda *a: False)
     monkeypatch.setattr(jobs, "refresh_hidden_folders", lambda *a: None)
     app.start_next = lambda: None
     app.model.begin("sync")
@@ -393,7 +390,6 @@ def test_a_sync_that_refreshed_counts_the_same(app, monkeypatch):
 
 
 def test_a_failed_refresh_during_a_sync_starts_the_ten_minutes(app, monkeypatch):
-    monkeypatch.setattr(jobs, "calendar_after_sync", lambda *a: False)
     monkeypatch.setattr(jobs, "refresh_hidden_folders", lambda *a: None)
     app.start_next = lambda: None
     app.model.begin("sync")

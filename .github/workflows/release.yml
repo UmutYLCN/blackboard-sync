@@ -36,16 +36,11 @@ jobs:
           ./scripts/setup.sh
           .venv/bin/python -m pytest -q
       - name: Build the app and .dmg
-        env:
-          BBSYNC_GOOGLE_OAUTH_CLIENT_JSON: ${{ secrets.GOOGLE_CALENDAR_OAUTH_CLIENT_JSON }}
-          BBSYNC_REQUIRE_GOOGLE_OAUTH: "1"
         run: ./scripts/build-app.sh
       # The browser sign-in needs Playwright's driver inside the app, the in-app
       # sign-in window needs WebKit.
       - name: Check the app can start the sign-in runtime
         run: dist/"Blackboard Sync.app"/Contents/MacOS/"Blackboard Sync" --check-login-runtime
-      - name: Check bundled Google Calendar client metadata
-        run: dist/"Blackboard Sync.app"/Contents/MacOS/"Blackboard Sync" --check-google-calendar
       - name: Check the app can draw a PDF note
         run: dist/"Blackboard Sync.app"/Contents/MacOS/"Blackboard Sync" --check-note-pdf
       - name: Check the app can load the NotebookLM library

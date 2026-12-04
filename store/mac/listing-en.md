@@ -30,7 +30,7 @@ STAY UP TO DATE
 Choose where the files are saved and which courses to download. Blackboard Sync keeps them up to date from the menu bar. Opening at login is optional.
 
 KEEP TRACK
-See assignment deadlines and course announcements in one window. Colour-coded course badges show which course each item belongs to. If you like, send your deadlines to a separate Google Calendar.
+See assignment deadlines and course announcements in one window. Colour-coded course badges show which course each item belongs to.
 
 STUDY WITH YOUR OWN AI TOOLS
 Open Claude Code, Gemini CLI, Codex or Antigravity in your current term folder. You install these tools separately and use your own accounts. A one-time permission lets the app start them in your terminal.

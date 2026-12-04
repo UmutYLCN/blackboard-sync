@@ -30,7 +30,7 @@ GÜNCEL KAL
 Dosyaların kaydedileceği klasörü ve indirilecek dersleri seç. Blackboard Sync menü çubuğundan dosyaları güncel tutar. Oturum açılışında başlatmak isteğe bağlıdır.
 
 TAKİPTE KAL
-Teslim tarihlerini ve ders duyurularını tek pencerede gör. Renkli ders rozetleri her öğenin hangi derse ait olduğunu gösterir. İstersen teslim tarihlerini ayrı bir Google Takvim’e aktar.
+Teslim tarihlerini ve ders duyurularını tek pencerede gör. Renkli ders rozetleri her öğenin hangi derse ait olduğunu gösterir.
 
 KENDİ YAPAY ZEKÂ ARAÇLARINLA ÇALIŞ
 Claude Code, Gemini CLI, Codex veya Antigravity’yi geçerli dönem klasöründe aç. Bu araçları ayrıca kurar, kendi hesaplarınla kullanırsın. Tek seferlik bir izinle uygulama bunları terminalinde başlatır.

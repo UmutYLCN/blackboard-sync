@@ -755,10 +755,6 @@
         onchange: (event) => { edits[row.field] = event.target.checked; drawSaveBar(); },
       });
     }
-    if (row.control === "buttons") {
-      return row.buttons.map((button) => pill(button.title, button.destructive ? "danger" : "gray",
-        () => call("setting", button.key, ""), { disabled: !button.enabled }));
-    }
     if (row.control === "button") {
       return pill(row.button, row.destructive ? "danger" : "gray",
         () => call("setting", row.key, ""), { disabled: !row.enabled });

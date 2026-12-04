@@ -184,7 +184,6 @@ from blackboard_sync.menubar.settings_form import (
     notebooklm_status_action,
     notebooklm_status_state,
     row_states,
-    calendar_presentation,
     settings_sections,
     window_height,
 )
@@ -241,7 +240,6 @@ CTRL_Y = 20
 ACTION_WIDTH = 160
 ACCOUNT_POPOVER_WIDTH = 260  # the profile icon's popover
 ACCOUNT_POPOVER_PAD = 16
-CALENDAR_ROW = 64  # the Google Calendar card: one row, with room for a second line of detail
 NAV_SYMBOLS = {OVERVIEW: "house", ACTIVITY: "arrow.triangle.2.circlepath", ANNOUNCEMENTS: "megaphone",
                COURSES: "books.vertical", CALENDAR: "calendar"}
 # The logo beside the name, without the app icon's background; the frozen app carries it in its bundle.
@@ -478,15 +476,6 @@ class _Target(NSObject):
         if 0 <= index < len(rows):
             self.owner.on_open_announcement(rows[index])
 
-    def googleCalendar_(self, _sender):
-        self.owner.on_action("calendar_connect")
-
-    def googleCalendarSync_(self, _sender):
-        self.owner.on_action("calendar_sync")
-
-    def googleCalendarDisconnect_(self, _sender):
-        self.owner.on_action("calendar_disconnect")
-
     def showCalendar_(self, _sender):
         self.owner.select(CALENDAR)
 
@@ -719,9 +708,6 @@ class _SettingsRow:
 # Which attributes of the window hold a row's control, its title and its description.
 ROW_ATTRIBUTES = {
     "base_url": ("url_field", None, None),
-    "google_calendar": (None, None, None),
-    "google_calendar_sync": (None, None, None),
-    "google_calendar_disconnect": (None, None, None),
     "interval": ("interval_popup", None, None),
     "autostart": ("autostart", None, None),
     "auto_relogin": ("auto_relogin", None, None),
@@ -737,8 +723,7 @@ ROW_ATTRIBUTES = {
     "uninstall": ("uninstall_button", None, None),
 }
 # A button of a row that acts at once, and the buttons whose title changes keep one width.
-ROW_ACTIONS = {"google_calendar": "googleCalendar:", "google_calendar_sync": "googleCalendarSync:",
-               "google_calendar_disconnect": "googleCalendarDisconnect:", "update": "update:", "uninstall": "uninstall:",
+ROW_ACTIONS = {"update": "update:", "uninstall": "uninstall:",
                "notebooklm_disconnect": "notebooklmDisconnect:", "notebooklm_status": "notebooklmStatus:"}
 ROW_BUTTON_WIDTH = {"update": ACTION_WIDTH, "notebooklm_status": ACTION_WIDTH}
 # Rows whose description changes while the app runs keep room for two lines.
@@ -1945,13 +1930,10 @@ class MainWindow:
         box = _card(NSMakeRect(PAD, y, INNER, 100))
         content = box.contentView()
         height = 0
-        if section.key == "calendar":
-            height = self._build_google_calendar(content, section)
-        else:
-            for index, row in enumerate(section.rows):
-                if index:
-                    content.addSubview_(_hairline(SETTINGS_PAD, height, INNER - 2 * SETTINGS_PAD))
-                height += self._settings_row(content, row, height, INNER)
+        for index, row in enumerate(section.rows):
+            if index:
+                content.addSubview_(_hairline(SETTINGS_PAD, height, INNER - 2 * SETTINGS_PAD))
+            height += self._settings_row(content, row, height, INNER)
         box.setFrame_(NSMakeRect(PAD, y, INNER, height))
         content.setFrame_(NSMakeRect(0, 0, INNER, height))
         if section.danger:
@@ -1964,58 +1946,6 @@ class MainWindow:
             view.addSubview_(note)
             y += 8 + note_height
         return y + SECTION_GAP
-
-    def _build_google_calendar(self, content, section) -> float:
-        """One row shared by the connected, disconnected and reconnect states.
-
-        The status is text on the left; only the actions that apply now sit at the right.
-        ``_update_google_calendar`` places both, since they change while the app runs.
-        """
-        title = _label("", 13)
-        detail, self._calendar_line = _wrapping(" ", INNER, _small(), secondary=True)
-        detail.setMaximumNumberOfLines_(2)
-        detail.cell().setTruncatesLastVisibleLine_(True)  # a long error is whole in the tooltip
-        content.addSubview_(title)
-        content.addSubview_(detail)
-        for row in section.rows:
-            button = self._row_control(row)
-            button.setHidden_(True)
-            content.addSubview_(button)
-            self.settings_rows[row.key] = _SettingsRow(title, detail, button)
-        return CALENDAR_ROW
-
-    def _update_google_calendar(self, form) -> None:
-        state = calendar_presentation(form.calendar, form.calendar_busy, form.calendar_paused,
-                                      form.calendar_notice)
-        actions = (("google_calendar", state.show_connect, state.button, state.enabled),
-                   ("google_calendar_sync", state.show_sync, state.sync_button, state.sync_enabled),
-                   ("google_calendar_disconnect", state.show_disconnect, tr("Disconnect"), state.disconnect_enabled))
-        x = INNER - SETTINGS_PAD
-        for key, visible, text, enabled in reversed(actions):  # from the right edge
-            button = self.settings_rows[key].control
-            button.setHidden_(not visible)
-            button.setEnabled_(enabled)
-            if not visible:
-                continue
-            button.setTitle_(text)
-            button.setAccessibilityLabel_(text)
-            width = max(button.fittingSize().width + 24, 90)
-            x -= width
-            button.setFrame_(NSMakeRect(x, (CALENDAR_ROW - BUTTON_HEIGHT) / 2, width, BUTTON_HEIGHT))
-            x -= 8
-        width = x + 8 - CONTROL_GAP - SETTINGS_PAD
-        row = self.settings_rows["google_calendar"]
-        row.title.setStringValue_(state.title)
-        row.title.setToolTip_(state.title)
-        row.title.setTextColor_(NSColor.systemOrangeColor() if state.warning else NSColor.labelColor())
-        row.detail.setStringValue_(state.detail)
-        row.detail.setToolTip_(state.detail or None)
-        row.detail.setHidden_(not state.detail)
-        row.detail.setPreferredMaxLayoutWidth_(width)
-        detail_height = min(row.detail.fittingSize().height, 2 * self._calendar_line) if state.detail else 0
-        top = (CALENDAR_ROW - 18 - (2 + detail_height if state.detail else 0)) / 2
-        row.title.setFrame_(NSMakeRect(SETTINGS_PAD, top, width, 18))
-        row.detail.setFrame_(NSMakeRect(SETTINGS_PAD, top + 20, width, detail_height))
 
     def _settings_row(self, content, row, y: float, width: float) -> float:
         """One row at ``y`` in the card's content; returns its height.
@@ -2478,9 +2408,8 @@ class MainWindow:
         form = status.form
         self._refresh_terminal_popup(form)
         for key, state in row_states(form).items():
-            if not key.startswith("google_calendar") and key in self.settings_rows:
+            if key in self.settings_rows:
                 self._apply_row_state(key, state)
-        self._update_google_calendar(form)
         if "notebooklm_disconnect" in self.settings_rows:
             self._apply_row_state("notebooklm_disconnect", notebooklm_disconnect_state(form))
         if "notebooklm_status" in self.settings_rows:
@@ -2881,20 +2810,3 @@ def ask_notebooklm_disconnect() -> bool:
     alert.addButtonWithTitle_(T_CANCEL).setKeyEquivalent_("\x1b")
     NSApp.activateIgnoringOtherApps_(True)
     return alert.runModal() == NSAlertFirstButtonReturn
-
-
-def ask_calendar_disconnect() -> bool | None:
-    """Immediate disconnect; checkbox opt-in deletes the dedicated calendar."""
-    alert = NSAlert.alloc().init()
-    alert.setMessageText_(tr("Disconnect Google Calendar?"))
-    alert.setInformativeText_(tr("Access will be revoked and local Calendar connection data removed."))
-    alert.addButtonWithTitle_(tr("Disconnect"))
-    alert.addButtonWithTitle_(tr("Cancel"))
-    checkbox = NSButton.checkboxWithTitle_target_action_(
-        tr("Also delete the Blackboard Deadlines calendar from Google"), None, None)
-    checkbox.setFrame_(NSMakeRect(0, 0, 460, 30))
-    checkbox.setState_(0)
-    alert.setAccessoryView_(checkbox)
-    if alert.runModal() != NSAlertFirstButtonReturn:
-        return None
-    return bool(checkbox.state())

@@ -12,7 +12,7 @@ import pytest
 import requests
 
 from blackboard_sync import api as api_mod
-from blackboard_sync import cli, gcal, i18n, login, session_refresh
+from blackboard_sync import cli, i18n, login, session_refresh
 from blackboard_sync import sync as sync_mod
 from blackboard_sync.api import BlackboardClient, PartialTransfer
 from blackboard_sync.menubar import main_window_model
@@ -604,7 +604,7 @@ def test_blackboard_client_closes_responses_and_session():
     assert session_closed == [True]
 
 
-def test_cli_keep_alive_login_and_gcal_close_sessions(config, client, monkeypatch, capsys):
+def test_cli_keep_alive_and_login_close_sessions(config, client, monkeypatch, capsys):
     # cli.cmd_sync and cli.cmd_check close the BlackboardClient session.
     closed = []
     client.http.close = lambda: closed.append("cli")
@@ -661,38 +661,6 @@ def test_cli_keep_alive_login_and_gcal_close_sessions(config, client, monkeypatc
 
     assert login.session_user(BASE_URL, [], http=ExternalSession()) == {"id": "_900_1"}
     assert external_closed == []
-
-    # gcal.CalendarClient._request closes every response, and perform() closes its Session.
-    gcal_resp_closed = []
-    gcal_sess_closed = []
-
-    class GcalResp:
-        status_code = 200
-        headers: dict = {}
-
-        def json(self):
-            return {"ok": True}
-
-        def close(self):
-            gcal_resp_closed.append(True)
-
-    class GcalSession:
-        def request(self, *a, **kw):
-            return GcalResp()
-
-        def close(self):
-            gcal_sess_closed.append(True)
-
-    gc = gcal.CalendarClient(config, http=GcalSession())
-    assert gc._request("GET", "https://example.invalid") == {"ok": True}
-    assert gcal_resp_closed == [True]
-    gc.close()
-    assert gcal_sess_closed == []  # external http not closed
-
-    monkeypatch.setattr(gcal.requests, "Session", GcalSession)
-    gc_owned = gcal.CalendarClient(config)
-    gc_owned.close()
-    assert gcal_sess_closed == [True]
 
 
 # ---------------------------------------------------------------------------
