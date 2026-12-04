@@ -10,3 +10,6 @@
 
 /min-version.json
   Cache-Control: no-cache, max-age=0, must-revalidate
+
+/releases.json
+  Cache-Control: no-cache, max-age=0, must-revalidate

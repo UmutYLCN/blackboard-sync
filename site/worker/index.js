@@ -1,7 +1,13 @@
 // Short download links: /mac redirects to the latest release asset, /windows to the Microsoft Store listing.
 // /stats.json aggregates release download counts across all releases.
-// The promo video gets byte ranges. Every other path is served by the static
-// assets binding (see wrangler.jsonc).
+// The promo video gets byte ranges. /api/update and /min-version.json count anonymous version checks
+// (updates.js), /stats is the password-protected stats page (stats.js). The download targets come from
+// the releases manifest (releases.json, manifest.js) with GitHub's latest release as the fallback.
+// Every other path is served by the static assets binding (see wrangler.jsonc).
+
+import { handleMinVersion, handleUpdate } from "./updates.js";
+import { handleStats } from "./stats.js";
+import { loadManifest } from "./manifest.js";
 
 const CACHE_SECONDS = 300;
 const STATS_CACHE_SECONDS = 3600;
@@ -241,6 +247,11 @@ function redirect(location, cacheControl) {
   });
 }
 
+// Where a download was clicked: the website's buttons ("site", the default) or an in-app update ("app").
+function downloadSource(request) {
+  return new URL(request.url).searchParams.get("source") === "app" ? "app" : "site";
+}
+
 function recordDownload(request, env, ctx, platform) {
   const dataset = env.DOWNLOADS || env.downloads;
   if (!dataset || typeof dataset.writeDataPoint !== "function") return;
@@ -259,7 +270,7 @@ function recordDownload(request, env, ctx, platform) {
   const write = () => {
     try {
       dataset.writeDataPoint({
-        blobs: [platform, country, host],
+        blobs: [platform, country, host, downloadSource(request)],
         doubles: [1],
       });
     } catch (err) {
@@ -278,23 +289,38 @@ function recordDownload(request, env, ctx, platform) {
   }
 }
 
+const STATS_PATHS = new Set(["/stats", "/stats/", "/stats/data.json"]);
+
+// The manifest's link for a platform (a .dmg, the Mac App Store or the Microsoft Store), or null.
+async function manifestTarget(request, env, manifestPlatform) {
+  const manifest = await loadManifest(request, env);
+  return manifest && manifest[manifestPlatform] ? manifest[manifestPlatform].url : null;
+}
+
 export default {
   async fetch(request, env, ctx) {
     const { pathname } = new URL(request.url);
     if (pathname.endsWith(".mp4")) return videoRange(request, env);
     if (pathname === "/stats.json") return statsJson(request, env, ctx);
+    if (STATS_PATHS.has(pathname)) return handleStats(request, env);
+    if (pathname === "/api/update") return handleUpdate(request, env, ctx);
+    if (pathname === "/min-version.json") return handleMinVersion(request, env, ctx);
     const platform = pathname.replace(/^\/|\/$/g, "");
     const patterns = PLATFORMS[platform];
 
     if (platform === "windows") {
       recordDownload(request, env, ctx, platform);
-      return redirect(MICROSOFT_STORE_URL, `public, max-age=${CACHE_SECONDS}`);
+      const target = await manifestTarget(request, env, "windows");
+      return redirect(target || MICROSOFT_STORE_URL, `public, max-age=${CACHE_SECONDS}`);
     }
 
-    // Only /mac, /windows, /stats.json and the video are routed here; anything else is a static asset.
+    // Only the short links, the stats, the update check and the video are routed here; anything else is a static asset.
     if (!patterns) return env.ASSETS.fetch(request);
 
     recordDownload(request, env, ctx, platform);
+
+    const target = await manifestTarget(request, env, "macos");
+    if (target) return redirect(target, `public, max-age=${CACHE_SECONDS}`);
 
     try {
       const asset = pickAsset(await latestAssets(env), patterns);

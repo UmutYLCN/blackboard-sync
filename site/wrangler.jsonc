@@ -5,13 +5,18 @@
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
-    // Only the short download links, download stats and the video (byte ranges) run the Worker; every other path is static.
-    "run_worker_first": ["/mac", "/mac/", "/windows", "/windows/", "/stats.json", "/assets/*.mp4"]
+    // Only the short download links, the stats, the update check and the video (byte ranges) run the Worker; every other path is static.
+    "run_worker_first": ["/mac", "/mac/", "/windows", "/windows/", "/stats.json", "/stats", "/stats/", "/stats/data.json", "/api/update", "/min-version.json", "/assets/*.mp4"]
   },
   "analytics_engine_datasets": [
     {
       "binding": "DOWNLOADS",
       "dataset": "downloads"
+    },
+    {
+      // One anonymous data point per version check: platform, app version, source. See worker/updates.js.
+      "binding": "UPDATES",
+      "dataset": "update_checks"
     }
   ],
   "vars": {

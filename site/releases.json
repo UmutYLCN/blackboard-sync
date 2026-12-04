@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "apps": {
+    "blackboard-sync": {
+      "macos": {
+        "distribution": "dmg",
+        "version": "2.0.0",
+        "url": "https://github.com/UmutYLCN/blackboard-sync/releases/download/v2.0.0/Blackboard-Sync-2.0.0.dmg",
+        "page": "https://github.com/UmutYLCN/blackboard-sync/releases/tag/v2.0.0",
+        "date": "2026-12-04"
+      },
+      "windows": {
+        "distribution": "microsoft-store",
+        "version": null,
+        "url": "https://apps.microsoft.com/detail/9nxjcq5jl1kb",
+        "page": "https://apps.microsoft.com/detail/9nxjcq5jl1kb",
+        "date": null
+      }
+    }
+  }
+}
