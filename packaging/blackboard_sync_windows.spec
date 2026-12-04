@@ -1,4 +1,4 @@
-# PyInstaller spec for the Windows tray app. Build with scripts/freeze-windows.ps1 (build-windows.ps1 and build-msix.ps1 call it).
+# PyInstaller spec for the Windows tray app. Build with scripts/freeze-windows.ps1.
 import re
 import sys
 from pathlib import Path

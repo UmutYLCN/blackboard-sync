@@ -1,4 +1,4 @@
-"""The Microsoft Store listing that the Store badge beside the Windows download button points to.
+"""The Microsoft Store listing that the Windows download button must point to.
 
 Both home pages link to this exact URL; test_store_link.py and test_pages.py read it here.
 """

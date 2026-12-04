@@ -1029,16 +1029,14 @@ git tag "v<version>"
 git push origin "v<version>"
 ```
 
-The `Release` workflow builds the `.dmg` on a macOS runner and the Windows
-`Blackboard-Sync-<version>-Setup.exe` (Inno Setup, unsigned) on a Windows runner,
-then publishes one GitHub Release holding both plus a `SHA256SUMS.txt` that the
-macOS updater verifies its `.dmg` against. The website's `/mac` and `/windows`
-links and download buttons resolve to those two assets by name. Rerunning it for the same tag replaces the release's
+The `Release` workflow builds the `.dmg` on a macOS runner, then publishes one
+GitHub Release holding it plus a `SHA256SUMS.txt` that the app's updater
+verifies it against. Rerunning it for the same tag replaces the release's
 assets. Running the workflow by hand (Actions > Release > Run workflow) builds
-and smoke-tests both installers as workflow artifacts and publishes nothing. A tag
+and smoke-tests the `.dmg` as a workflow artifact and publishes nothing. A tag
 with a `-` (`v1.3.0-rc1`) is published as a pre-release, which `install.sh` and
-the updater ignore. The Microsoft Store package is built separately
-([MSIX.md](MSIX.md)) and is not attached to the release.
+the updater ignore. Windows is not published to GitHub: it ships only through
+the Microsoft Store ([MSIX.md](MSIX.md)).
 
 ### Raising the minimum allowed version
 
@@ -1071,11 +1069,8 @@ unknown-schema or missing-key responses never block.
 
 ### Windows build
 
-Windows ships two ways: the Microsoft Store package ([MSIX.md](MSIX.md)) and the
-unsigned per-user Inno Setup installer that a release tag attaches to its GitHub
-release (`scripts/build-windows.ps1`, `packaging/installer.iss`;
-`scripts/smoke-test-windows.ps1` installs, checks and uninstalls it). The Setup
-build has no self-updater. `scripts/freeze-windows.ps1` freezes the
+Windows ships only as the Microsoft Store package ([MSIX.md](MSIX.md)); GitHub
+releases carry no Windows installer. `scripts/freeze-windows.ps1` freezes the
 tray app with PyInstaller (`packaging/blackboard_sync_windows.spec`) into two
 programs sharing one folder: the windowed `Blackboard Sync.exe`, and
 `blackboard-sync-cli.exe`, a console twin the app runs for sync and sign-in

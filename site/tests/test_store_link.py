@@ -1,7 +1,7 @@
-"""Guard: the Windows download button is the GitHub Setup.exe, and the Microsoft Store badge stays a separate link.
+"""Guard: the Windows download button stays on the Microsoft Store listing.
 
 Static checks with the standard library only, so they run without a browser or server.
-test_pages.py also checks the live hrefs after script.js has run.
+test_pages.py also checks the live href after script.js has run.
 """
 import json
 import re
@@ -13,36 +13,36 @@ import pytest
 from store_link import STORE_URL
 
 SITE = Path(__file__).resolve().parent.parent
-RELEASE_PAGE = 'https://github.com/UmutYLCN/blackboard-sync/releases/latest'
 
 
-class WindowsLinks(HTMLParser):
+class WindowsButton(HTMLParser):
     def __init__(self):
         super().__init__()
-        self.hrefs = {}
+        self.hrefs = []
         self.windows_version_labels = 0
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if tag == 'a' and attrs.get('id') in ('download-windows', 'download-windows-store'):
-            self.hrefs.setdefault(attrs['id'], []).append(attrs.get('href'))
+        if tag == 'a' and attrs.get('id') == 'download-windows':
+            self.hrefs.append(attrs.get('href'))
         if attrs.get('data-version') == 'windows':
             self.windows_version_labels += 1
 
 
 @pytest.mark.parametrize('page', ['index.html', 'tr/index.html'])
-def test_windows_button_links_to_github_and_the_store_badge_to_the_store(page):
-    parser = WindowsLinks()
+def test_windows_button_links_to_the_store(page):
+    parser = WindowsButton()
     parser.feed((SITE / page).read_text(encoding='utf-8'))
-    assert parser.hrefs == {'download-windows': [RELEASE_PAGE], 'download-windows-store': [STORE_URL]}, page
-    # script.js fills this label (and the href) from the latest release, as for macOS.
-    assert parser.windows_version_labels == 1, f'{page}: the Windows button needs its data-version label'
+    assert parser.hrefs == [STORE_URL], f'{page}: #download-windows must link to {STORE_URL}'
+    # A data-version="windows" label invites script.js to fill it from a GitHub release again.
+    assert parser.windows_version_labels == 0, f'{page}: Windows button has a release version label'
 
 
-def test_script_resolves_the_setup_exe_but_never_the_store_badge():
+def test_script_does_not_rewrite_the_windows_button():
     script = (SITE / 'script.js').read_text(encoding='utf-8')
-    assert re.search(r'''id:\s*['"`]windows['"`]''', script) and '-Setup.exe' in script
-    assert 'download-windows-store' not in script and 'apps.microsoft.com' not in script
+    for pattern in [r'download-windows', r'''id:\s*['"`]windows['"`]''',
+                    r'''data-version=["']?windows''', r'Setup\.exe']:
+        assert not re.search(pattern, script), f'script.js touches the Windows button ({pattern})'
 
 
 def test_worker_does_not_rewrite_the_pages():
@@ -56,16 +56,10 @@ def test_worker_does_not_rewrite_the_pages():
     assert set(routes) <= {'/mac', '/mac/', '/windows', '/windows/', '/stats.json', '/assets/*.mp4'}, routes
 
 
-def test_worker_sends_windows_to_the_setup_asset_and_falls_back_to_the_store():
-    worker = (SITE / 'worker' / 'index.js').read_text(encoding='utf-8')
-    assert re.search(r'windows:\s*\[[^\]]*-Setup', worker)
-    assert STORE_URL.split('?')[0] in worker
-
-
 @pytest.mark.parametrize('page,badge', [('index.html', 'microsoft-store-badge-en.svg'),
                                         ('tr/index.html', 'microsoft-store-badge-tr.svg')])
-def test_store_link_shows_the_official_store_badge(page, badge):
+def test_windows_button_shows_the_official_store_badge(page, badge):
     html = (SITE / page).read_text(encoding='utf-8')
-    button = re.search(r'<a [^>]*id="download-windows-store"[^>]*>(.*?)</a>', html, re.S).group(1)
-    assert f'src="/assets/{badge}"' in button, f'{page}: the Store link must show {badge}'
+    button = re.search(r'<a [^>]*id="download-windows"[^>]*>(.*?)</a>', html, re.S).group(1)
+    assert f'src="/assets/{badge}"' in button, f'{page}: Windows button must show {badge}'
     assert (SITE / 'assets' / badge).is_file(), f'missing site/assets/{badge}'

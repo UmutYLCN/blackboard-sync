@@ -25,7 +25,7 @@ Downloads your Blackboard course content to your computer automatically.
   curl -fsSL https://raw.githubusercontent.com/UmutYLCN/blackboard-sync/main/install.sh | sh
   ```
 
-- **Windows:** [Download the latest Setup `.exe`](https://github.com/UmutYLCN/blackboard-sync/releases/latest) and run it (it is unsigned: if Windows shows a warning, choose **More info → Run anyway**). The Setup version does not update itself; later versions come through the [Microsoft Store](https://apps.microsoft.com/detail/9nxjcq5jl1kb).
+- **Windows:** [Install from the Microsoft Store](https://apps.microsoft.com/detail/9nxjcq5jl1kb). Windows downloads are no longer published on GitHub.
 
 On first launch choose your school's address and the folder to save files in, then **Sign in**. See the [user guide](docs/USAGE.md) for details and terminal commands.
 
