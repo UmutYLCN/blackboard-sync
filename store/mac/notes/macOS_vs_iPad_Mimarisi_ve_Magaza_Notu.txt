@@ -1,0 +1,41 @@
+================================================================================
+KAPTANIN SORUSUNUN DETAYLI YANITI:
+"HEM IPAD HEM MACOS AYNI ANDA ÇIKABİLİR MİYİZ? MACOS'TA EKSTRA ÖZELLİK VAR, NASIL OLACAK?"
+================================================================================
+
+Kaptan, bu soru ürünün mimarisi ve mağaza başarısı için en kritik sorudur. 
+Cevabı netleştirmek adına iki platformun teknik yapısını ve Apple kurallarını bilmemiz gerekir:
+
+1. MACOS'TAKİ EKSTRA ÖZELLİKLER NELERDİR?
+--------------------------------------------------------------------------------
+• NotebookLM Entegrasyonu: İndirilen ders dosyalarını Google NotebookLM'e otomatik yükleyen yapay zeka asistanı.
+• Menubar Arka Plan Servisi: Ekranın üst çubuğunda (saatin yanında) sessizce yaşayan, saat başı otomatik tarama yapan bağımsız arka plan daemon'ı.
+• Playwright / Python Motoru: Okulun web sitesini masaüstü düzeyinde arka planda tarayan güçlü bir motor.
+
+2. IPAD İLE MACOS ARASINDAKİ MİMARİ FARK NEDİR?
+--------------------------------------------------------------------------------
+• macOS Sürümü: Python + PyQt6 + Playwright + Menubar ile yazılmış tam teşekküllü bir masaüstü uygulamasıdır. Doğrudan sitemizden .dmg olarak indirilir.
+• iPad Sürümü: Saf Apple Swift + SwiftUI ile yazılmış, iPadOS 17/18'e özel optimize edilmiş bir yerel tablet uygulamasıdır. Doğrudan Apple App Store / TestFlight için tasarlanmıştır.
+
+3. "İKİSİ AYNI ANDA ÇIKABİLİR Mİ?" (3 FARKLI SENARYO)
+--------------------------------------------------------------------------------
+
+SENARYO A (EN İYİ VE ÖNERİLEN STRATEJİ):
+• iPad ➔ Apple App Store'a (ve TestFlight'a) girer.
+• macOS ➔ Web sitemizden doğrudan .DMG (installer) olarak dağıtılmaya devam eder.
+• SONUÇ: Mac kullanıcıları NotebookLM dahil hiçbir özelliği kaybetmez, tam güçte kullanır. iPad kullanıcıları ise App Store güvencesiyle temiz, hızlı ve yerel tablet deneyimi yaşar. İkisi de 1.7.1 sürümünde aynı gün duyurulabilir!
+
+SENARYO B ("DESIGNED FOR IPAD" İLE MAC APP STORE'A GİRMEK):
+• Apple, iPad uygulamasının tek bir tıkla Mac App Store'da da "iPad Uygulaması Mac'te" olarak görünmesine izin verir.
+• TEHLİKESİ: Eğer bunu yaparsak, Mac kullanıcıları macOS'un o harika ekstra özelliğini (NotebookLM ve menubar saatlik servisini) göremezler; çünkü iPad sürümünde NotebookLM bilerek bulunmamaktadır. Dolayısıyla Mac kullanıcıları için eksik bir deneyim oluşur.
+
+SENARYO C (MACOS'U DA İLERİDE MAC APP STORE'A SOKMAK):
+• macOS'un Mac App Store'a girmesi için Apple'ın sıkı "App Sandbox" onayından geçmesi gerekir (arka planda çalışan Playwright'ı onaylatmak, menubar haklarını almak vb.).
+• Bu adım roadmap'te `bbsync-mas-research` olarak bekletilmektedir. Microsoft Store (Windows) ve iPad App Store bittikten sonra ele alınması çok daha sağlıklıdır.
+
+ÖZET KARAR:
+Kaptan, en doğru yol:
+1) iPad sürümünü App Store'a çıkarmak.
+2) macOS sürümünü (NotebookLM ile birlikte) web sitemizden 1.7.1 DMG olarak sunmak.
+3) Windows sürümünü Microsoft Store'a koymak.
+Böylece her platform kendi en güçlü olduğu kanaldan maksimum yeteneğiyle kullanıcıya ulaşır!

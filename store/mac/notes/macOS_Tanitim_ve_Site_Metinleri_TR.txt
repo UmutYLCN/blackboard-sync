@@ -1,0 +1,28 @@
+================================================================================
+BLACKBOARD SYNC - MACOS SÜRÜM TANITIM VE WEB SİTESİ METİNLERİ (TÜRKÇE)
+Sürüm: 1.7.1
+================================================================================
+
+[SLOGAN / BAŞLIK]
+Blackboard ders içeriklerini Mac'inize otomatik indirin.
+Yeni: Google NotebookLM entegrasyonu ile sınavlarınıza yapay zeka desteğiyle hazırlanın!
+
+[ÖZET AÇIKLAMA]
+Blackboard Sync, Mac kullanıcıları için menubar (üst menü çubuğu) üzerinden sessizce çalışan, arka planda ders slaytlarınızı, ödev teslim tarihlerini ve duyuruları indiren açık kaynaklı bir yardımcıdır.
+
+MACOS'A ÖZEL GÜÇLÜ YETENEKLER:
+1. Google NotebookLM Entegrasyonu:
+   • İndirilen ders dokümanlarınız otomatik olarak Google NotebookLM çalışma alanlarına bağlanır.
+   • Slaytlarınız hakkında sorular sorun, çalışma rehberleri üretin ve sesli özet podcast'leri (Audio Overview) dinleyin.
+2. Menubar Entegrasyonu:
+   • Menü çubuğunuzda şık bir ikon olarak yer alır; yer kaplamaz, rahatsız etmez.
+   • Tek tıkla son inen dosyaları görün, senkronizasyonu duraklatın veya başlatın.
+3. Arka Planda Saatlik Kontrol:
+   • Uygulama her saat başı Blackboard'u kontrol eder ve hocanız yeni bir slayt yüklediğinde Mac bildirimleriyle haber verir.
+4. Google Takvim Desteği:
+   • Ödev ve sınav son teslim tarihlerini doğrudan Google Takvim'inize senkronize eder.
+5. 143+ Üniversite Desteği:
+   • İSTÜN, Hacettepe, Gazi, ODTÜ ve dünya genelinde 143'ten fazla üniversiteyle uyumlu.
+
+DAĞITIM:
+macOS sürümü doğrudan web sitemizden Apple Silicon (M1/M2/M3/M4) ve Intel Mac uyumlu `.dmg` formatında indirilebilir.
