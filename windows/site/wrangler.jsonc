@@ -1,0 +1,22 @@
+{
+  "name": "blackboard-sync",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    // Only the short download links, download stats and the video (byte ranges) run the Worker; every other path is static.
+    "run_worker_first": ["/mac", "/mac/", "/windows", "/windows/", "/stats.json", "/assets/*.mp4"]
+  },
+  "analytics_engine_datasets": [
+    {
+      "binding": "DOWNLOADS",
+      "dataset": "downloads"
+    }
+  ],
+  "vars": {
+    "RELEASE_API": "https://api.github.com/repos/UmutYLCN/blackboard-sync/releases/latest",
+    "RELEASES_API": "https://api.github.com/repos/UmutYLCN/blackboard-sync/releases",
+    "RELEASES_PAGE": "https://github.com/UmutYLCN/blackboard-sync/releases/latest"
+  }
+}

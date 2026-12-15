@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools==84.0.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blackboard-sync"
+dynamic = ["version"]
+description = "Mirror Blackboard Learn Ultra course content into local folders."
+readme = "README.md"
+license = {text = "Proprietary"}
+requires-python = ">=3.10"
+dependencies = [
+    "Send2Trash==2.1.0",
+    "pywin32==312; sys_platform == 'win32'",
+    "pystray==0.19.5; sys_platform == 'win32'",
+    "ttkbootstrap==2.2.3; sys_platform == 'win32'",
+    # PDF copies of the notes (blackboard_sync.notepdf); ReportLab always imports Pillow.
+    "reportlab==5.0.1",
+    "Pillow==11.3.0",
+    "requests==2.34.2",
+    "playwright==1.63.0",
+    # The macOS menu bar app only; the core and CLI never import them.
+    "rumps==0.4.0; sys_platform == 'darwin'",
+    "pyobjc-core==12.2.2; sys_platform == 'darwin'",
+    "pyobjc-framework-Cocoa==12.2.2; sys_platform == 'darwin'",
+    # The in-app sign-in window (used when no supported browser is installed):
+    # WKWebView on macOS, Microsoft Edge WebView2 through pywebview on Windows.
+    "pyobjc-framework-WebKit==12.2.2; sys_platform == 'darwin'",
+    "pywebview==6.2.1; sys_platform == 'win32'",
+    # Microsoft Store trial and purchase checks in the MSIX build (blackboard_sync.licensing).
+    "winrt-Windows.Services.Store==4!10.0.28000.2957; sys_platform == 'win32'",
+    # The NotebookLM step (blackboard_sync.notebooklm.gateway): the unofficial client, loaded only
+    # when a run starts and upgraded deliberately, since its Google endpoints are undocumented.
+    "notebooklm-py==0.8.5; sys_platform == 'darwin' or sys_platform == 'win32'",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.1.1",
+    # IANA zones for deterministic timezone tests on Windows.
+    "tzdata==2026.5",
+]
+
+[project.scripts]
+blackboard-sync = "blackboard_sync.cli:main"
+blackboard-sync-tray = "blackboard_sync.windows.app:main"
+blackboard-sync-menubar = "blackboard_sync.menubar.app:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "blackboard_sync.__version__"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"blackboard_sync" = ["ai_logos/*"]
+"blackboard_sync.windows" = ["webui/*.html", "webui/*.css", "webui/*.js", "webui/*.png", "webui/icons/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

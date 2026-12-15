@@ -1,0 +1,526 @@
+﻿Field,ID,Type (Type),default,tr-tr,en-us,ar,de,es,fr
+Description,2,Text,,"Blackboard ders dosyalarını otomatik olarak bilgisayarına indir, dönem ve derse göre düzenle. Uygulamanın okul listesinde Blackboard Learn adresi doğrulanmış 193 kurum var. Birleşik Krallık ve ABD’de 34’er, Suudi Arabistan’da 27 kurum yer alıyor. Önerileri görmek için okulunun adını, kısaltmasını veya alan adını yazmaya başla. Okulun listede yoksa Blackboard adresini girip okul hesabınla oturum aç.
+
+Mevcut yapay zekâ aboneliğini kullan. Ana sayfadan tek tıkla Claude Code, Gemini CLI, Codex (ChatGPT) veya Antigravity’yi geçerli dönem klasöründe aç. Tercih ettiğin aracı yükle ve kendi hesabınla oturum aç.
+
+Ana sayfadan Gemini Notebook’u (NotebookLM) bağla ve desteklenen dosyaları her ders için ayrı bir not defterine aktar. Bu isteğe bağlı aktarım, Google hizmeti değiştirirse çalışmayı durdurabilecek resmî olmayan bir bağlantı kullanır.
+
+Teslim tarihlerini ve ders duyurularını tek pencerede gör. Renkli ders rozetleri teslim tarihlerinin, duyuruların ve son indirilenlerin hangi derse ait olduğunu gösterir.
+
+Eşitlenecek dersleri seç. Pencereyi kapattığında indirmeler Windows bildirim alanından arka planda sürer.
+
+Uygulama English, Türkçe, Español, Français, Deutsch ve العربية dillerinde kullanılabilir.
+
+blackboard-sync bağımsız bir uygulamadır ve Anthology Inc. veya Blackboard ile bağlantısı yoktur.","Automatically download Blackboard course files to your PC, organised by term and course. The built-in directory covers 193 institutions with verified Blackboard Learn addresses, including 34 in the UK, 34 in the US and 27 in Saudi Arabia. Start typing your school’s name, abbreviation or domain to see suggestions. If it isn’t listed, enter its Blackboard address and sign in with your school account.
+
+Use the AI subscription you already have. From Home, one click launches Claude Code, Gemini CLI, Codex (ChatGPT) or Antigravity in your current term folder. Install your preferred tool and sign in with your own account.
+
+Connect Gemini Notebook (NotebookLM) from Home to export supported course files to one notebook per course. The optional export uses an unofficial connection to Google that may stop working if Google changes the service.
+
+See assignment deadlines and course announcements in one window. Colour-coded course badges make it easier to tell which course a deadline, announcement or recent download belongs to.
+
+Choose which courses sync and keep downloads running from the Windows notification area after closing the window.
+
+Available in English, Türkçe, Español, Français, Deutsch and العربية.
+
+blackboard-sync is an independent app and is not affiliated with Anthology Inc. or Blackboard.","نزّل ملفات مقررات بلاك بورد تلقائيًا على جهازك ونظّمها حسب الفصل الدراسي والمقرر. يضم الدليل 193 مؤسسة تعليمية تم التحقق من عناوين Blackboard Learn الخاصة بها، منها 34 في المملكة المتحدة و34 في الولايات المتحدة و27 في السعودية. ابدأ بكتابة اسم جامعتك أو اختصارها أو نطاقها لعرض الاقتراحات. إذا لم تظهر في القائمة، فأدخل عنوان بلاك بورد الخاص بها وسجّل الدخول بحسابك الجامعي.
+
+استخدم اشتراكك الحالي في الذكاء الاصطناعي. من الصفحة الرئيسية، افتح Claude Code أو Gemini CLI أو Codex ‏(ChatGPT) أو Antigravity بنقرة واحدة في مجلد الفصل الدراسي الحالي. ثبّت الأداة التي تفضّلها وسجّل الدخول بحسابك.
+
+اربط Gemini Notebook ‏(NotebookLM) من الصفحة الرئيسية لتصدير الملفات المدعومة إلى دفتر مستقل لكل مقرر. يستخدم هذا التصدير الاختياري اتصالًا غير رسمي بـ Google قد يتوقف عن العمل إذا تغيّرت الخدمة.
+
+تابع مواعيد التسليم وإعلانات المقررات في نافذة واحدة. تساعدك شارات المقررات الملوّنة على معرفة المقرر المرتبط بكل موعد أو إعلان أو تنزيل حديث.
+
+اختر المقررات التي تريد مزامنتها. تستمر التنزيلات في الخلفية من منطقة الإعلام في Windows بعد إغلاق النافذة.
+
+يتوفر التطبيق باللغات التالية: English، Türkçe، Español، Français، Deutsch، العربية.
+
+‏blackboard-sync تطبيق مستقل ولا يتبع شركة Anthology Inc. أو Blackboard.","Lade deine Blackboard-Kursdateien automatisch auf den PC und lege sie nach Semester und Kurs ab. Das Verzeichnis enthält 193 Bildungseinrichtungen mit verifizierter Blackboard-Learn-Adresse, darunter je 34 im Vereinigten Königreich und in den USA sowie 27 in Saudi-Arabien. Tippe den Namen, das Kürzel oder die Domain deiner Hochschule ein, um Vorschläge zu sehen. Fehlt deine Einrichtung, gib ihre Blackboard-Adresse ein und melde dich mit deinem Hochschulkonto an.
+
+Nutze dein bestehendes KI-Abo. Starte Claude Code, Gemini CLI, Codex (ChatGPT) oder Antigravity mit einem Klick auf der Startseite direkt im Ordner des aktuellen Semesters. Installiere das gewünschte Tool und melde dich mit deinem Konto an.
+
+Verbinde Gemini Notebook (NotebookLM) auf der Startseite und exportiere unterstützte Dateien in ein Notizbuch pro Kurs. Der optionale Export nutzt eine inoffizielle Verbindung zu Google, die bei Änderungen des Dienstes ausfallen kann.
+
+Sieh Abgabefristen und Kursankündigungen in einem Fenster. Farbige Kursmarkierungen zeigen, zu welchem Kurs ein Termin, eine Ankündigung oder ein letzter Download gehört.
+
+Wähle, welche Kurse synchronisiert werden. Nach dem Schließen des Fensters laufen Downloads im Windows-Infobereich weiter.
+
+Verfügbar in English, Türkçe, Español, Français, Deutsch und العربية.
+
+blackboard-sync ist eine unabhängige App und steht in keiner Verbindung zu Anthology Inc. oder Blackboard.","Descarga automáticamente los archivos de tus cursos de Blackboard en tu PC, organizados por periodo y asignatura. El directorio incluye 193 instituciones con una dirección de Blackboard Learn verificada, entre ellas 34 del Reino Unido, 34 de Estados Unidos y 27 de Arabia Saudí. Empieza a escribir el nombre, las siglas o el dominio de tu centro para ver sugerencias. Si no aparece, introduce su dirección de Blackboard e inicia sesión con tu cuenta del centro.
+
+Usa la suscripción de IA que ya tienes. Desde Inicio, abre con un clic Claude Code, Gemini CLI, Codex (ChatGPT) o Antigravity en la carpeta del periodo actual. Instala la herramienta que prefieras e inicia sesión con tu cuenta.
+
+Conecta Gemini Notebook (NotebookLM) desde Inicio para exportar los archivos compatibles a un cuaderno por asignatura. La exportación opcional usa una conexión no oficial con Google que puede dejar de funcionar si cambia el servicio.
+
+Consulta las fechas de entrega y los avisos en una sola ventana. Las etiquetas de colores identifican la asignatura de cada entrega, aviso o descarga reciente.
+
+Elige qué cursos se sincronizan. Las descargas siguen desde el área de notificación de Windows al cerrar la ventana.
+
+Disponible en English, Türkçe, Español, Français, Deutsch y العربية.
+
+blackboard-sync es una aplicación independiente sin afiliación con Anthology Inc. ni Blackboard.","Téléchargez automatiquement vos fichiers de cours Blackboard sur votre PC, classés par période et par cours. Le répertoire comprend 193 établissements dont l’adresse Blackboard Learn a été vérifiée, dont 34 au Royaume-Uni, 34 aux États-Unis et 27 en Arabie saoudite. Saisissez le nom, le sigle ou le domaine de votre établissement pour voir les suggestions. S’il ne figure pas dans la liste, saisissez son adresse Blackboard et connectez-vous avec votre compte étudiant.
+
+Utilisez votre abonnement à l’IA actuel. Depuis l’accueil, ouvrez Claude Code, Gemini CLI, Codex (ChatGPT) ou Antigravity en un clic dans le dossier de la période en cours. Installez l’outil de votre choix et connectez-vous à votre compte.
+
+Connectez Gemini Notebook (NotebookLM) depuis l’accueil pour exporter les fichiers compatibles vers un carnet par cours. Cet export facultatif passe par une connexion non officielle à Google susceptible de cesser de fonctionner si le service change.
+
+Consultez les échéances et les annonces de cours dans une seule fenêtre. Les repères de couleur indiquent le cours associé à chaque échéance, annonce ou téléchargement récent.
+
+Choisissez les cours à synchroniser. Les téléchargements se poursuivent depuis la zone de notification de Windows après fermeture de la fenêtre.
+
+Disponible en English, Türkçe, Español, Français, Deutsch et العربية.
+
+blackboard-sync est une application indépendante, sans affiliation à Anthology Inc. ni à Blackboard."
+ReleaseNotes,3,Text,,,,,,,
+Title,4,Text,,blackboard-sync,blackboard-sync,blackboard-sync,blackboard-sync,blackboard-sync,blackboard-sync
+ShortTitle,5,Text,,Blackboard Sync,Blackboard Sync,Blackboard Sync,Blackboard Sync,Blackboard Sync,Blackboard Sync
+SortTitle,6,Text,,,,,,,
+VoiceTitle,7,Text,,,,,,,
+ShortDescription,8,Text,,"Blackboard ders dosyaların otomatik olarak bilgisayarına insin. Doğrulanmış 193 kurum arasından okulunu bul, ana sayfadan yapay zekâ ile çalışmaya başla.",Automatically sync Blackboard course files to your PC. Find your school in a directory of 193 verified institutions and open an AI study session from Home.,زامن ملفات مقررات بلاك بورد تلقائيًا على جهازك. اعثر على جامعتك ضمن 193 مؤسسة تم التحقق منها وابدأ جلسة دراسة بالذكاء الاصطناعي من الصفحة الرئيسية.,Synchronisiere Blackboard-Kursdateien automatisch auf deinem PC. Finde deine Hochschule unter 193 verifizierten Einrichtungen und starte eine KI-Lernsitzung auf der Startseite.,Sincroniza automáticamente los archivos de Blackboard en tu PC. Encuentra tu centro entre 193 instituciones verificadas e inicia una sesión de estudio con IA desde Inicio.,Synchronisez automatiquement vos fichiers Blackboard sur votre PC. Trouvez votre établissement parmi 193 références vérifiées et lancez une session de révision avec l’IA depuis l’accueil.
+DevStudio,9,Text,,Umut Yalçın,Umut Yalçın,Umut Yalçın,Umut Yalçın,Umut Yalçın,Umut Yalçın
+CopyrightTrademarkInformation,12,Text,,"© 2026 Umut Yalçın. Tüm hakları saklıdır. Blackboard, sahibinin ticari markasıdır.",© 2026 Umut Yalçın. All rights reserved. Blackboard is a trademark of its owner.,© 2026 Umut Yalçın. جميع الحقوق محفوظة. Blackboard علامة تجارية لمالكها.,© 2026 Umut Yalçın. Alle Rechte vorbehalten. Blackboard ist eine Marke ihres Inhabers.,© 2026 Umut Yalçın. Todos los derechos reservados. Blackboard es una marca de su titular.,© 2026 Umut Yalçın. Tous droits réservés. Blackboard est une marque de son titulaire.
+AdditionalLicenseTerms,13,Text,,,,,,,
+DesktopScreenshot1,100,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3029796612618936988,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3033563181407534513,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3036058766029903088,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3003921198073100815,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3057413440059591394,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3046248371227200121
+DesktopScreenshot2,101,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3030326060842105377,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3029708446588774027,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3005170151662699544,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3022983550845930444,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3054588692211511414,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3020948670160435195
+DesktopScreenshot3,102,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3022071688699121777,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3008452900879788047,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3059084730198648137,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3039495023357618498,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3067571653904487679,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3071298357996771332
+DesktopScreenshot4,103,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3014359474591602685,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3042387293641190547,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3027554133174322830,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3001572291595452646,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3039141426947758836,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3061030002668713020
+DesktopScreenshot5,104,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3063011086103746539,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3024890000083857029,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3007017458898641438,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3051969013270342745,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3064441193233997952,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3049549614034208774
+DesktopScreenshot6,105,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3001953608627133682,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3042517633086013925,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3028889824802495079,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3014682654404911699,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3070146055617661429,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3012800245159609412
+DesktopScreenshot7,106,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3041982495068269155,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3032589575890562571,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3063752948574646065,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3025729861207064032,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3032270205540533258,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3062488723770387054
+DesktopScreenshot8,107,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3045442431386972849,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3069594219538989325,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3029477854612525276,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3047050406391163522,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3040637172610428258,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3035432035970050881
+DesktopScreenshot9,108,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3027484597314016897,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3066673448666117877,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3049789647162163537,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3065444927803409118,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3009691633270477793,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3003421501087250881
+DesktopScreenshot10,109,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot11,110,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot12,111,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot13,112,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot14,113,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot15,114,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot16,115,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot17,116,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot18,117,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot19,118,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot20,119,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot21,120,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot22,121,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot23,122,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot24,123,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot25,124,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot26,125,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot27,126,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot28,127,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot29,128,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshot30,129,Relative path (or URL to file in Partner Center),,,,,,,
+DesktopScreenshotCaption1,150,Text,,"Ana sayfada son indirilenler, yapay zekâ ile çalışma kartı ve Gemini Notebook bir arada.","Home brings together recent downloads, the AI study session card and Gemini Notebook.",تجمع الصفحة الرئيسية أحدث التنزيلات وبطاقة الدراسة بالذكاء الاصطناعي وGemini Notebook.,"Die Startseite zeigt letzte Downloads, die KI-Lernkarte und Gemini Notebook.","Inicio reúne las descargas recientes, la tarjeta de estudio con IA y Gemini Notebook.","L’accueil réunit les téléchargements récents, la carte de révision avec l’IA et Gemini Notebook."
+DesktopScreenshotCaption2,151,Text,,Gemini Notebook’u (NotebookLM) bağla ve desteklenen dosyaları her ders için ayrı bir not defterine aktar.,Connect Gemini Notebook (NotebookLM) and export supported files to one notebook per course.,اربط Gemini Notebook (NotebookLM) وصدّر الملفات المدعومة إلى دفتر مستقل لكل مقرر.,Verbinde Gemini Notebook (NotebookLM) und exportiere unterstützte Dateien in ein Notizbuch pro Kurs.,Conecta Gemini Notebook (NotebookLM) y exporta los archivos compatibles a un cuaderno por asignatura.,Connectez Gemini Notebook (NotebookLM) et exportez les fichiers compatibles vers un carnet par cours.
+DesktopScreenshotCaption3,152,Text,,"Claude Code, Gemini CLI, Codex veya Antigravity’yi geçerli dönem klasöründe aç.","Launch Claude Code, Gemini CLI, Codex or Antigravity in your current term folder.",شغّل Claude Code أو Gemini CLI أو Codex أو Antigravity في مجلد الفصل الدراسي الحالي.,"Starte Claude Code, Gemini CLI, Codex oder Antigravity im Ordner des aktuellen Semesters.","Abre Claude Code, Gemini CLI, Codex o Antigravity en la carpeta del periodo actual.","Ouvrez Claude Code, Gemini CLI, Codex ou Antigravity dans le dossier de la période en cours."
+DesktopScreenshotCaption4,153,Text,,"Doğrulanmış 193 kurumu ad, kısaltma veya alan adıyla ara.","Search a directory of 193 verified institutions by name, abbreviation or domain.",ابحث بالاسم أو الاختصار أو النطاق ضمن 193 مؤسسة تم التحقق منها.,"Durchsuche 193 verifizierte Einrichtungen nach Name, Kürzel oder Domain.","Busca por nombre, siglas o dominio entre 193 instituciones verificadas.","Recherchez par nom, sigle ou domaine parmi 193 établissements vérifiés."
+DesktopScreenshotCaption5,154,Text,,Blackboard teslim tarihlerini ve renkli ders rozetlerini tek takvimde gör.,View upcoming Blackboard deadlines and their colour-coded courses in one calendar.,اطّلع على مواعيد بلاك بورد والمقررات المميّزة بالألوان في تقويم واحد.,Sieh kommende Blackboard-Fristen und farblich markierte Kurse in einem Kalender.,Consulta las próximas fechas de Blackboard y sus asignaturas con colores en un solo calendario.,Retrouvez les échéances Blackboard et leurs repères de cours colorés dans un seul calendrier.
+DesktopScreenshotCaption6,155,Text,,Tüm derslerinin en yeni Blackboard duyurularını oku.,Read the latest Blackboard announcements across your courses.,اقرأ أحدث إعلانات بلاك بورد من جميع مقرراتك.,Lies die neuesten Blackboard-Ankündigungen aus all deinen Kursen.,Lee los últimos avisos de Blackboard de todas tus asignaturas.,Lisez les dernières annonces Blackboard de tous vos cours.
+DesktopScreenshotCaption7,156,Text,,Bu dönemin derslerini gör ve hangilerinin indirileceğini belirle.,See your current courses and choose which ones to download.,اطّلع على مقرراتك الحالية واختر المقررات التي تريد تنزيل ملفاتها.,"Sieh deine aktuellen Kurse und wähle aus, welche du herunterladen möchtest.",Consulta tus cursos actuales y elige de cuáles quieres descargar archivos.,Consultez vos cours actuels et choisissez lesquels télécharger.
+DesktopScreenshotCaption8,157,Text,,"English, Türkçe, Español, Français, Deutsch ve العربية arasında geçiş yap.","Switch between English, Türkçe, Español, Français, Deutsch and العربية.",بدّل بين English وTürkçe وEspañol وFrançais وDeutsch والعربية.,"Wechsle zwischen English, Türkçe, Español, Français, Deutsch und العربية.","Cambia entre English, Türkçe, Español, Français, Deutsch y العربية.","Passez de English à Türkçe, Español, Français, Deutsch ou العربية."
+DesktopScreenshotCaption9,158,Text,,Windows bildirim alanından son eşitlemeyi kontrol et ve son indirilenlere eriş.,Check your last sync and reach recent downloads from the Windows notification area.,تحقّق من آخر مزامنة وافتح التنزيلات الأخيرة من منطقة الإعلام في Windows.,Sieh die letzte Synchronisierung und öffne letzte Downloads über den Windows-Infobereich.,Consulta la última sincronización y las descargas recientes desde el área de notificación de Windows.,Consultez la dernière synchronisation et les téléchargements récents dans la zone de notification de Windows.
+DesktopScreenshotCaption10,159,Text,,,,,,,
+DesktopScreenshotCaption11,160,Text,,,,,,,
+DesktopScreenshotCaption12,161,Text,,,,,,,
+DesktopScreenshotCaption13,162,Text,,,,,,,
+DesktopScreenshotCaption14,163,Text,,,,,,,
+DesktopScreenshotCaption15,164,Text,,,,,,,
+DesktopScreenshotCaption16,165,Text,,,,,,,
+DesktopScreenshotCaption17,166,Text,,,,,,,
+DesktopScreenshotCaption18,167,Text,,,,,,,
+DesktopScreenshotCaption19,168,Text,,,,,,,
+DesktopScreenshotCaption20,169,Text,,,,,,,
+DesktopScreenshotCaption21,170,Text,,,,,,,
+DesktopScreenshotCaption22,171,Text,,,,,,,
+DesktopScreenshotCaption23,172,Text,,,,,,,
+DesktopScreenshotCaption24,173,Text,,,,,,,
+DesktopScreenshotCaption25,174,Text,,,,,,,
+DesktopScreenshotCaption26,175,Text,,,,,,,
+DesktopScreenshotCaption27,176,Text,,,,,,,
+DesktopScreenshotCaption28,177,Text,,,,,,,
+DesktopScreenshotCaption29,178,Text,,,,,,,
+DesktopScreenshotCaption30,179,Text,,,,,,,
+MobileScreenshot1,200,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot2,201,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot3,202,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot4,203,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot5,204,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot6,205,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot7,206,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot8,207,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot9,208,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot10,209,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot11,210,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot12,211,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot13,212,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot14,213,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot15,214,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot16,215,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot17,216,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot18,217,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot19,218,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot20,219,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot21,220,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot22,221,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot23,222,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot24,223,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot25,224,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot26,225,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot27,226,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot28,227,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot29,228,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshot30,229,Relative path (or URL to file in Partner Center),,,,,,,
+MobileScreenshotCaption1,250,Text,,,,,,,
+MobileScreenshotCaption2,251,Text,,,,,,,
+MobileScreenshotCaption3,252,Text,,,,,,,
+MobileScreenshotCaption4,253,Text,,,,,,,
+MobileScreenshotCaption5,254,Text,,,,,,,
+MobileScreenshotCaption6,255,Text,,,,,,,
+MobileScreenshotCaption7,256,Text,,,,,,,
+MobileScreenshotCaption8,257,Text,,,,,,,
+MobileScreenshotCaption9,258,Text,,,,,,,
+MobileScreenshotCaption10,259,Text,,,,,,,
+MobileScreenshotCaption11,260,Text,,,,,,,
+MobileScreenshotCaption12,261,Text,,,,,,,
+MobileScreenshotCaption13,262,Text,,,,,,,
+MobileScreenshotCaption14,263,Text,,,,,,,
+MobileScreenshotCaption15,264,Text,,,,,,,
+MobileScreenshotCaption16,265,Text,,,,,,,
+MobileScreenshotCaption17,266,Text,,,,,,,
+MobileScreenshotCaption18,267,Text,,,,,,,
+MobileScreenshotCaption19,268,Text,,,,,,,
+MobileScreenshotCaption20,269,Text,,,,,,,
+MobileScreenshotCaption21,270,Text,,,,,,,
+MobileScreenshotCaption22,271,Text,,,,,,,
+MobileScreenshotCaption23,272,Text,,,,,,,
+MobileScreenshotCaption24,273,Text,,,,,,,
+MobileScreenshotCaption25,274,Text,,,,,,,
+MobileScreenshotCaption26,275,Text,,,,,,,
+MobileScreenshotCaption27,276,Text,,,,,,,
+MobileScreenshotCaption28,277,Text,,,,,,,
+MobileScreenshotCaption29,278,Text,,,,,,,
+MobileScreenshotCaption30,279,Text,,,,,,,
+XboxScreenshot1,300,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot2,301,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot3,302,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot4,303,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot5,304,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot6,305,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot7,306,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot8,307,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot9,308,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot10,309,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot11,310,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot12,311,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot13,312,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot14,313,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot15,314,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot16,315,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot17,316,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot18,317,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot19,318,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot20,319,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot21,320,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot22,321,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot23,322,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot24,323,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot25,324,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot26,325,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot27,326,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot28,327,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot29,328,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshot30,329,Relative path (or URL to file in Partner Center),,,,,,,
+XboxScreenshotCaption1,350,Text,,,,,,,
+XboxScreenshotCaption2,351,Text,,,,,,,
+XboxScreenshotCaption3,352,Text,,,,,,,
+XboxScreenshotCaption4,353,Text,,,,,,,
+XboxScreenshotCaption5,354,Text,,,,,,,
+XboxScreenshotCaption6,355,Text,,,,,,,
+XboxScreenshotCaption7,356,Text,,,,,,,
+XboxScreenshotCaption8,357,Text,,,,,,,
+XboxScreenshotCaption9,358,Text,,,,,,,
+XboxScreenshotCaption10,359,Text,,,,,,,
+XboxScreenshotCaption11,360,Text,,,,,,,
+XboxScreenshotCaption12,361,Text,,,,,,,
+XboxScreenshotCaption13,362,Text,,,,,,,
+XboxScreenshotCaption14,363,Text,,,,,,,
+XboxScreenshotCaption15,364,Text,,,,,,,
+XboxScreenshotCaption16,365,Text,,,,,,,
+XboxScreenshotCaption17,366,Text,,,,,,,
+XboxScreenshotCaption18,367,Text,,,,,,,
+XboxScreenshotCaption19,368,Text,,,,,,,
+XboxScreenshotCaption20,369,Text,,,,,,,
+XboxScreenshotCaption21,370,Text,,,,,,,
+XboxScreenshotCaption22,371,Text,,,,,,,
+XboxScreenshotCaption23,372,Text,,,,,,,
+XboxScreenshotCaption24,373,Text,,,,,,,
+XboxScreenshotCaption25,374,Text,,,,,,,
+XboxScreenshotCaption26,375,Text,,,,,,,
+XboxScreenshotCaption27,376,Text,,,,,,,
+XboxScreenshotCaption28,377,Text,,,,,,,
+XboxScreenshotCaption29,378,Text,,,,,,,
+XboxScreenshotCaption30,379,Text,,,,,,,
+HolographicScreenshot1,400,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot2,401,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot3,402,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot4,403,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot5,404,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot6,405,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot7,406,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot8,407,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot9,408,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot10,409,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot11,410,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot12,411,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot13,412,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot14,413,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot15,414,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot16,415,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot17,416,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot18,417,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot19,418,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot20,419,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot21,420,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot22,421,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot23,422,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot24,423,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot25,424,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot26,425,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot27,426,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot28,427,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot29,428,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshot30,429,Relative path (or URL to file in Partner Center),,,,,,,
+HolographicScreenshotCaption1,450,Text,,,,,,,
+HolographicScreenshotCaption2,451,Text,,,,,,,
+HolographicScreenshotCaption3,452,Text,,,,,,,
+HolographicScreenshotCaption4,453,Text,,,,,,,
+HolographicScreenshotCaption5,454,Text,,,,,,,
+HolographicScreenshotCaption6,455,Text,,,,,,,
+HolographicScreenshotCaption7,456,Text,,,,,,,
+HolographicScreenshotCaption8,457,Text,,,,,,,
+HolographicScreenshotCaption9,458,Text,,,,,,,
+HolographicScreenshotCaption10,459,Text,,,,,,,
+HolographicScreenshotCaption11,460,Text,,,,,,,
+HolographicScreenshotCaption12,461,Text,,,,,,,
+HolographicScreenshotCaption13,462,Text,,,,,,,
+HolographicScreenshotCaption14,463,Text,,,,,,,
+HolographicScreenshotCaption15,464,Text,,,,,,,
+HolographicScreenshotCaption16,465,Text,,,,,,,
+HolographicScreenshotCaption17,466,Text,,,,,,,
+HolographicScreenshotCaption18,467,Text,,,,,,,
+HolographicScreenshotCaption19,468,Text,,,,,,,
+HolographicScreenshotCaption20,469,Text,,,,,,,
+HolographicScreenshotCaption21,470,Text,,,,,,,
+HolographicScreenshotCaption22,471,Text,,,,,,,
+HolographicScreenshotCaption23,472,Text,,,,,,,
+HolographicScreenshotCaption24,473,Text,,,,,,,
+HolographicScreenshotCaption25,474,Text,,,,,,,
+HolographicScreenshotCaption26,475,Text,,,,,,,
+HolographicScreenshotCaption27,476,Text,,,,,,,
+HolographicScreenshotCaption28,477,Text,,,,,,,
+HolographicScreenshotCaption29,478,Text,,,,,,,
+HolographicScreenshotCaption30,479,Text,,,,,,,
+SurfaceHubScreenshot11,510,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot12,511,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot13,512,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot14,513,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot15,514,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot16,515,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot17,516,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot18,517,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot19,518,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot20,519,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot21,520,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot22,521,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot23,522,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot24,523,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot25,524,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot26,525,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot27,526,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot28,527,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot29,528,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshot30,529,Relative path (or URL to file in Partner Center),,,,,,,
+SurfaceHubScreenshotCaption11,560,Text,,,,,,,
+SurfaceHubScreenshotCaption12,561,Text,,,,,,,
+SurfaceHubScreenshotCaption13,562,Text,,,,,,,
+SurfaceHubScreenshotCaption14,563,Text,,,,,,,
+SurfaceHubScreenshotCaption15,564,Text,,,,,,,
+SurfaceHubScreenshotCaption16,565,Text,,,,,,,
+SurfaceHubScreenshotCaption17,566,Text,,,,,,,
+SurfaceHubScreenshotCaption18,567,Text,,,,,,,
+SurfaceHubScreenshotCaption19,568,Text,,,,,,,
+SurfaceHubScreenshotCaption20,569,Text,,,,,,,
+SurfaceHubScreenshotCaption21,570,Text,,,,,,,
+SurfaceHubScreenshotCaption22,571,Text,,,,,,,
+SurfaceHubScreenshotCaption23,572,Text,,,,,,,
+SurfaceHubScreenshotCaption24,573,Text,,,,,,,
+SurfaceHubScreenshotCaption25,574,Text,,,,,,,
+SurfaceHubScreenshotCaption26,575,Text,,,,,,,
+SurfaceHubScreenshotCaption27,576,Text,,,,,,,
+SurfaceHubScreenshotCaption28,577,Text,,,,,,,
+SurfaceHubScreenshotCaption29,578,Text,,,,,,,
+SurfaceHubScreenshotCaption30,579,Text,,,,,,,
+StoreLogo720x1080,600,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3010440671708674236,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3051868921231300319,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3048463657615666337,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3018986129018707880,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3017235694371380223,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3051868921231300319
+StoreLogo1080x1080,601,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3065850953661591035,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3032998299430577877,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3001418958920825473,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3042116934656065056,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3057853572018421780,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3032998299430577877
+StoreLogo300x300,602,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3004763611953000662,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3004763611953000662,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3004763611953000662,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3004763611953000662,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3004763611953000662,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3004763611953000662
+OverrideLogosForWin10,603,True/False,,True,True,True,True,True,False
+StoreLogoOverride150x150,604,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3067938627676406752,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3067938627676406752,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3067938627676406752,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3067938627676406752,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3067938627676406752,
+StoreLogoOverride71x71,605,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3012142965160559318,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3012142965160559318,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3012142965160559318,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3012142965160559318,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3012142965160559318,
+PromoImage1920x1080,606,Relative path (or URL to file in Partner Center),,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028257145/listingassets/3008121061506131464,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700028547699/listingassets/3008121061506131464,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513731/listingassets/3008121061506131464,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513733/listingassets/3008121061506131464,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700029513735/listingassets/3008121061506131464,https://developer.microsoft.com/en-us/dashboard/apps/9NXJCQ5JL1KB/submissions/1152921505702566389/listings/1152922700031070268/listingassets/3008121061506131464
+PromoImage2400x1200,607,Relative path (or URL to file in Partner Center),,,,,,,
+XboxBrandedKeyArt584x800,608,Relative path (or URL to file in Partner Center),,,,,,,
+XboxTitledHero1920x1080,609,Relative path (or URL to file in Partner Center),,,,,,,
+XboxFeaturedPromo1080x1080,610,Relative path (or URL to file in Partner Center),,,,,,,
+OptionalPromo358x358,611,Relative path (or URL to file in Partner Center),,,,,,,
+OptionalPromo1000x800,612,Relative path (or URL to file in Partner Center),,,,,,,
+OptionalPromo414x180,613,Relative path (or URL to file in Partner Center),,,,,,,
+Feature1,700,Text,,"Blackboard ders dosyaları otomatik iner, dönem ve derse göre düzenlenir","Automatic Blackboard course downloads, organised by term and course",تنزيل ملفات بلاك بورد تلقائيًا وتنظيمها حسب الفصل والمقرر,"Automatische Blackboard-Downloads, sortiert nach Semester und Kurs",Descargas automáticas de Blackboard organizadas por periodo y asignatura,"Téléchargement automatique des fichiers Blackboard, classés par période et par cours"
+Feature2,701,Text,,Gemini Notebook’a (NotebookLM) her ders için ayrı not defterine aktarım,Gemini Notebook (NotebookLM) export to one notebook per course,تصدير إلى Gemini Notebook ‏(NotebookLM) في دفتر مستقل لكل مقرر,Export zu Gemini Notebook (NotebookLM) in ein Notizbuch pro Kurs,Exportación a Gemini Notebook (NotebookLM) en un cuaderno por asignatura,Export vers Gemini Notebook (NotebookLM) dans un carnet par cours
+Feature3,702,Text,,Mevcut yapay zekâ aboneliğinle dönem klasöründe tek tıkla çalış,One-click AI study in your current term folder with the subscription you already use,الدراسة بنقرة واحدة في مجلد الفصل الدراسي باستخدام اشتراكك الحالي في الذكاء الاصطناعي,Mit deinem bestehenden KI-Abo per Klick im Semesterordner lernen,Estudio con IA en un clic en la carpeta del periodo con tu suscripción actual,Révision en un clic dans le dossier de la période avec votre abonnement IA actuel
+Feature4,703,Text,,"Doğrulanmış 193 kurumu ad, kısaltma veya alan adıyla ara","Search 193 verified institutions by name, abbreviation or domain",البحث بالاسم أو الاختصار أو النطاق ضمن 193 مؤسسة تم التحقق منها,"Suche unter 193 verifizierten Einrichtungen nach Name, Kürzel oder Domain","Búsqueda por nombre, siglas o dominio entre 193 instituciones verificadas","Recherche par nom, sigle ou domaine parmi 193 établissements vérifiés"
+Feature5,704,Text,,Yaklaşan teslim tarihleri uygulamada,Upcoming assignment deadlines in the app,مواعيد التسليم القادمة داخل التطبيق,Bevorstehende Abgabefristen in der App,Próximas fechas de entrega en la aplicación,Prochaines échéances dans l’application
+Feature6,705,Text,,Ders duyuruları ve renkli ders rozetleri,Course announcements and colour-coded course badges,إعلانات المقررات وشاراتها الملوّنة,Kursankündigungen und farbige Kursmarkierungen,Avisos y etiquetas de asignaturas por colores,Annonces et repères de cours colorés
+Feature7,706,Text,,Windows bildirim alanından arka planda eşitleme,Background sync from the Windows notification area,مزامنة في الخلفية من منطقة الإعلام في Windows,Hintergrundsynchronisierung im Windows-Infobereich,Sincronización en segundo plano desde el área de notificación de Windows,Synchronisation en arrière-plan dans la zone de notification de Windows
+Feature8,707,Text,,,,,,,
+Feature9,708,Text,,,,,,,
+Feature10,709,Text,,,,,,,
+Feature11,710,Text,,,,,,,
+Feature12,711,Text,,,,,,,
+Feature13,712,Text,,,,,,,
+Feature14,713,Text,,,,,,,
+Feature15,714,Text,,,,,,,
+Feature16,715,Text,,,,,,,
+Feature17,716,Text,,,,,,,
+Feature18,717,Text,,,,,,,
+Feature19,718,Text,,,,,,,
+Feature20,719,Text,,,,,,,
+MinimumHardwareReq1,800,Text,,,,,,,
+MinimumHardwareReq2,801,Text,,,,,,,
+MinimumHardwareReq3,802,Text,,,,,,,
+MinimumHardwareReq4,803,Text,,,,,,,
+MinimumHardwareReq5,804,Text,,,,,,,
+MinimumHardwareReq6,805,Text,,,,,,,
+MinimumHardwareReq7,806,Text,,,,,,,
+MinimumHardwareReq8,807,Text,,,,,,,
+MinimumHardwareReq9,808,Text,,,,,,,
+MinimumHardwareReq10,809,Text,,,,,,,
+MinimumHardwareReq11,810,Text,,,,,,,
+RecommendedHardwareReq1,850,Text,,,,,,,
+RecommendedHardwareReq2,851,Text,,,,,,,
+RecommendedHardwareReq3,852,Text,,,,,,,
+RecommendedHardwareReq4,853,Text,,,,,,,
+RecommendedHardwareReq5,854,Text,,,,,,,
+RecommendedHardwareReq6,855,Text,,,,,,,
+RecommendedHardwareReq7,856,Text,,,,,,,
+RecommendedHardwareReq8,857,Text,,,,,,,
+RecommendedHardwareReq9,858,Text,,,,,,,
+RecommendedHardwareReq10,859,Text,,,,,,,
+RecommendedHardwareReq11,860,Text,,,,,,,
+SearchTerm1,900,Text,,Blackboard,Blackboard,Blackboard,Blackboard,Blackboard,Blackboard
+SearchTerm2,901,Text,,Blackboard Learn,Blackboard Learn,بلاك بورد,Blackboard Learn,Blackboard Learn,Blackboard Learn
+SearchTerm3,902,Text,,ders dosyaları,course files,ملفات المقررات,Kursdateien,archivos de cursos,fichiers de cours
+SearchTerm4,903,Text,,üniversite,university,جامعة,Hochschule,universidad,université
+SearchTerm5,904,Text,,indirme,downloads,تنزيل,Downloads,descargas,téléchargement
+SearchTerm6,905,Text,,eşitleme,sync,مزامنة,Synchronisierung,sincronización,synchronisation
+SearchTerm7,906,Text,,öğrenci,student,طلاب,Studium,estudiantes,étudiant
+TrailerToPlayAtTopOfListing,999,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer1,1000,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer2,1001,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer3,1002,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer4,1003,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer5,1004,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer6,1005,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer7,1006,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer8,1007,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer9,1008,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer10,1009,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer11,1010,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer12,1011,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer13,1012,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer14,1013,Relative path (or URL to file in Partner Center),,,,,,,
+Trailer15,1014,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerTitle1,1020,Text,,,,,,,
+TrailerTitle2,1021,Text,,,,,,,
+TrailerTitle3,1022,Text,,,,,,,
+TrailerTitle4,1023,Text,,,,,,,
+TrailerTitle5,1024,Text,,,,,,,
+TrailerTitle6,1025,Text,,,,,,,
+TrailerTitle7,1026,Text,,,,,,,
+TrailerTitle8,1027,Text,,,,,,,
+TrailerTitle9,1028,Text,,,,,,,
+TrailerTitle10,1029,Text,,,,,,,
+TrailerTitle11,1030,Text,,,,,,,
+TrailerTitle12,1031,Text,,,,,,,
+TrailerTitle13,1032,Text,,,,,,,
+TrailerTitle14,1033,Text,,,,,,,
+TrailerTitle15,1034,Text,,,,,,,
+TrailerThumbnail1,1040,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail2,1041,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail3,1042,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail4,1043,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail5,1044,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail6,1045,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail7,1046,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail8,1047,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail9,1048,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail10,1049,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail11,1050,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail12,1051,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail13,1052,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail14,1053,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerThumbnail15,1054,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption1,1055,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption2,1056,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption3,1057,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption4,1058,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption5,1059,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption6,1060,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption7,1061,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption8,1062,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption9,1063,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption10,1064,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption11,1065,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption12,1066,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption13,1067,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption14,1068,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerClosedCaption15,1069,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription1,1070,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription2,1071,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription3,1072,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription4,1073,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription5,1074,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription6,1075,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription7,1076,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription8,1077,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription9,1078,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription10,1079,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription11,1080,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription12,1081,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription13,1082,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription14,1083,Relative path (or URL to file in Partner Center),,,,,,,
+TrailerAudioDescription15,1084,Relative path (or URL to file in Partner Center),,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
