@@ -2,6 +2,9 @@
 
 Downloads your Blackboard course content to your computer automatically.
 
+> **Maintenance mode.** Blackboard Sync is finished: the current macOS (2.0.0) and Windows (Microsoft Store) versions are the final ones. No new versions or features are planned. Development continues in **UpCampus**.
+
+
 ## Features
 
 - **Automatic downloads:** Checks Blackboard every hour in the background, downloads new files by itself and sends you a notification.
@@ -28,6 +31,13 @@ Downloads your Blackboard course content to your computer automatically.
 - **Windows:** [Install from the Microsoft Store](https://apps.microsoft.com/detail/9nxjcq5jl1kb). Windows downloads are no longer published on GitHub.
 
 On first launch choose your school's address and the folder to save files in, then **Sign in**. See the [user guide](docs/USAGE.md) for details and terminal commands.
+
+## Repository layout
+
+| Path | What it is |
+| --- | --- |
+| `/` (root) | macOS app, **Blackboard Sync**. Released as a `.dmg` on [GitHub Releases](https://github.com/UmutYLCN/blackboard-sync/releases). |
+| [`windows/`](windows/) | Windows app, published on the Microsoft Store as **Course Sync**. Source snapshot of the final Store version; it is not released on GitHub. |
 
 ## Privacy
 

@@ -1,0 +1,15 @@
+# Package identity of the Microsoft Store (MSIX) build, from Partner Center >
+# Product management > Product identity. Both display names use the reserved
+# Course Sync name.
+
+# Package/Identity/Name ("Package/Identity/Name" in Partner Center).
+name = "UmutYLCN.blackboard-sync"
+# Package/Identity/Publisher ("Package/Identity/Publisher", a CN=... string).
+publisher = "CN=32397A73-9242-4378-90EB-34A15F7502AE"
+# Package/Properties/PublisherDisplayName ("Package/Properties/PublisherDisplayName").
+publisher_display_name = "UmutYLCN"
+# Package/Properties/DisplayName: must be a name reserved for the app in Partner Center.
+display_name = "Course Sync"
+# uap:VisualElements is the friendly Start-menu name; Microsoft documents it
+# separately from the Store package Properties/DisplayName.
+visual_display_name = "Course Sync"
